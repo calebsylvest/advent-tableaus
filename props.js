@@ -410,8 +410,15 @@ window.TableauProps = (() => {
           shadowOf(f, 0, h);
         },
         paint(t) {
+          // unlit: only a few faint, dark embers on top; lit (`burning`): glowing coals and rising smoke
+          if (!e.burning) {
+            for (const [dx, dy, k] of [[-.08, .05, 0], [.07, -.04, 1], [.02, .1, 2]]) {
+              const pulse = .75 + .25 * hash(k, Math.floor(t * 1.5 + k));
+              glowDot(x + dx, y + dy, h + .02, .04, [92 * pulse, 24 * pulse, 16 * pulse]);
+            }
+            return;
+          }
           glowDot(x, y, h + .02, .16, [206, 82, 44]);
-          if (!e.burning) return;
           // incense smoke: puffs rise, drift and thin out
           for (let n = 0; n < 16; n++) {
             const ph = (t * .28 + n / 16) % 1;

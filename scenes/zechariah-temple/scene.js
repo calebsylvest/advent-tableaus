@@ -21,7 +21,8 @@ window.TABLEAU = {
     ambient: [.46, .42, .52],
     lights: [
       { id: 'lampstand', at: [LAMPSTAND[0], LAMPSTAND[1], 1.9], color: [1.05, .8, .5], radius: 7.5, strength: 1.3, flicker: .06 },
-      { id: 'coals', at: [ALTAR[0], ALTAR[1], 1.6], color: [.7, .38, .2], radius: 2.6, flicker: .2 },
+      // the altar is cold until Zechariah burns the incense (Luke 1:9); then a warm red light on floor, veil and walls
+      { id: 'coals', at: [ALTAR[0], ALTAR[1], 1.6], color: [1, .34, .16], radius: 5.4, strength: 1.3, flicker: .14, on: 0 },
       // on the right side of the altar (Luke 1:11), clear of it and of Zechariah; the bright core is about
       // a man's height (core: 2.1 tiles) and its light reaches well across the floor and walls
       { id: 'angel', at: [2.7, -5.1, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 } },
@@ -74,6 +75,7 @@ function burn(t) {
   if (t.state.burned) return;
   t.state.burned = t.time;
   t.prop('altar').burning = true;
+  t.light('coals', 1, 1.2);
   t.hold(1.5);
   t.face(ALTAR[0], ALTAR[1]);
   t.say(VERSES.lot, 4.5);
