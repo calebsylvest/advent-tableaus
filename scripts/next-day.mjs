@@ -1,13 +1,14 @@
 // Prints the next day to build: the lowest day, 1 to 25, whose scene isn't built yet.
 // Built means days.js has an entry for the day with a scene folder that exists and holds an index.html.
 // The planned title and reference come from that day's days.js entry, or from its line in DAYS.md.
-// Run from the repo root:  node scripts/next-day.mjs
+// Run from anywhere:  node scripts/next-day.mjs (paths are relative to this script, not the current folder)
 // Prints "Day N · title · reference" and exits 0, or prints "all built" and exits 1.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { fileURLToPath } from 'node:url';
 
-const root = process.cwd();
+const root = fileURLToPath(new URL('..', import.meta.url)); // the repo root, wherever this is run from
 const sandbox = { window: {} };
 runInNewContext(readFileSync(join(root, 'days.js'), 'utf8'), sandbox, { filename: 'days.js' });
 const days = (sandbox.window.ADVENT && sandbox.window.ADVENT.days) || [];
