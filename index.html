@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Advent tableaus</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="tableau.css">
+</head>
+<body>
+<main class="calendar">
+  <h1>Advent tableaus</h1>
+  <p>A small scene from the Christmas story for each day, 1 to 25 December. Walk in, and stay a moment.</p>
+  <p class="note" id="note" hidden></p>
+  <ol class="doors" id="doors" aria-label="Days of December"></ol>
+  <p class="credits">Scripture from the King James Version (public domain). Pixel renderer from
+    <a href="https://github.com/calebsylvest/pixel-plays">Pixel Plays</a> (MIT).</p>
+</main>
+<script src="days.js"></script>
+<script src="advent.js"></script>
+<script>
+  const doors = document.getElementById('doors'), note = document.getElementById('note');
+  const fmt = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  for (let n = 1; n <= 25; n++) {
+    const d = Advent.byDay(n), open = Advent.isOpen(n), li = document.createElement('li');
+    let door;
+    if (open && d && d.scene) {
+      door = document.createElement('a');
+      door.href = 'scenes/' + d.scene + '/' + Advent.search;
+      door.className = 'door';
+      door.innerHTML = '<span class="n"></span><small></small>';
+      door.lastChild.textContent = d.title;
+      door.setAttribute('aria-label', 'Day ' + n + ': ' + d.title + ', ' + d.ref);
+    } else {
+      door = document.createElement('div');
+      door.className = 'door ' + (open ? 'coming' : 'locked');
+      door.innerHTML = '<span class="n"></span><small></small>';
+      door.lastChild.textContent = open ? 'coming' : 'opens ' + fmt(Advent.opensOn(n));
+      door.setAttribute('aria-label', 'Day ' + n + ': ' + door.lastChild.textContent);
+    }
+    door.firstChild.textContent = n;
+    li.append(door);
+    doors.append(li);
+  }
+  if (Advent.preview) {
+    note.hidden = false;
+    note.innerHTML = 'Preview: every door is open. <a href="./">Leave preview</a>';
+  } else if (new URLSearchParams(location.search).get('today')) {
+    note.hidden = false;
+    note.textContent = 'Showing the calendar as of ' + fmt(Advent.today) + '.';
+  }
+</script>
+</body>
+</html>

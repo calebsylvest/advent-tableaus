@@ -1,0 +1,122 @@
+# Adding a day
+
+Each day is self-contained: one folder under `scenes/` and one line in `days.js`. Any day can be swapped or moved without touching the others.
+
+## Which day is next
+```bash
+node scripts/next-day.mjs
+```
+It prints the lowest day, 1 to 25, that isn't built yet, with its planned title and reference (`Day 2 · Zechariah’s question · Luke 1:14–20`), and exits 0. When all 25 are built it prints `all built` and exits 1. A day counts as built when its `days.js` line names a scene folder that exists and holds an `index.html`. Planned days have `scene: null`; titles and references come from `days.js`, or from `DAYS.md` if `days.js` has no line for that day.
+
+## Steps
+1. Copy a scene folder (`scenes/the-manger/` is a good start) to `scenes/<new-id>/`. Keep its `index.html` as it is.
+2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
+3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the caption ("Day 2 · Zechariah’s question · Luke 1:14–20") and the lock all come from that line.
+4. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width.
+
+## Rules for the content
+- Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
+- Quote the King James Version (public domain), and end each quoted line with its reference: `(Luke 2:14, KJV)`.
+- Figures are small, robed and faceless. Nothing should read as cartoonish.
+- A heavenly visitor is shown as light (`show` on a light), never as a drawn figure.
+- No music.
+
+## The grid
+The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.
+
+- **+x** runs down and to the right on screen; **+y** runs down and to the left.
+- The two **back edges** (`x = -half` and `y = -half`) are where walls go. The **front edges** dissolve into the page colour; keep tall things away from them.
+- W/up walks up the screen, D/right walks right.
+- `facing` is in degrees: 0 faces +x (down-right), 90 faces +y (down-left), -90 faces -y (up-right), 180 faces -x (up-left).
+
+## The description
+```js
+window.TABLEAU = {
+  title: 'The manger',                  // used if the scene isn't in days.js
+  alt: 'A stable at night by lamplight…', // what a screen reader hears for the picture
+  view: { zoom: 1.3, originY: 30, shadowX: .7, shadowY: -.45 }, // zoom 1.3 with ground.half 7.4 for a room
+  page: { bg: '#131521', ink: '#ece4d2', muted: '#958f9e' },     // page and caption colours
+  stars: 4,                             // stars per thousand sky pixels; 0 indoors
+
+  ground: { base: 'flat', color: '#8f7552', half: 7.4, patches: [ … ] },
+  light: { ambient: [.42, .38, .55], lights: [ … ] },
+  player: { style: 'robe', at: [3.8, 3.8], facing: -135, staff: true, colors: { … } },
+  props: [ … ],
+  hooks: [ … ],
+
+  hint: (t, touch) => '…',  // optional: the line under the caption once you've started walking
+  tapSky: t => {},          // optional: a tap on the sky above the place
+  start(t) {},              // optional: runs at load and on every reset
+  update(t, dt) {},         // optional: runs every frame
+};
+```
+Keep the scene's own helpers (verse text, a `moment(t)` function) in `scene.js` too.
+
+### Ground
+`base` covers the whole square; each patch covers the rectangle `from` one corner `to` the other, and later patches win. Kinds: `grass` (lawn with tufts that sway; `stripes: false` for a field), `stone` (paving), `deck` (planks), `soil` (earth, straw), `flat` (any plain floor). All but grass take a `color`.
+
+### Lights
+Every pixel is multiplied by `ambient` plus every light that reaches it, so `ambient` sets the night and the lights warm it. Flames and stars are left alone.
+
+```js
+light: {
+  ambient: [.3, .36, .62],               // night blue; [1, 1, 1] is daylight
+  lights: [
+    { id: 'fire', at: [2.5, -2, .6], color: [1.35, .82, .42], radius: 4.4, flicker: .18 },
+    { id: 'glory', at: [0, 0, 2], color: [.82, .78, .56], radius: 13, on: 0 },      // starts off
+    { id: 'heaven', at: [0, 0, 10], color: [1, .9, .6], radius: 9, on: 0, sky: true, // lights the sky too
+      show: { w: 1.3, h: 2.8 } },                                                  // and is seen as a soft column
+  ],
+}
+```
+A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Reset puts every light back to its `on` value.
+
+### Player
+`style: 'robe'` draws a robed figure; `staff: true` gives it a shepherd's staff. Colours: `robe`, `belt`, `mantle` (the head cloth), `skin`, `feet`, `staff`.
+
+### Props
+Every prop takes an optional `id` (needed for hooks) and `solid` to override whether you walk around it.
+
+| Type | Fields (defaults) | Notes |
+|---|---|---|
+| `person` | `at`, `facing` (45), `pose` ('stand', 'staff', 'kneel', 'pray'), `scale` (1), `colors` | A still robed figure, as the player |
+| `sheep` | `at`, `facing`, `lying`, `wool`, `face` | |
+| `animal` | `kind` ('ox' or 'donkey'), `at`, `facing`, `lying`, `color` | |
+| `manger` | `at`, `along` ('x' or 'y'), `length`, `width`, `height` | Wooden manger with hay and the swaddled child |
+| `fire` | `at` | Ring of stones, sticks and a flickering flame; pair it with a light |
+| `lamp` | `at`, `height` (1.3; 0 on the ground) | Clay oil lamp on a post |
+| `wall` | `from`, `to`, `height` (3), `style` ('boards' or 'stone'), `color` | A wall along x or y |
+| `stones` | `from`, `to` | A low dry-stone wall, like a sheepfold |
+| `rock` | `at`, `r` | |
+| `altar` | `at`, `size`, `height` | The golden altar of incense; set `t.prop(id).burning = true` for smoke |
+| `lampstand` | `at`, `along` | The golden lampstand, seven lamps |
+| `table` | `at`, `along` | The table of showbread |
+| `curtain` | `from`, `to`, `height`, `colors` | The veil: blue, purple and scarlet |
+| `house`, `door`, `fence`, `tree`, `bush`, `flowers`, `box` | as in life-tableaus | `tree` is an olive-like tree; `box` makes eaves, hay bales, steps |
+
+New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` once and are then there for every scene.
+
+### Hooks
+**Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walk up and press space, or click or tap it from anywhere.
+
+**Zones you walk into:** `{ zone: [x, y, r], enter: t => moment(t) }` (a circle) or `zone: [x0, y0, x1, y1]` (a rectangle).
+
+**What a hook can do** (`t`):
+
+| | |
+|---|---|
+| `t.say(text, seconds = 4)` | A line under the caption; `Infinity` keeps it |
+| `t.light(id, value, seconds)` | Fades a light |
+| `t.pose('kneel')` | Kneels the player until they walk again |
+| `t.face(x, y)` | Turns the player towards a point |
+| `t.hold(seconds)` | Keeps the player still for a moment |
+| `t.walkTo(x, y)` | Walks the player somewhere |
+| `t.player` | `{ x, y, mode }` |
+| `t.prop(id)` | The prop's description (its fields can be changed, e.g. `burning`) |
+| `t.state` | The scene's own memory; reset clears it |
+| `t.time` | Seconds since load |
+
+Make the moment fire once (`if (t.state.done) return;`) and from more than one way in (a zone and a tap), so it works with keys and on a phone.
+
+## Size
+A scene's own files are 3–4 KB; the shared code is about 75 KB uncompressed and loads once. Keep a scene to a few dozen props.

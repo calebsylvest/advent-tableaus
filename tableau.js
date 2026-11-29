@@ -1,9 +1,17 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
-// It bakes the ground and props once, then runs the player, the hooks, the caption card and reset.
-// Load order on a scene page: scene.js, engine.js, props.js, tableau.js.
+// It bakes the ground and props once, then runs the player, the hooks, the lights, the caption card and reset.
+// Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, tableau.js.
+// Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
+// player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks.
 (() => {
+  const AD = window.Advent, SCENE_ID = location.pathname.split('/').filter(Boolean).pop();
+  const ENTRY = AD ? AD.byScene(SCENE_ID) : null;
+  // a door that hasn't opened yet sends you back to the calendar
+  if (ENTRY && !AD.isOpen(ENTRY.day)) { location.replace('../../' + AD.search); return; }
   const SC = window.TABLEAU, LIB = window.TableauProps, col = LIB.col;
+  const PAGE = SC.page || {}, BG = col(PAGE.bg, '#ffffff');
+  for (const [k, v] of [['--paper', PAGE.bg], ['--ink', PAGE.ink], ['--muted', PAGE.muted]]) if (v) document.documentElement.style.setProperty(k, v);
   const PLAYER_R = .32, WALK_SPEED = 3.2, HOP_TIME = .45;
   const COARSE = matchMedia('(pointer: coarse)').matches;
   const owner = new Uint8Array(W * H), prevZ = new Float32Array(W * H), frameZ = new Float32Array(W * H);
@@ -79,9 +87,27 @@
   function markOwner(id) {
     for (let i = 0; i < zb.length; i++) if (zb[i] !== prevZ[i]) owner[i] = id;
   }
+  // stars: only in the sky above the place, never below it
+  const stars = [];
+  function bakeStars() {
+    const n = SC.stars || 0;
+    if (!n) return;
+    const horizon = Math.min(project(HALF, -HALF, 0).sy, project(-HALF, HALF, 0).sy);
+    for (let ix = 0; ix < W; ix++) {
+      let top = horizon;
+      for (let iy = 0; iy < top; iy++) if (zb[iy * W + ix] > -1e8) { top = iy - 3; break; }
+      for (let iy = 0; iy < top; iy++) {
+        const h = hash(ix * 1.7, iy * 2.3);
+        if (h > n / 1000) continue;
+        const i = iy * W + ix, bright = h < n / 6000;
+        pix[i] = bright ? rgb(250, 244, 222) : rgb(lerp(BG[0], 220, .55), lerp(BG[1], 226, .55), lerp(BG[2], 240, .55));
+        stars.push(i);
+      }
+    }
+  }
   function bake() {
     zb.fill(-1e9);
-    pix.fill(rgb(255, 255, 255));
+    pix.fill(rgb(...BG));
     for (let iy = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++) {
       const g = unproject(ix + .5, iy + .5), i = iy * W + ix, c = groundColor(g.x, g.y, ix, iy, i);
       if (!c) continue;
@@ -96,10 +122,11 @@
     staticShadow.set(shadowMask);
     applyShadows(groundZ);
     for (const p of props) if (p.afterBake) p.afterBake();
+    bakeStars();
     bakedPix.set(pix);
     bakedZ.set(zb);
-    // parts redrawn every frame (the trampoline mat) are clickable too: paint them once to see where they land
-    props.forEach((p, n) => { if (p.paint) { prevZ.set(zb); p.paint(); markOwner(n + 1); } });
+    // parts redrawn every frame (flames, smoke) are clickable too: paint them once to see where they land
+    props.forEach((p, n) => { if (p.paint) { prevZ.set(zb); p.paint(0); markOwner(n + 1); } });
     pix.set(bakedPix);
     zb.set(bakedZ);
   }
@@ -108,11 +135,21 @@
   const PS = SC.player || {}, START = PS.at || [0, 0], START_YAW = (PS.facing == null ? 45 : PS.facing) * Math.PI / 180;
   const KID_SCALE = PS.scale || .85, KID = {};
   const KID_DEFAULT = { shirt: '#d63e4a', stripe: '#f6eedc', legs: '#3a4880', skin: '#e6b48c', hair: '#78502a' };
-  for (const k in KID_DEFAULT) KID[k] = col((PS.colors || {})[k], KID_DEFAULT[k]);
+  const ROBE = PS.style === 'robe', ROBE_DEFAULT = { robe: '#8a7356', belt: '#5b4a3a', mantle: '#b9a57e', skin: '#c08d68', feet: '#5a4636', staff: '#6b5137' };
+  if (ROBE) for (const k in ROBE_DEFAULT) KID[k] = col((PS.colors || {})[k], ROBE_DEFAULT[k]);
+  else for (const k in KID_DEFAULT) KID[k] = col((PS.colors || {})[k], KID_DEFAULT[k]);
   const me = {};
   let clock = 0, keyHold = false, hasMoved = false;
   const keys = new Set();
   const status = { say: '', until: 0 };
+
+  /* ---------- lights ---------- */
+  // light: { ambient: [r, g, b], lights: [{ id, at: [x, y, z], color: [r, g, b], radius, on, flicker, sky, show }] }
+  // Every lit pixel is multiplied by ambient plus each light that reaches it; flames and stars are left alone.
+  const LT = SC.light || null, AMBIENT = LT && LT.ambient || [1, 1, 1];
+  const lights = (LT && LT.lights || []).map(l => ({ ...l, from: l.on ?? 1, to: l.on ?? 1, t0: 0, t1: 0 }));
+  const lightById = new Map(lights.map(l => [l.id, l]));
+  const valueOf = l => clock >= l.t1 ? l.to : lerp(l.from, l.to, ease(clamp((clock - l.t0) / (l.t1 - l.t0), 0, 1)));
 
   // what scene hooks receive
   const api = {
@@ -120,6 +157,18 @@
     get time() { return clock; },
     get player() { return { x: me.x, y: me.y, mode: me.mode, riding: me.riding ? me.riding.id : null }; },
     say(text, seconds = 4) { status.say = text; status.until = clock + seconds; },
+    // fade a light to a value (0 off, 1 as described) over some seconds
+    light(id, value, seconds = 1.5) {
+      const l = lightById.get(id);
+      if (!l) throw new Error('No light with id ' + id);
+      l.from = valueOf(l); l.to = value; l.t0 = clock; l.t1 = clock + Math.max(.001, seconds);
+    },
+    lightValue: id => valueOf(lightById.get(id)),
+    // 'kneel' or null; walking again stands the player up
+    pose(name) { me.pose = name; },
+    // keep the player still for a moment, even with a key held down
+    hold(seconds) { me.stillUntil = clock + seconds; me.target = null; me.targetProp = null; },
+    face(x, y) { me.yaw = Math.atan2(y - me.y, x - me.x); },
     prop: id => (byId.get(id) || {}).e || null,
     ride(id) {
       const p = byId.get(id);
@@ -181,11 +230,12 @@
     if (me.riding) me.riding.ride.stop();
     Object.assign(me, {
       x: START[0], y: START[1], z: 0, yaw: START_YAW, walk: 0, moving: false, mode: 'walk',
-      target: null, targetProp: null, hop: null, riding: null, leave: null, hold: false,
+      target: null, targetProp: null, hop: null, riding: null, leave: null, hold: false, pose: null, stillUntil: 0,
     });
     keyHold = false;
     hasMoved = false;
     status.until = 0;
+    for (const l of lights) { l.from = l.to = l.on ?? 1; l.t1 = 0; }
     for (const k in api.state) delete api.state[k];
     for (const z of zones) z.inside = false;
     if (SC.start) SC.start(api);
@@ -205,6 +255,7 @@
   }
   function walkStep(dt, dir) {
     let dx = 0, dy = 0, speed = WALK_SPEED;
+    if (clock < me.stillUntil) { me.moving = false; return; }
     if (dir) {
       [dx, dy] = dir;
       me.target = null;
@@ -224,6 +275,7 @@
     else if (Math.abs(dy) > .2 && free(me.x, ny)) me.y = ny;
     else { me.target = null; me.targetProp = null; return; }
     me.moving = true;
+    me.pose = null;
     me.yaw = Math.atan2(dy, dx);
     me.walk += dt * 10;
   }
@@ -294,6 +346,16 @@
   }
   function drawPlayer() {
     let pose, yaw = me.yaw;
+    if (ROBE) {
+      const s = me.moving ? Math.sin(me.walk) : 0, kneel = me.pose === 'kneel' ? 1 : 0;
+      pose = {
+        z: me.z + (me.moving ? Math.abs(Math.cos(me.walk)) * .03 : 0), scale: PS.scale || 1, kneel, stance: s * .12,
+        staff: !!PS.staff && !kneel, armR: PS.staff && !kneel ? .45 : kneel ? .5 : .1 - s * .25, bendR: PS.staff && !kneel ? .9 : kneel ? 1.1 : .15,
+        armL: kneel ? .5 : .1 + s * .25, bendL: kneel ? 1.1 : .15, inward: kneel ? 1 : 0,
+      };
+      LIB.robed(me.x, me.y, Math.round(yaw / (Math.PI / 8)) * (Math.PI / 8), pose, KID, dynamicAdd);
+      return;
+    }
     if (me.mode === 'ride') {
       const r = me.riding.ride.pose(me.hold || keyHold);
       pose = { z: r.z, crouch: r.crouch, stance: .04, armR: r.armR, armL: r.armL };
@@ -315,10 +377,64 @@
     drawDots(ink, INK);
     drawDots([[x, y], [x - 1, y], [x + 1, y]], SIGNAL);
   }
+  function grade() {
+    if (!LT) return;
+    const on = [];
+    for (const l of lights) {
+      let v = valueOf(l);
+      if (v <= .002) continue;
+      if (l.flicker) v *= 1 - l.flicker * hash(Math.floor(clock * 7), l.at[0] * 13 + l.at[1]);
+      const p = project(l.at[0], l.at[1], l.at[2] || 0), rx = l.radius * S;
+      on.push({ sx: p.sx, sy: p.sy, rx, ry: rx * (l.squash || .62), v, c: l.color, sky: !!l.sky });
+    }
+    const skyLit = on.some(a => a.sky);
+    for (let iy = 0; iy < H; iy++) for (let ix = 0; ix < W; ix++) {
+      const i = iy * W + ix;
+      if (emissive[i]) continue;
+      const bg = zb[i] < -1e8;
+      if (bg && !skyLit) continue;
+      let r = bg ? 0 : AMBIENT[0], g = bg ? 0 : AMBIENT[1], b = bg ? 0 : AMBIENT[2];
+      const dith = bayerAt(ix, iy);
+      for (const a of on) {
+        if (bg && !a.sky) continue;
+        const dx = (ix + .5 - a.sx) / a.rx, dy = (iy + .5 - a.sy) / a.ry, d2 = dx * dx + dy * dy;
+        if (d2 >= 1) continue;
+        const f = 1 - Math.sqrt(d2), q = Math.floor(f * f * 5 + dith) / 5 * a.v; // stepped, dithered falloff
+        r += a.c[0] * q; g += a.c[1] * q; b += a.c[2] * q;
+      }
+      const c = pix[i];
+      if (bg) pix[i] = rgb((c & 255) + r * 70, (c >> 8 & 255) + g * 70, (c >> 16 & 255) + b * 70);
+      else pix[i] = rgb((c & 255) * r, (c >> 8 & 255) * g, (c >> 16 & 255) * b);
+    }
+    // a light with `show` is also seen: a soft column of dithered light, not a figure
+    for (const l of lights) {
+      if (!l.show) continue;
+      const v = valueOf(l);
+      if (v <= .02) continue;
+      const p = project(l.at[0], l.at[1], l.at[2] || 0), rx = (l.show.w || 1) * S, ry = (l.show.h || 2) * S;
+      const shimmer = STILL ? 0 : Math.floor(clock * 3);
+      for (let iy = Math.max(0, Math.floor(p.sy - ry)); iy < Math.min(H, p.sy + ry); iy++) {
+        for (let ix = Math.max(0, Math.floor(p.sx - rx)); ix < Math.min(W, p.sx + rx); ix++) {
+          const dx = (ix + .5 - p.sx) / rx, dy = (iy + .5 - p.sy) / ry, d2 = dx * dx + dy * dy;
+          if (d2 >= 1) continue;
+          const dens = (1 - Math.sqrt(d2)) * v, i = iy * W + ix, c = pix[i];
+          if (dens * 1.6 < bayerAt(ix + shimmer, iy) + .1) continue;
+          const k = dens > .55 ? .85 : .45;
+          pix[i] = rgb(lerp(c & 255, 255, k), lerp(c >> 8 & 255, 247, k), lerp(c >> 16 & 255, 224, k));
+        }
+      }
+    }
+  }
+  function twinkle() {
+    if (STILL) return;
+    const t = Math.floor(clock * 1.5);
+    for (const i of stars) if (hash(i, t) < .12) pix[i] = rgb(lerp(pix[i] & 255, BG[0], .6), lerp(pix[i] >> 8 & 255, BG[1], .6), lerp(pix[i] >> 16 & 255, BG[2], .6));
+  }
   function draw() {
     pix.set(bakedPix);
     zb.set(bakedZ);
-    for (const p of props) if (p.paint) p.paint();
+    emissive.fill(0);
+    for (const p of props) if (p.paint) p.paint(clock);
     frameZ.set(zb);
     pendingShadows.length = 0;
     drawPlayer();
@@ -328,6 +444,8 @@
     flushPlayerShadows();
     applyShadows(frameZ);
     shadeEdges();
+    twinkle();
+    grade();
     drawTarget();
     const near = nearestUsable();
     if (near) {
@@ -338,8 +456,9 @@
   }
 
   /* ---------- caption card, status line, reset ---------- */
-  const caption = SC.caption || ('Age ' + SC.age + ' · ' + SC.place);
-  document.title = (SC.title || caption) + ' · Life tableaus';
+  // "Day 1 · Zechariah in the temple · Luke 1:8–13", from days.js; a scene outside the calendar uses its own caption
+  const caption = ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title + ' · ' + ENTRY.ref : SC.caption || SC.title || '';
+  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : SC.title || caption) + ' · Advent tableaus';
   canvas.setAttribute('aria-label', SC.alt || caption);
   const card = document.createElement('div');
   card.id = 'card';
@@ -348,7 +467,8 @@
   const statusNode = card.lastChild;
   const nav = document.createElement('nav');
   nav.id = 'chrome';
-  nav.innerHTML = '<a href="../../">all scenes</a><button type="button" id="reset">reset</button>';
+  nav.innerHTML = '<a>calendar</a><button type="button" id="reset">reset</button>';
+  nav.firstChild.href = '../../' + (AD ? AD.search : ''); // keeps ?preview=1 on the way back
   document.body.append(card, nav);
   document.getElementById('reset').addEventListener('click', () => { reset(); canvas.focus({ preventScroll: true }); });
   let shown = null;
@@ -364,7 +484,7 @@
     const near = nearestUsable();
     if (near) return (COARSE ? 'tap it: ' : 'space: ') + uses.get(near).prompt;
     if (!hasMoved) return COARSE ? 'tap the ground to walk' : 'WASD or arrow keys to walk, or click the ground';
-    return '';
+    return SC.hint ? SC.hint(api, COARSE) || '' : '';
   }
 
   /* ---------- input ---------- */
@@ -419,6 +539,9 @@
       const [qx, qy] = LIB.nearest(p.foot, me.x, me.y), d = Math.hypot(me.x - qx, me.y - qy) || 1;
       return goTo(qx + (me.x - qx) / d * .5, qy + (me.y - qy) / d * .5, p);
     }
+    // a tap on the empty sky above the place goes to the scene, if it wants it
+    const ix = sx | 0, iy = sy | 0;
+    if (SC.tapSky && ix >= 0 && iy >= 0 && ix < W && iy < H && bakedZ[iy * W + ix] < -1e8 && iy < project(0, 0, 0).sy) return SC.tapSky(api);
     goTo(g.x, g.y, null);
   });
   const letGo = () => { me.hold = false; };
@@ -439,5 +562,5 @@
   }
   requestAnimationFrame(frame);
   // for tests and for poking at a scene from the console
-  window.__tableau = { me, api, props: byId, step(dt) { update(dt); draw(); } };
+  window.__tableau = { me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); } };
 })();

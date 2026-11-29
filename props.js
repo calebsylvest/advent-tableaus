@@ -5,10 +5,11 @@
 //   solid    whether the player walks around it
 //   top      [x, y, z] where the "you can use this" arrow points
 //   bake()   draws it once into the static image (engine.js globals: box, sphere, capsule, castShadow...)
-//   paint()  optional: redraws a moving part every frame (the trampoline mat)
+//   paint(t) optional: redraws a moving part every frame (a flame, incense smoke); t is seconds since load
 //   surface(x, y)  optional: the height of a surface shadows can land on, or null
-//   ride     optional: makes it something the player can get on (see trampoline)
-// The trampoline is adapted from the Pixel Plays trampoline (MIT, Copyright (c) 2026 Amir Mushich).
+//   ride     optional: makes it something the player can get on (tableau.js still supports it; no advent prop rides)
+// Copied from life-tableaus. The life-tableaus trampoline (from Pixel Plays) is left out here; the house, door,
+// fence, tree, bush, flowers and box props are kept, and the advent props below are new.
 window.TableauProps = (() => {
   /* ---------- colours: '#rrggbb', '#rgb', [r, g, b] or a name from TABLEAU.colors ---------- */
   const cache = new Map();
@@ -201,149 +202,347 @@ window.TableauProps = (() => {
       };
     },
 
-    /* a round backyard trampoline the player can climb on and bounce */
-    trampoline(e) {
-      const [cx, cy] = e.at, MR = e.r || 2.6, k = MR / 3, PO = MR + .7 * k, LEG_R = MR + .5 * k, MZ = 1, PZ = 1.08;
-      const MAT = col(e.mat, '#383a46'), MARK = col(e.mark, '#d6d2c4'), PAD = col(e.pad, '#3a76c4'), STEEL = col(e.legs, '#969ca4');
-      const hyp = Math.hypot(SHADOW_X, SHADOW_Y), LX = -SHADOW_X / hyp, LY = -SHADOW_Y / hyp;
-      // the mat is a spring: holding on the way down pushes it deeper and stores energy
-      const GRAVITY = 12, SPRING = 70, PUMP = 16, KEEP = .93, DRAG = .004, MIN_HOP = .6, MAX_HOP = 7, SPIN_AT = 5;
-      const SUBSTEP = 1 / 240, VISUAL_SINK = .36, MAX_SINK = .9 * k;
-      const padPixels = [];
-      const R = { z: 0, vz: 0, contact: true, sink: 0, airT: 0, airTotal: 1, wobble: 0, wobbleT: 9, spin: false, downT: 0 };
+    /* ---------- advent props: people, animals, a stable, a fire, the temple ---------- */
 
-      function paintAt(x, y, z, c, isPad) {
-        const p = project(x, y, z), ix = p.sx | 0, iy = p.sy | 0;
-        if (ix < 0 || iy < 0 || ix >= W || iy >= H) return;
-        const i = iy * W + ix;
-        if (p.d <= zb[i]) return;
-        zb[i] = p.d;
-        pix[i] = c;
-        if (isPad) padPixels.push(i);
-      }
-      const pick = (ramp, level, ix, iy) => ramp[clamp(Math.floor(level + (bayerAt(ix, iy) - .5) * .6), 0, 4)];
-      // depth of the dip under the feet, falling off to nothing at the springs
-      const profile = r => Math.pow(clamp(1 - (r - .25 * k) / (MR - .25 * k), 0, 1), 1.6);
-
-      function takeOff() {
-        R.contact = false;
-        R.airT = 0;
-        R.wobble = Math.min(.3, R.vz * .02);
-        R.wobbleT = 0;
-        R.vz *= KEEP;
-        const h = R.vz * R.vz / (2 * GRAVITY);
-        if (h < MIN_HOP) R.vz = Math.sqrt(2 * GRAVITY * MIN_HOP);
-        if (h > MAX_HOP) R.vz = Math.sqrt(2 * GRAVITY * MAX_HOP);
-        R.airTotal = 2 * R.vz / GRAVITY;
-        R.spin = h > SPIN_AT;
-      }
-      function step(dt, hold) {
-        if (!R.contact) {
-          R.airT += dt;
-          R.vz -= (GRAVITY + DRAG * R.vz * Math.abs(R.vz)) * dt;
-          R.z += R.vz * dt;
-          if (R.z <= 0 && R.vz < 0) { R.contact = true; R.downT = 0; }
-          return;
-        }
-        let a = -GRAVITY - SPRING * R.z;
-        if (R.vz <= 0 && hold) a -= PUMP;
-        R.vz += a * dt;
-        R.z += R.vz * dt;
-        if (R.z >= 0 && R.vz > 0) takeOff();
-      }
-
+    /* a robed person, standing or kneeling, still. pose: 'stand' | 'staff' | 'kneel' | 'pray' */
+    person(e) {
+      const [x, y] = e.at, yaw = (e.facing == null ? 45 : e.facing) * Math.PI / 180, k = e.scale || 1, pal = robes(e);
+      const pose = e.pose || 'stand', kneel = pose === 'kneel' || pose === 'pray' ? 1 : 0;
+      const arms = pose === 'staff' ? { armR: .45, bendR: .9, armL: .1, bendL: .15, staff: true }
+        : kneel ? { armR: .5, bendR: 1.1, armL: .5, bendL: 1.1, inward: 1 }
+          : { armR: .1, bendR: .15, armL: .1, bendL: .15 };
       return {
-        foot: circle(cx, cy, PO), solid: true, top: [cx, cy, PZ + 2.8], prompt: 'climb on',
+        foot: circle(x, y, .34 * k), solid: true, top: [x, y, (kneel ? 1.6 : 2.1) * k],
+        bake() { robed(x, y, yaw, { scale: k, kneel, ...arms }, pal, bakeAdd); },
+      };
+    },
+
+    /* a sheep, standing or lying down */
+    sheep(e) {
+      const [x, y] = e.at, yaw = (e.facing || 0) * Math.PI / 180, lying = !!e.lying;
+      const wool = col(e.wool, '#f2ecdf'), face = col(e.face, '#4a3f38'), P = local(x, y, yaw), z = lying ? .26 : .5;
+      return {
+        foot: circle(x, y, .45), solid: true, top: [x, y, z + .9],
         bake() {
-          const pad = rampOf(PAD);
-          for (let n = 0; n < 6; n++) {
-            const a = (n + .5) / 6 * 6.283, x = cx + Math.cos(a) * LEG_R, y = cy + Math.sin(a) * LEG_R;
-            capsule([x, y, PZ - .2], [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04, 0], .07, .07, () => STEEL, 'solid');
-            for (let z = 0; z < 1; z += .25) castShadow(cx + (x - cx) * 1.04, cy + (y - cy) * 1.04, z, .1);
+          if (!lying) for (const [a, b] of [[.2, .12], [.2, -.12], [-.2, .12], [-.2, -.12]]) capsule(P(a, b, z - .1), P(a, b, 0), .05, .045, () => face, 'solid');
+          capsule(P(-.24, 0, z), P(.16, 0, z), .27, .27, () => wool, 'rough');
+          sphere(...P(-.04, 0, z + .13), .22, wool, 'rough');
+          const hz = z + (lying ? .12 : .16);
+          capsule(P(.34, 0, hz + .03), P(.5, 0, hz - .04), .11, .08, () => face, 'solid');
+          for (const b of [.12, -.12]) sphere(...P(.33, b, hz + .06), .045, face, 'solid');
+          castShadow(x, y, z * .6, .42);
+        },
+      };
+    },
+
+    /* a larger animal: kind 'ox' or 'donkey', standing or lying down */
+    animal(e) {
+      const kind = e.kind || 'donkey', yaw = (e.facing || 0) * Math.PI / 180, lying = !!e.lying, [x, y] = e.at, P = local(x, y, yaw);
+      const ox = kind === 'ox', len = ox ? .62 : .46, r = ox ? .42 : .3, legH = ox ? .6 : .66;
+      const hide = col(e.color, ox ? '#7a5a40' : '#8a8078'), light = col(e.muzzle, ox ? '#c9b49a' : '#d8d0c4'), dark = shade(hide, .7);
+      const z = lying ? r * .92 : legH + r * .7, C = c => () => c;
+      return {
+        foot: circle(x, y, len + .3), solid: true, top: [x, y, z + r + 1.1],
+        bake() {
+          if (!lying) {
+            for (const [a, b] of [[len * .8, r * .5], [len * .8, -r * .5], [-len * .8, r * .5], [-len * .8, -r * .5]])
+              capsule(P(a, b, z - r * .4), P(a, b, 0), ox ? .1 : .07, ox ? .08 : .055, C(dark), 'solid');
+          } else {
+            for (const b of [r * .8, -r * .8]) capsule(P(len * .7, b, .1), P(len * 1.05, b, .1), .09, .08, C(dark), 'solid');
           }
-          // padded frame: a soft rounded top over the springs, and a side wall that faces the light or not
-          for (let r = MR; r <= PO; r += .03) {
-            const n = Math.ceil(6.283 * r / .03), z = PZ - .04 + .07 * Math.sin(Math.PI * (r - MR) / (PO - MR));
-            for (let j = 0; j < n; j++) {
-              const a = j / n * 6.283, ca = Math.cos(a), sa = Math.sin(a), p = project(cx + r * ca, cy + r * sa, z);
-              const roll = (r - MR) / (PO - MR) - .5;
-              const level = 3.1 + roll * (ca * LX + sa * LY) * 1.6 + (noise(a * 8, r * 4) - .5) * .4;
-              paintAt(cx + r * ca, cy + r * sa, z, pick(pad, level, p.sx | 0, p.sy | 0), true);
-            }
+          capsule(P(-len, 0, z), P(len, 0, z), r, r * .95, C(hide), 'solid');
+          capsule(P(-len - .02, 0, z + .05), P(-len - .1, 0, z - (lying ? .2 : .45)), .04, .035, C(dark), 'solid'); // tail
+          if (ox) {
+            const hz = z + (lying ? .22 : .02);
+            capsule(P(len + .05, 0, z + .05), P(len + .32, 0, hz), r * .7, r * .55, C(hide), 'solid');
+            capsule(P(len + .36, 0, hz + .04), P(len + .58, 0, hz - .16), .2, .15, C(hide), 'solid');
+            sphere(...P(len + .62, 0, hz - .19), .12, light, 'solid');
+            for (const s of [1, -1]) capsule(P(len + .36, s * .12, hz + .2), P(len + .32, s * .32, hz + .32), .04, .03, C(col('#d8ccb0')), 'solid');
+          } else {
+            const hz = z + (lying ? .45 : .5);
+            capsule(P(len * .85, 0, z + .1), P(len + .28, 0, hz), .16, .13, C(hide), 'solid');
+            capsule(P(len + .3, 0, hz + .04), P(len + .56, 0, hz - .2), .14, .1, C(hide), 'solid');
+            sphere(...P(len + .58, 0, hz - .22), .09, light, 'solid');
+            for (const s of [1, -1]) capsule(P(len + .24, s * .07, hz + .12), P(len + .16, s * .11, hz + .48), .05, .035, C(hide), 'solid');
+            capsule(P(len * .6, 0, z + r * .9), P(len + .2, 0, hz + .12), .04, .04, C(dark), 'solid'); // mane
           }
-          const n = Math.ceil(6.283 * PO / .03);
-          for (let j = 0; j < n; j++) {
-            const a = j / n * 6.283, ca = Math.cos(a), sa = Math.sin(a), x = cx + PO * ca, y = cy + PO * sa;
-            const seam = Math.abs(a / 6.283 * 12 - Math.round(a / 6.283 * 12)) < .02;
-            for (let z = PZ - .3; z <= PZ; z += .03) {
-              const p = project(x, y, z);
-              paintAt(x, y, z, pick(pad, 1.9 + (ca * LX + sa * LY) * 1.1 - (seam ? .8 : 0), p.sx | 0, p.sy | 0), false);
-            }
-          }
-          // the mat and pad throw one big shadow on the lawn underneath
-          for (let x = -PO; x <= PO; x += .3) for (let y = -PO; y <= PO; y += .3) {
-            if (Math.hypot(x, y) < PO - .1) castShadow(cx + x, cy + y, MZ, .34, 1, .4);
+          for (let a = -len; a <= len; a += .25) castShadow(...P(a, 0, z * .7), r * .9);
+        },
+      };
+    },
+
+    /* a small camp fire: a ring of stones, crossed sticks and a flame that flickers */
+    fire(e) {
+      const [x, y] = e.at, stone = col(e.stone, '#8a8680'), wood = col(e.wood, '#5c4433');
+      return {
+        foot: circle(x, y, .55), solid: true, top: [x, y, 1.3],
+        bake() {
+          for (let n = 0; n < 9; n++) { const a = n / 9 * 6.283; sphere(x + Math.cos(a) * .48, y + Math.sin(a) * .48, .04, .13, shade(stone, .85 + hash(n, 4) * .3), 'rough'); }
+          capsule([x - .32, y - .1, .08], [x + .3, y + .12, .12], .07, .07, () => wood, 'rough');
+          capsule([x - .05, y - .32, .1], [x + .08, y + .3, .08], .07, .07, () => wood, 'rough');
+        },
+        paint(t) {
+          const f = Math.floor(t * 8); // stepped flicker, like the wind
+          glowDot(x, y, .12, .24, [196, 72, 40]);
+          for (let n = 0; n < 4; n++) {
+            const h = .2 + n * .12 + hash(f, n) * .07;
+            glowDot(x + (hash(n, f) - .5) * .12, y + (hash(f, n + 9) - .5) * .12, h, .19 - n * .04,
+              n === 0 ? [234, 108, 46] : n < 3 ? [255, 168, 72] : [255, 228, 156]);
           }
         },
-        // from here the pad takes moving shadows like the ground does
-        afterBake() { for (const i of padPixels) ground[i] = 1; },
-        paint() {
-          const sink = R.sink, ramp = rampOf(MAT), mark = rampOf(MARK);
-          for (let r = 0; r <= MR; r += .04) {
-            const n = Math.max(1, Math.ceil(6.283 * r / .04)), z = MZ - sink * profile(r);
-            const dzdr = -sink * (profile(r + .02) - profile(r - .02)) / .04;
-            const ring = Math.abs(r - MR * .35) < .07, rim = r > MR - .1;
-            for (let j = 0; j < n; j++) {
-              const a = j / n * 6.283, ca = Math.cos(a), sa = Math.sin(a);
-              const p = project(cx + r * ca, cy + r * sa, z), ix = p.sx | 0, iy = p.sy | 0;
-              if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue;
-              const i = iy * W + ix;
-              if (p.d <= zb[i]) continue;
-              zb[i] = p.d;
-              ground[i] = 1;
-              // the side of the dip that faces the light brightens, the other side darkens
-              const level = 2.4 - dzdr * (ca * LX + sa * LY) * 2.6 - (rim ? .9 : 0) + (hash(ix >> 1, iy) - .5) * .3;
-              pix[i] = (ring ? mark : ramp)[clamp(Math.floor(level + (ring ? .4 : 0) + (bayerAt(ix, iy) - .5) * .6), 0, 4)];
+      };
+    },
+
+    /* a clay oil lamp, on a post (height) or on the ground (height 0) */
+    lamp(e) {
+      const [x, y] = e.at, h = e.height == null ? 1.3 : e.height, stand = col(e.stand, '#6e5440'), clay = col(e.clay, '#a8724c');
+      return {
+        foot: circle(x, y, .25), solid: true, top: [x, y, h + .9],
+        bake() {
+          if (h > .1) { box(x - .1, y - .1, 0, x + .1, y + .1, h, stand, x * 3 + y); shadowOf(rect(x - .1, y - .1, x + .1, y + .1), 0, h); }
+          sphere(x, y, h + .06, .12, clay, 'solid');
+        },
+        paint(t) {
+          const j = hash(Math.floor(t * 6), x);
+          glowDot(x + .1, y - .02, h + .22 + j * .03, .07, [255, 196, 104]);
+          glowDot(x + .1, y - .02, h + .3 + j * .04, .04, [255, 236, 186]);
+        },
+      };
+    },
+
+    /* a wooden manger on crossed legs, with hay, and the child wrapped in swaddling clothes (Luke 2:7) */
+    manger(e) {
+      const [x, y] = e.at, alongX = (e.along || 'x') === 'x', L = e.length || 1.5, D = e.width || .75, h = e.height || .8;
+      const wood = col(e.wood, '#8a6a4a'), hay = col(e.hay, '#d2b066'), cloth = col(e.cloth, '#efe8da'), skin = col(e.skin, '#d8a888');
+      const f = alongX ? rect(x - L / 2, y - D / 2, x + L / 2, y + D / 2) : rect(x - D / 2, y - L / 2, x + D / 2, y + L / 2);
+      const Q = (a, b, z) => alongX ? [x + a, y + b, z] : [x + b, y + a, z]; // a along, b across
+      const slab = (a0, b0, z0, a1, b1, z1, c, s) => {
+        const p = Q(a0, b0), q = Q(a1, b1);
+        box(Math.min(p[0], q[0]), Math.min(p[1], q[1]), z0, Math.max(p[0], q[0]), Math.max(p[1], q[1]), z1, c, s);
+      };
+      return {
+        foot: f, solid: true, top: [x, y, h + 1],
+        bake() {
+          for (const a of [-L / 2 + .12, L / 2 - .12]) {
+            capsule(Q(a, -D / 2 - .1, 0), Q(a, D / 2 - .14, h - .12), .05, .05, () => wood, 'solid');
+            capsule(Q(a, D / 2 + .1, 0), Q(a, -D / 2 + .14, h - .12), .05, .05, () => wood, 'solid');
+          }
+          slab(-L / 2, -D / 2, h - .2, L / 2, D / 2, h - .12, wood, 1);
+          slab(-L / 2, -D / 2, h - .2, L / 2, -D / 2 + .06, h + .12, wood, 2);
+          slab(-L / 2, D / 2 - .06, h - .2, L / 2, D / 2, h + .12, wood, 3);
+          slab(-L / 2, -D / 2, h - .2, -L / 2 + .06, D / 2, h + .12, wood, 4);
+          slab(L / 2 - .06, -D / 2, h - .2, L / 2, D / 2, h + .12, wood, 5);
+          for (let n = 0; n < 18; n++) sphere(...Q((hash(n, 1) - .5) * (L - .25), (hash(n, 2) - .5) * (D - .2), h - .02), .09 + hash(n, 3) * .05, hay, 'rough');
+          capsule(Q(-.3, 0, h + .12), Q(.1, 0, h + .14), .14, .13, () => cloth, 'solid');
+          sphere(...Q(.25, 0, h + .17), .1, skin, 'solid');
+          shadowOf(f, .2, h);
+        },
+      };
+    },
+
+    /* a straight wall along x or y: boards (a stable) or stone blocks (the temple) */
+    wall(e) {
+      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3, c = col(e.color, e.style === 'stone' ? '#bdb29c' : '#7d6248');
+      const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
+      const line = alongX ? ay : ax, t = e.thick || .24;
+      const span = (a0, a1, z0, z1, cc, seed, out = 0) => alongX ? box(a0, line - t / 2 - out, z0, a1, line + t / 2 + out, z1, cc, seed)
+        : box(line - t / 2 - out, a0, z0, line + t / 2 + out, a1, z1, cc, seed);
+      const f = alongX ? rect(lo, line - t / 2, hi, line + t / 2) : rect(line - t / 2, lo, line + t / 2, hi);
+      return {
+        foot: f, solid: true, top: [...mid(f), h + .6],
+        bake() {
+          if (e.style === 'stone') {
+            for (let z = 0, row = 0; z < h - .01; z += .5, row++) {
+              for (let a = lo - (row % 2) * .55; a < hi; a += 1.1) {
+                span(Math.max(lo, a + .02), Math.min(hi, a + 1.08), z + .02, Math.min(h, z + .5), shade(c, .9 + hash(a, z) * .18), a + z);
+              }
             }
+          } else {
+            for (let a = lo; a < hi - .05; a += .5) span(a, Math.min(hi, a + .47), 0, h - .02 - hash(a, 2) * .08, shade(c, .84 + hash(a, 1) * .26), a * 3);
+            span(lo, hi, h - .4, h - .2, shade(c, .8), 9, .04);
+          }
+          shadowOf(f, 0, h);
+        },
+      };
+    },
+
+    /* a low dry-stone wall, like a sheepfold */
+    stones(e) {
+      const [ax, ay] = e.from, [bx, by] = e.to, c = col(e.color, '#8d8a84');
+      const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
+      const line = alongX ? ay : ax, at = (a, b) => alongX ? [a, line + b] : [line + b, a];
+      const f = alongX ? rect(lo, line - .3, hi, line + .3) : rect(line - .3, lo, line + .3, hi);
+      return {
+        foot: f, solid: true, top: [...mid(f), 1.2],
+        bake() {
+          for (let course = 0; course < 2; course++) for (let a = lo + course * .17; a <= hi; a += .34) {
+            const [px, py] = at(a + (hash(a, course) - .5) * .08, (hash(course, a) - .5) * .1), r = .17 + hash(a, 7) * .05;
+            sphere(px, py, .14 + course * .27, r, shade(c, .82 + hash(a, course + 3) * .32), 'rough');
+            castShadow(px, py, .2 + course * .27, r);
           }
         },
-        surface(x, y) {
-          const r = Math.hypot(x - cx, y - cy);
-          if (r <= MR) return MZ - R.sink * profile(r);
-          return r <= PO ? PZ : null;
+      };
+    },
+
+    /* a boulder half sunk in the ground */
+    rock(e) {
+      const [x, y] = e.at, r = e.r || .5, c = col(e.color, '#86827c');
+      return {
+        foot: circle(x, y, r * .9), solid: true, top: [x, y, r + .7],
+        bake() {
+          sphere(x, y, r * .25, r, c, 'rough');
+          sphere(x + r * .7, y + r * .3, r * .1, r * .55, shade(c, .92), 'rough');
+          castShadow(x, y, r * .5, r);
         },
-        ride: {
-          seat: [cx, cy, MZ],
-          start() {
-            Object.assign(R, { contact: false, z: 0, airT: 0, wobbleT: 9, spin: false });
-            R.vz = Math.sqrt(2 * GRAVITY * 1.2);
-            R.airTotal = 2 * R.vz / GRAVITY;
-          },
-          update(dt, hold) {
-            R.wobbleT += dt;
-            for (let t = 0; t < dt - 1e-6; t += SUBSTEP) step(Math.min(SUBSTEP, dt - t), hold);
-            R.sink = R.contact ? Math.min(MAX_SINK, Math.max(0, -R.z * VISUAL_SINK)) : R.wobble * Math.sin(R.wobbleT * 24) * Math.exp(-R.wobbleT * 6);
-          },
-          canLeave: () => R.contact,
-          height: () => R.contact ? 0 : R.z,
-          pose(hold) {
-            const feet = R.contact ? MZ - R.sink : MZ + R.z;
-            if (R.contact) {
-              const squash = clamp(R.sink / MAX_SINK, 0, 1), down = R.vz <= 0;
-              const arms = down ? (hold ? -.35 : .4) : 1.6 + squash;
-              return { z: feet, crouch: .15 + squash * .55 + (hold && down ? .2 : 0), armR: arms, armL: arms, spin: 0 };
-            }
-            const p = clamp(R.airT / R.airTotal, 0, 1), rising = R.vz > 0;
-            const arms = rising ? lerp(2.9, 1.7, p * 2) : hold ? .5 : 1.3;
-            // big bounces add a full twist, stepped so it reads as pixel animation
-            const spin = R.spin ? Math.round(ease(clamp((p - .12) / .72, 0, 1)) * 16) / 16 * 6.283 : 0;
-            return { z: feet, crouch: rising ? 0 : hold ? .45 : .1, armR: arms, armL: arms, spin };
-          },
-          stop() { Object.assign(R, { z: 0, vz: 0, contact: true, sink: 0, wobble: 0, wobbleT: 9, spin: false }); },
+      };
+    },
+
+    /* the altar of incense, overlaid with gold, with a horn at each corner (Exodus 30:1–3) */
+    altar(e) {
+      const [x, y] = e.at, s = (e.size || .8) / 2, h = e.height || 1.5, gold = col(e.gold, '#c9a24a'), smoke = col('#d9d4de');
+      const f = rect(x - s, y - s, x + s, y + s);
+      return {
+        foot: f, solid: true, top: [x, y, h + .8],
+        bake() {
+          box(x - s, y - s, 0, x + s, y + s, h - .14, gold, 3);
+          box(x - s - .05, y - s - .05, h - .14, x + s + .05, y + s + .05, h, shade(gold, 1.08), 4);
+          for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) sphere(x + dx * s, y + dy * s, h + .07, .07, gold, 'gloss');
+          shadowOf(f, 0, h);
+        },
+        paint(t) {
+          glowDot(x, y, h + .02, .16, [206, 82, 44]);
+          if (!e.burning) return;
+          // incense smoke: puffs rise, drift and thin out
+          for (let n = 0; n < 16; n++) {
+            const ph = (t * .28 + n / 16) % 1;
+            if (hash(n, Math.floor(t * 3 + n)) < ph * .8) continue;
+            sphere(x + Math.sin(ph * 5 + n) * .22 * ph, y - ph * .4, h + .2 + ph * 2.8, .06 + ph * .12, smoke, 'solid');
+          }
+        },
+      };
+    },
+
+    /* the golden lampstand: a shaft, three branches on each side, seven lamps (Exodus 25:31–37) */
+    lampstand(e) {
+      const [x, y] = e.at, h = e.height || 1.7, gold = col(e.gold, '#c9a24a'), alongX = (e.along || 'y') === 'x';
+      const Q = (a, z) => alongX ? [x + a, y, z] : [x, y + a, z], g = () => gold;
+      return {
+        foot: circle(x, y, .45), solid: true, top: [x, y, h + .9],
+        bake() {
+          capsule([x, y, 0], [x, y, .12], .26, .2, g, 'solid');
+          capsule([x, y, .1], [x, y, h], .06, .05, g, 'solid');
+          for (let n = 1; n <= 3; n++) for (const sd of [1, -1]) {
+            const a = sd * n * .2, z0 = h - .25 - n * .2;
+            capsule(Q(0, z0), Q(a, z0 + .05), .035, .035, g, 'solid');
+            capsule(Q(a, z0 + .05), Q(a, h), .035, .035, g, 'solid');
+          }
+          for (let n = -3; n <= 3; n++) sphere(...Q(n * .2, h + .03), .055, gold, 'gloss');
+          for (let z = .3; z < h; z += .4) castShadow(x, y, z, .12);
+        },
+        paint(t) {
+          for (let n = -3; n <= 3; n++) {
+            const j = hash(Math.floor(t * 6), n + x);
+            glowDot(...Q(n * .2, h + .12 + j * .02), .05, [255, 200, 110]);
+          }
+        },
+      };
+    },
+
+    /* the table of showbread: a gold table with the loaves in two rows of six (Leviticus 24:5–6) */
+    table(e) {
+      const [x, y] = e.at, alongX = (e.along || 'x') === 'x', L = .95, D = .5, h = .7, gold = col(e.gold, '#c9a24a'), bread = col(e.bread, '#d9b98a');
+      const f = alongX ? rect(x - L / 2, y - D / 2, x + L / 2, y + D / 2) : rect(x - D / 2, y - L / 2, x + D / 2, y + L / 2);
+      return {
+        foot: f, solid: true, top: [x, y, h + 1],
+        bake() {
+          for (const [px, py] of [[f.x0, f.y0], [f.x1, f.y0], [f.x0, f.y1], [f.x1, f.y1]]) capsule([px + (px > x ? -.05 : .05), py + (py > y ? -.05 : .05), 0], [px + (px > x ? -.05 : .05), py + (py > y ? -.05 : .05), h - .06], .04, .04, () => gold, 'solid');
+          box(f.x0, f.y0, h - .08, f.x1, f.y1, h, gold, 6);
+          for (const sd of [-.12, .12]) for (let n = 0; n < 6; n++) {
+            const [px, py] = alongX ? [x + sd * 1.8, y] : [x, y + sd * 1.8];
+            sphere(px, py, h + .05 + n * .07, .1, bread, 'solid');
+          }
+          shadowOf(f, .3, h);
+        },
+      };
+    },
+
+    /* the veil: a heavy hanging of blue, purple and scarlet along a wall (Exodus 26:31) */
+    curtain(e) {
+      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3;
+      const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
+      const line = alongX ? ay : ax, out = line <= 0 ? 1 : -1;
+      const colors = (e.colors || ['#4c3a74', '#38548e', '#8e3038', '#4c3a74']).map(c => col(c));
+      const f = alongX ? rect(lo, line - .2, hi, line + .2) : rect(line - .2, lo, line + .2, hi);
+      return {
+        foot: f, solid: true, top: [...mid(f), h + .6],
+        bake() {
+          let n = 0;
+          for (let a = lo; a < hi - .05; a += .3, n++) {
+            const c = colors[Math.floor(n / 3) % colors.length], d = n % 2 ? .1 : .02, tone = n % 2 ? 1 : .86;
+            const [x0, y0, x1, y1] = alongX ? [a, line + out * d, a + .3, line + out * (d + .08)] : [line + out * d, a, line + out * (d + .08), a + .3];
+            box(Math.min(x0, x1), Math.min(y0, y1), 0, Math.max(x0, x1), Math.max(y0, y1), h, shade(c, tone), a);
+          }
         },
       };
     },
   };
 
-  return { types, col, shade, rect, circle, distance, nearest };
+  /* ---------- the robed figure, shared by the person prop and a robed player ---------- */
+  function robes(e) {
+    const c = e.colors || {};
+    return {
+      robe: col(c.robe, '#8a7356'), belt: col(c.belt, '#5b4a3a'), mantle: col(c.mantle, '#b9a57e'),
+      skin: col(c.skin, '#c08d68'), feet: col(c.feet, '#5a4636'), staff: col(c.staff, '#6b5137'),
+    };
+  }
+  // a point in a thing's own frame: a forward, b to its left, z up
+  function local(x, y, yaw) {
+    const fx = Math.cos(yaw), fy = Math.sin(yaw);
+    return (a, b, z) => [x + fx * a - fy * b, y + fy * a + fx * b, z];
+  }
+  const bakeAdd = (a, b, r0, r1, f) => {
+    capsule(a, b, r0, r1, f, 'solid');
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / .25));
+    for (let k = 0; k <= n; k++) { const t = k / n; castShadow(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(r0, r1, t) * .9, 1, 0); }
+  };
+  // a long robe, a head cloth that covers the crown and falls to the shoulders, and no face: small and still.
+  // pose: { z, scale, kneel 0..1, stance (walking swing), armR/armL (forward from hanging), bendR/bendL, inward, staff }
+  function robed(px, py, yaw, pose, pal, add) {
+    const fx = Math.cos(yaw), fy = Math.sin(yaw), base = pose.z || 0, k = pose.scale || 1;
+    const P = (a, b, c) => [px + (fx * a - fy * b) * k, py + (fy * a + fx * b) * k, c * k + base];
+    const A = (a, b, r0, r1, c) => add(a, b, r0 * k, r1 * k, () => c);
+    const kneel = pose.kneel || 0, swing = pose.stance || 0;
+    const shZ = lerp(1.34, .92, kneel), hemZ = .14;
+    if (kneel < .5) {
+      A(P(.08 + swing, .11, .06), P(.2 + swing, .11, .05), .07, .07, pal.feet);
+      A(P(.08 - swing, -.11, .06), P(.2 - swing, -.11, .05), .07, .07, pal.feet);
+    } else {
+      A(P(-.12, 0, .18), P(.3, 0, .2), .26, .24, pal.robe); // the robe folded over the knees
+    }
+    A(P(swing * .25 - kneel * .14, 0, hemZ + kneel * .04), P(0, 0, shZ - .06), .34, .25, pal.robe);
+    if (pal.belt) { const z = lerp(hemZ, shZ, .58), r = lerp(.34, .25, .6) + .02; A(P(0, 0, z), P(0, 0, z + .04), r, r, pal.belt); }
+    const head = P(.03, 0, shZ + .3);
+    A(head, head, .19, .19, pal.skin);
+    A(P(-.04, 0, shZ + .36), P(-.04, 0, shZ + .36), .2, .2, pal.mantle);
+    A(P(-.08, 0, shZ + .26), P(-.13, 0, shZ - .18), .19, .27, pal.mantle);
+    const arm = (side, a, bend) => {
+      const sh = P(0, side * .3, shZ - .05), el = P(Math.sin(a) * .4, side * .34, shZ - .05 - Math.cos(a) * .4);
+      const pull = (pose.inward || 0) * .24 * side, ex = Math.sin(a + bend) * .36, ez = Math.cos(a + bend) * .36;
+      const hand = [el[0] + (fx * ex + fy * pull) * k, el[1] + (fy * ex - fx * pull) * k, el[2] - ez * k];
+      A(sh, el, .11, .1, pal.robe);
+      A(el, hand, .1, .085, pal.robe);
+      A(hand, hand, .075, .075, pal.skin);
+      return hand;
+    };
+    const hand = arm(1, pose.armR == null ? .1 : pose.armR, pose.bendR == null ? .15 : pose.bendR);
+    arm(-1, pose.armL == null ? .1 : pose.armL, pose.bendL == null ? .15 : pose.bendL);
+    if (pose.staff && pal.staff) {
+      const [x, y] = hand, top = base + 2.05 * k, c1 = [x + fx * .12 * k, y + fy * .12 * k, top + .14 * k], c2 = [x + fx * .26 * k, y + fy * .26 * k, top + .02 * k];
+      add([x, y, base], [x, y, top], .045 * k, .04 * k, () => pal.staff);
+      add([x, y, top], c1, .04 * k, .04 * k, () => pal.staff);
+      add(c1, c2, .04 * k, .04 * k, () => pal.staff);
+    }
+  }
+
+  return { types, col, shade, rect, circle, distance, nearest, robed };
 })();

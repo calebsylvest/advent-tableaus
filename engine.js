@@ -1,9 +1,16 @@
 'use strict';
 // Shared pixel renderer: orthographic camera, depth buffer, ramps, shadows, edges and wind.
 // From Pixel Plays (github.com/calebsylvest/pixel-plays), MIT License, Copyright (c) 2026 Amir Mushich.
-// Changed here only to read its view settings from window.TABLEAU.view. tableau.js draws through these globals.
+// Changed here to read its view settings from window.TABLEAU.view, to use a taller picture on a portrait
+// screen (so a phone shows the scene large), and to add glowDot and an emissive mask (flames, lamps) that
+// tableau.js leaves out of its lighting. tableau.js draws through these globals.
 const SCENE = (window.TABLEAU && window.TABLEAU.view) || window.PP_SCENE || {};
-const W = 360, H = 280, S = 10;
+// on a portrait screen the picture is sized so it fills the width at a whole number of device pixels
+const PORTRAIT = innerHeight > innerWidth * 1.1, DPR = window.devicePixelRatio || 1;
+const PM = Math.max(1, Math.floor((innerWidth - 8) * DPR / 280));
+const W = PORTRAIT ? Math.max(280, Math.floor((innerWidth - 8) * DPR / PM)) : 360;
+const H = PORTRAIT ? Math.min(400, Math.max(300, Math.floor((innerHeight - 150) * DPR / PM))) : 280;
+const S = Math.round(10 * (SCENE.zoom || 1)); // pixels per tile; a zoomed scene uses a smaller ground (ground.half)
 const SIN = 0.5, COS = Math.sqrt(3) / 2, R2 = Math.SQRT2;
 const OX = W / 2, OY = H / 2 + (SCENE.originY || 0);
 const SHADOW_X = SCENE.shadowX == null ? 1.3 : SCENE.shadowX, SHADOW_Y = SCENE.shadowY == null ? -.12 : SCENE.shadowY;
@@ -18,6 +25,7 @@ const bakedZ = new Float32Array(W * H);
 const ground = new Uint8Array(W * H);
 const shadowMask = new Uint8Array(W * H);
 const groundZ = new Float32Array(W * H);
+const emissive = new Uint8Array(W * H); // pixels that give light rather than take it; cleared every frame
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 const COOL = [46, 38, 84], WARM = [255, 232, 180];
 const SHOE = [226, 222, 212], BARK = [92, 74, 60];
@@ -335,9 +343,25 @@ function drawArrow(sx, sy, time) {
   drawDots(ink, INK);
   drawDots(fill, SIGNAL);
 }
+// a flat, unshaded disc for flames and lamps, which shouldn't take the violet shadow ramp
+function glowDot(x, y, z, r, c) {
+  const p = project(x, y, z), rp = Math.max(r * S, .6), color = rgb(c[0], c[1], c[2]);
+  const y0 = Math.max(0, Math.floor(p.sy - rp)), y1 = Math.min(H - 1, Math.ceil(p.sy + rp));
+  const x0 = Math.max(0, Math.floor(p.sx - rp)), x1 = Math.min(W - 1, Math.ceil(p.sx + rp));
+  for (let iy = y0; iy <= y1; iy++) for (let ix = x0; ix <= x1; ix++) {
+    const dx = (ix + .5 - p.sx) / rp, dy = (iy + .5 - p.sy) / rp;
+    if (dx * dx + dy * dy > 1) continue;
+    const i = iy * W + ix, d = p.d + r;
+    if (d <= zb[i]) continue;
+    zb[i] = d;
+    pix[i] = color;
+    emissive[i] = 1;
+  }
+}
 function fit() {
   const dpr = window.devicePixelRatio || 1;
-  const fitScale = Math.min(innerWidth / W, (innerHeight - 40) / H);
+  // leave room for the links above and the caption card below
+  const fitScale = Math.min((innerWidth - 8) / W, (innerHeight - (PORTRAIT ? 150 : 110)) / H);
   const scale = Math.max(1, Math.floor(fitScale * dpr)) / dpr;
   canvas.style.width = W * scale + 'px';
   canvas.style.height = H * scale + 'px';

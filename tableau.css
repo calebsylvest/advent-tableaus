@@ -1,0 +1,50 @@
+/* Page style for the calendar and every scene: a small lit place in the dark, almost no chrome.
+   Adapted from life-tableaus: night colours by default (a scene can set its own), a caption card that wraps
+   a verse, and a calendar of 25 doors. */
+:root { --ink: #ece4d2; --muted: #8f93a6; --paper: #121726; --gold: #e2bd6a; --door: #1a2034; --line: #2c3450; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--paper); color: var(--ink); }
+body { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+body.scene { overflow: hidden; }
+#stage { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 40px; }
+canvas { display: block; image-rendering: pixelated; touch-action: none; cursor: pointer; outline: none; }
+#card {
+  position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right)); display: grid; gap: 4px; pointer-events: none; max-width: 640px;
+}
+#card b { font-size: 14px; font-weight: 600; }
+#card span { color: var(--muted); min-height: 2.8em; }
+#chrome {
+  position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left));
+  right: max(6px, env(safe-area-inset-right)); display: flex; justify-content: space-between;
+}
+#chrome a, #chrome button { font: inherit; color: var(--muted); background: none; border: 0; padding: 10px; cursor: pointer; text-decoration: none; }
+#chrome a:hover, #chrome a:focus-visible, #chrome button:hover, #chrome button:focus-visible { color: var(--ink); }
+
+/* ---------- the calendar ---------- */
+.calendar { max-width: 640px; margin: 0 auto; padding: max(36px, env(safe-area-inset-top)) 16px 40px; }
+.calendar h1 { font: inherit; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.calendar > p { color: var(--muted); margin: 0 0 20px; }
+.note { color: var(--gold); margin: 0 0 16px; }
+.note a { color: inherit; }
+.doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.door {
+  aspect-ratio: 3 / 4; display: flex; flex-direction: column; justify-content: space-between; padding: 8px;
+  border: 1px solid var(--line); border-radius: 3px; background: var(--door); color: var(--muted); text-decoration: none; min-width: 0;
+}
+.door .n { font-size: 20px; line-height: 1; color: var(--ink); opacity: .55; }
+.door small { font: inherit; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+a.door { border-color: var(--gold); color: var(--ink); background: #241f22; }
+a.door .n { color: var(--gold); opacity: 1; }
+a.door:hover, a.door:focus-visible { background: var(--gold); color: var(--paper); outline: none; }
+a.door:hover .n, a.door:focus-visible .n { color: var(--paper); }
+.door.coming { border-style: dashed; }
+.door.locked { background: transparent; }
+.credits { color: var(--muted); margin-top: 28px; font-size: 11px; }
+.credits a { color: inherit; }
+@media (max-width: 480px) {
+  .doors { gap: 6px; }
+  .door { padding: 6px; }
+  .door .n { font-size: 17px; }
+  .door small { font-size: 9.5px; }
+}
