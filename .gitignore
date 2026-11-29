@@ -1,4 +1,13 @@
 node_modules/
 .DS_Store
 *.log
+# private working notes and annotated screenshots: never published
+docs/
 screenshots/
+scratch/
+tmp/
+# test output
+test-results/
+playwright-report/
+coverage/
+_site/
