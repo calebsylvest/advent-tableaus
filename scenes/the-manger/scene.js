@@ -26,8 +26,8 @@ window.TABLEAU = {
   light: {
     ambient: [.42, .38, .55],
     lights: [
-      { id: 'lamp', at: [-.6, -5, 1.6], color: [1.2, .86, .52], radius: 6, flicker: .07 },
-      { id: 'manger', at: [MANGER[0], MANGER[1], 1.1], color: [1, .8, .5], radius: 4, on: 0 },
+      { id: 'lamp', at: [-.6, -5, 1.6], color: [1.2, .86, .52], radius: 6, strength: 1, flicker: .07 },
+      { id: 'manger', at: [MANGER[0], MANGER[1], 1.1], color: [1, .8, .5], radius: 4, strength: 1, on: 0 },
     ],
   },
 
@@ -55,7 +55,7 @@ window.TABLEAU = {
   ],
 
   hooks: [
-    { prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) },
+    { prop: 'manger', guide: true, prompt: 'kneel', reach: 1.3, use: t => moment(t), done: t => !!t.state.found },
     { zone: [MANGER[0], MANGER[1], 2.1], enter: t => moment(t) },
   ],
 

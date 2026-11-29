@@ -19,9 +19,9 @@ window.TABLEAU = {
   light: {
     ambient: [.3, .36, .62],
     lights: [
-      { id: 'fire', at: [2.5, -2, .6], color: [1.35, .82, .42], radius: 4.4, flicker: .18 },
-      { id: 'glory', at: [0, 0, 2], color: [.82, .78, .56], radius: 13, on: 0 },
-      { id: 'heaven', at: [0, 0, 10], color: [1, .9, .6], radius: 9, on: 0, sky: true, show: { w: 1.3, h: 2.8 } },
+      { id: 'fire', at: [2.5, -2, .6], color: [1.35, .82, .42], radius: 4.4, strength: 1, flicker: .18 },
+      { id: 'glory', at: [0, 0, 2], color: [.82, .78, .56], radius: 13, strength: 1, on: 0 },
+      { id: 'heaven', at: [0, 0, 10], color: [1, .9, .6], radius: 9, strength: 1, on: 0, sky: true, show: { w: 1.3, h: 2.8 } },
     ],
   },
 
@@ -52,7 +52,7 @@ window.TABLEAU = {
   ],
 
   hooks: [
-    { zone: [0, 0, 2], enter: t => glory(t) },
+    { zone: [0, 0, 2], guide: true, enter: t => glory(t), done: t => !!t.state.glory },
     { prop: 'fire', prompt: 'warm your hands', reach: 1.1, use: t => t.say('And there were in the same country shepherds abiding in the field, keeping watch over their flock by night. (Luke 2:8, KJV)', 6) },
   ],
 

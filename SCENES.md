@@ -12,7 +12,8 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 1. Copy a scene folder (`scenes/the-manger/` is a good start) to `scenes/<new-id>/`. Keep its `index.html` as it is.
 2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
 3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the caption ("Day 2 · Zechariah’s question · Luke 1:14–20") and the lock all come from that line.
-4. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width.
+4. Mark its one interaction `guide: true` with a `done` check (see "How every scene behaves").
+5. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, and walking in triggers the moment.
 
 ## Rules for the content
 - Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
@@ -20,6 +21,14 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 - Figures are small, robed and faceless. Nothing should read as cartoonish.
 - A heavenly visitor is shown as light (`show` on a light), never as a drawn figure.
 - No music.
+
+## How every scene behaves
+Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtime (`tableau.js`) does all of this; a scene only marks its hooks.
+
+1. **How to walk, at the start.** W/A/S/D key caps sit under the player when the scene loads; on a touch screen a "tap to walk" cap shows instead. Both fade out on the first move: a key, a click or a tap. Reset brings them back. Nothing to write in the scene.
+2. **The guide arrow.** The scene's one interaction (the altar, the middle of the field, the manger) has the yellow arrow over it from the moment the scene loads, and the arrow goes once it has been triggered. Mark that hook `guide: true` and give it `done: t => !!t.state.<flag>`. There is one guide per scene.
+3. **Walk in, no click.** Walking into a hook triggers it: a zone hook when you enter its zone, a prop hook when you come within its `reach`. No key or click is needed. Space, clicking and tapping still work as extras, so a phone can tap from anywhere. Once a hook's `done` is true it stops showing its arrow and prompt and stops firing.
+4. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
 
 ## The grid
 The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.
@@ -63,12 +72,18 @@ light: {
   ambient: [.3, .36, .62],               // night blue; [1, 1, 1] is daylight
   lights: [
     { id: 'fire', at: [2.5, -2, .6], color: [1.35, .82, .42], radius: 4.4, flicker: .18 },
+    { id: 'lamp', at: [-4.3, .3, 1.9], color: [1.05, .8, .5], radius: 7.5, strength: 1.3 }, // brighter than 1
     { id: 'glory', at: [0, 0, 2], color: [.82, .78, .56], radius: 13, on: 0 },      // starts off
     { id: 'heaven', at: [0, 0, 10], color: [1, .9, .6], radius: 9, on: 0, sky: true, // lights the sky too
       show: { w: 1.3, h: 2.8 } },                                                  // and is seen as a soft column
+    { id: 'angel', at: [2.7, -5.1, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0,
+      show: { w: .9, h: 2.4, core: 2.1 } },                                        // bright centre about a man's height
   ],
 }
 ```
+- `strength` (1): how brightly it lights what it reaches. `radius`: how far, in tiles.
+- `show: { w, h, core }`: the light is also seen, as a soft dithered column `w` wide and `h` tall around `at`. `core` is the height in tiles of its bright centre (2 is a grown-up); leave it out for a small bright middle. Put a standing figure of light at `z` ≈ `core / 2` so it stands on the floor.
+
 A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Reset puts every light back to its `on` value.
 
 ### Player
@@ -97,15 +112,21 @@ Every prop takes an optional `id` (needed for hooks) and `solid` to override whe
 New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` once and are then there for every scene.
 
 ### Hooks
-**Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walk up and press space, or click or tap it from anywhere.
+**Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walking within `reach` uses it; so do space when you're close, and a click or tap from anywhere (the player walks over). `walkIn: false` turns off the walk-in for a thing you should only use on purpose.
 
-**Zones you walk into:** `{ zone: [x, y, r], enter: t => moment(t) }` (a circle) or `zone: [x0, y0, x1, y1]` (a rectangle).
+**Zones you walk into:** `{ zone: [x, y, r], enter: t => moment(t) }` (a circle) or `zone: [x0, y0, x1, y1]` (a rectangle). An optional `leave` runs on the way out.
+
+**The scene's one interaction** also takes `guide: true` and `done` (see "How every scene behaves"):
+```js
+{ prop: 'altar', guide: true, prompt: 'burn incense', reach: 1.2, use: t => burn(t), done: t => !!t.state.burned },
+{ zone: [0, 0, 2], guide: true, enter: t => glory(t), done: t => !!t.state.glory }, // arrow over the zone's centre; `guideAt: [x, y, z]` moves it
+```
 
 **What a hook can do** (`t`):
 
 | | |
 |---|---|
-| `t.say(text, seconds = 4)` | A line under the caption; `Infinity` keeps it |
+| `t.say(text, seconds = 4)` | A line under the caption; `Infinity` keeps it (a later, shorter line covers it for a moment, then it comes back) |
 | `t.light(id, value, seconds)` | Fades a light |
 | `t.pose('kneel')` | Kneels the player until they walk again |
 | `t.face(x, y)` | Turns the player towards a point |
@@ -116,7 +137,7 @@ New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` onc
 | `t.state` | The scene's own memory; reset clears it |
 | `t.time` | Seconds since load |
 
-Make the moment fire once (`if (t.state.done) return;`) and from more than one way in (a zone and a tap), so it works with keys and on a phone.
+Make the moment fire once (`if (t.state.done) return;`) and from more than one way in (walking in and a tap), so it works with keys and on a phone.
 
 ## Size
 A scene's own files are 3–4 KB; the shared code is about 75 KB uncompressed and loads once. Keep a scene to a few dozen props.

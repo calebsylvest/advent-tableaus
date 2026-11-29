@@ -7,6 +7,7 @@ const VERSES = {
   appeared: 'And there appeared unto him an angel of the Lord standing on the right side of the altar of incense. (Luke 1:11, KJV)',
   fear: 'Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John. (Luke 1:13, KJV)',
 };
+const ALTAR = [0, -4.8], LAMPSTAND = [-4.3, .3];
 
 window.TABLEAU = {
   title: 'Zechariah in the temple',
@@ -19,9 +20,11 @@ window.TABLEAU = {
   light: {
     ambient: [.46, .42, .52],
     lights: [
-      { id: 'lampstand', at: [-4.6, -1.8, 1.9], color: [1.05, .8, .5], radius: 6.5, flicker: .06 },
-      { id: 'coals', at: [0, -4.8, 1.6], color: [.7, .38, .2], radius: 2.6, flicker: .2 },
-      { id: 'angel', at: [1.3, -5.2, 1.2], color: [1.1, 1, .74], radius: 5.5, on: 0, show: { w: .55, h: 1.7 } },
+      { id: 'lampstand', at: [LAMPSTAND[0], LAMPSTAND[1], 1.9], color: [1.05, .8, .5], radius: 7.5, strength: 1.3, flicker: .06 },
+      { id: 'coals', at: [ALTAR[0], ALTAR[1], 1.6], color: [.7, .38, .2], radius: 2.6, flicker: .2 },
+      // on the right side of the altar (Luke 1:11), clear of it and of Zechariah; the bright core is about
+      // a man's height (core: 2.1 tiles) and its light reaches well across the floor and walls
+      { id: 'angel', at: [2.7, -5.1, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 } },
     ],
   },
 
@@ -35,13 +38,14 @@ window.TABLEAU = {
     { type: 'wall', style: 'stone', from: [-7.4, -7.4], to: [-3.4, -7.4], height: 3.4 },
     { type: 'wall', style: 'stone', from: [3.4, -7.4], to: [7.2, -7.4], height: 3.4 },
     { type: 'curtain', id: 'veil', from: [-3.4, -7.3], to: [3.4, -7.3], height: 3.3 },
-    { type: 'altar', id: 'altar', at: [0, -4.8] },
-    { type: 'lampstand', id: 'lampstand', at: [-4.6, -1.8], along: 'y' },
-    { type: 'table', id: 'table', at: [4, -4], along: 'x' },
+    { type: 'altar', id: 'altar', at: ALTAR },
+    { type: 'lampstand', id: 'lampstand', at: LAMPSTAND, along: 'y' },
+    { type: 'table', id: 'table', at: [5.2, -.4], along: 'x' }, // to the front, leaving the altar's right side for the angel
   ],
 
   hooks: [
-    { prop: 'altar', prompt: 'burn incense', reach: 1.2, use: t => burn(t) },
+    // the guide arrow is over the altar from the start; walking up to it burns the incense
+    { prop: 'altar', guide: true, prompt: 'burn incense', reach: 1.2, use: t => burn(t), done: t => !!t.state.burned },
     { prop: 'veil', prompt: 'look', reach: 1.4, use: t => t.say('The veil of the temple, blue and purple and scarlet.', 4) },
   ],
 
@@ -71,6 +75,6 @@ function burn(t) {
   t.state.burned = t.time;
   t.prop('altar').burning = true;
   t.hold(1.5);
-  t.face(0, -4.8);
+  t.face(ALTAR[0], ALTAR[1]);
   t.say(VERSES.lot, 4.5);
 }

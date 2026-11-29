@@ -72,16 +72,28 @@
   });
   if (props.length > 254) throw new Error('A scene can hold at most 254 props');
   const byId = new Map(props.map(p => [p.id, p]));
+  // Shared conventions (SCENES.md, "How every scene behaves"): a prop hook fires when you walk into its reach
+  // (space, click and tap still work); a hook with `done` stops being usable once done(t) is true; the hook
+  // marked `guide: true` has the yellow arrow over it from load until it is done.
   const uses = new Map(), zones = [];
-  for (const p of props) if (p.ride) uses.set(p, { reach: .9, prompt: p.prompt || 'get on', use: api => api.ride(p.id) });
+  let guide = null;
+  for (const p of props) if (p.ride) uses.set(p, { reach: .9, prompt: p.prompt || 'get on', use: api => api.ride(p.id), walkIn: false });
   for (const h of SC.hooks || []) {
     if (h.prop) {
       const p = byId.get(h.prop);
       if (!p) throw new Error('Hook names a prop that is not in the scene: ' + h.prop);
       const was = uses.get(p) || {};
-      uses.set(p, { reach: h.reach ?? was.reach ?? 1, prompt: h.prompt ?? was.prompt ?? 'look', use: h.use || was.use || (() => {}) });
-    } else if (h.zone) zones.push({ ...h, inside: false });
+      const u = { reach: h.reach ?? was.reach ?? 1, prompt: h.prompt ?? was.prompt ?? 'look', use: h.use || was.use || (() => {}),
+        done: h.done || was.done || null, walkIn: h.walkIn ?? was.walkIn ?? true, inside: false };
+      uses.set(p, u);
+      if (h.guide) guide = { prop: p, hook: u };
+    } else if (h.zone) {
+      const z = { ...h, inside: false };
+      zones.push(z);
+      if (h.guide) guide = { at: h.guideAt || [h.zone.length === 3 ? h.zone[0] : (h.zone[0] + h.zone[2]) / 2, h.zone.length === 3 ? h.zone[1] : (h.zone[1] + h.zone[3]) / 2, 0], hook: z };
+    }
   }
+  const isDone = u => !!(u && u.done && u.done(api));
 
   /* ---------- bake ---------- */
   function markOwner(id) {
@@ -139,9 +151,10 @@
   if (ROBE) for (const k in ROBE_DEFAULT) KID[k] = col((PS.colors || {})[k], ROBE_DEFAULT[k]);
   else for (const k in KID_DEFAULT) KID[k] = col((PS.colors || {})[k], KID_DEFAULT[k]);
   const me = {};
-  let clock = 0, keyHold = false, hasMoved = false;
+  let clock = 0, keyHold = false, hasMoved = false, startHintGone = null;
   const keys = new Set();
-  const status = { say: '', until: 0 };
+  // `keep` is the last line said with Infinity: a shorter line can cover it for a moment, then it comes back
+  const status = { say: '', until: 0, keep: '' };
 
   /* ---------- lights ---------- */
   // light: { ambient: [r, g, b], lights: [{ id, at: [x, y, z], color: [r, g, b], radius, on, flicker, sky, show }] }
@@ -156,7 +169,7 @@
     state: {},
     get time() { return clock; },
     get player() { return { x: me.x, y: me.y, mode: me.mode, riding: me.riding ? me.riding.id : null }; },
-    say(text, seconds = 4) { status.say = text; status.until = clock + seconds; },
+    say(text, seconds = 4) { status.say = text; status.until = clock + seconds; if (seconds === Infinity) status.keep = text; },
     // fade a light to a value (0 off, 1 as described) over some seconds
     light(id, value, seconds = 1.5) {
       const l = lightById.get(id);
@@ -188,6 +201,7 @@
     if (me.mode !== 'walk') return null;
     let best = null, bestD = Infinity;
     for (const [p, u] of uses) {
+      if (isDone(u)) continue;
       const d = LIB.distance(p.foot, me.x, me.y);
       if (d <= u.reach && d < bestD) { best = p; bestD = d; }
     }
@@ -196,7 +210,10 @@
   function useProp(p) {
     me.target = null;
     me.targetProp = null;
-    uses.get(p).use(api);
+    const u = uses.get(p);
+    if (isDone(u)) return;
+    if (inReach(p)) u.inside = true; // so walking in doesn't fire it a second time
+    u.use(api);
   }
   function goTo(x, y, prop) {
     me.target = [x, y];
@@ -235,9 +252,12 @@
     keyHold = false;
     hasMoved = false;
     status.until = 0;
+    status.keep = '';
+    startHintGone = null;
     for (const l of lights) { l.from = l.to = l.on ?? 1; l.t1 = 0; }
     for (const k in api.state) delete api.state[k];
     for (const z of zones) z.inside = false;
+    for (const u of uses.values()) u.inside = false;
     if (SC.start) SC.start(api);
   }
 
@@ -303,8 +323,17 @@
       if (inside === z.inside) continue;
       z.inside = inside;
       const fn = inside ? z.enter : z.leave;
-      if (fn) fn(api);
+      if (fn && (!inside || !isDone(z))) fn(api);
     }
+    // walking into a prop hook's reach uses it: no key or click needed
+    if (me.mode === 'walk') for (const [p, u] of uses) {
+      if (!u.walkIn) continue;
+      const inside = inReach(p);
+      if (inside === u.inside) continue;
+      u.inside = inside;
+      if (inside && !isDone(u)) useProp(p);
+    }
+    if (hasMoved && startHintGone == null) startHintGone = clock;
     if (SC.update) SC.update(api, dt);
     setStatus(statusText());
   }
@@ -383,6 +412,7 @@
     for (const l of lights) {
       let v = valueOf(l);
       if (v <= .002) continue;
+      v *= l.strength ?? 1; // how strongly it lights what it reaches; radius is how far
       if (l.flicker) v *= 1 - l.flicker * hash(Math.floor(clock * 7), l.at[0] * 13 + l.at[1]);
       const p = project(l.at[0], l.at[1], l.at[2] || 0), rx = l.radius * S;
       on.push({ sx: p.sx, sy: p.sy, rx, ry: rx * (l.squash || .62), v, c: l.color, sky: !!l.sky });
@@ -413,13 +443,20 @@
       if (v <= .02) continue;
       const p = project(l.at[0], l.at[1], l.at[2] || 0), rx = (l.show.w || 1) * S, ry = (l.show.h || 2) * S;
       const shimmer = STILL ? 0 : Math.floor(clock * 3);
+      // `core`: the bright centre's height in tiles (2 is a grown-up), centred on the light
+      const crx = rx * .42, cry = l.show.core ? l.show.core * COS * S / 2 : 0;
       for (let iy = Math.max(0, Math.floor(p.sy - ry)); iy < Math.min(H, p.sy + ry); iy++) {
         for (let ix = Math.max(0, Math.floor(p.sx - rx)); ix < Math.min(W, p.sx + rx); ix++) {
           const dx = (ix + .5 - p.sx) / rx, dy = (iy + .5 - p.sy) / ry, d2 = dx * dx + dy * dy;
           if (d2 >= 1) continue;
           const dens = (1 - Math.sqrt(d2)) * v, i = iy * W + ix, c = pix[i];
-          if (dens * 1.6 < bayerAt(ix + shimmer, iy) + .1) continue;
-          const k = dens > .55 ? .85 : .45;
+          let core = dens > .55;
+          if (cry) {
+            const cx = (ix + .5 - p.sx) / crx, cy = (iy + .5 - p.sy) / cry, c2 = cx * cx + cy * cy;
+            core = c2 < 1 && ((1 - c2) * 4 + .2) * v > bayerAt(ix, iy + shimmer);
+          }
+          if (!core && dens * 1.6 < bayerAt(ix + shimmer, iy) + .1) continue;
+          const k = core ? (cry ? 1 : .85) : .45;
           pix[i] = rgb(lerp(c & 255, 255, k), lerp(c >> 8 & 255, 247, k), lerp(c >> 16 & 255, 224, k));
         }
       }
@@ -447,12 +484,55 @@
     twinkle();
     grade();
     drawTarget();
+    // the guide arrow stands over the scene's one interaction from load until it's done
+    const guideOn = guide && !isDone(guide.hook);
+    if (guideOn) {
+      const p = project(...(guide.prop ? guide.prop.top : guide.at));
+      drawArrow(p.sx, p.sy, clock);
+    }
     const near = nearestUsable();
-    if (near) {
+    if (near && !(guideOn && near === guide.prop)) {
       const p = project(...near.top);
       drawArrow(p.sx, p.sy, clock);
     }
+    drawStartHint();
     ctx.putImageData(image, 0, 0);
+  }
+
+  /* ---------- how to walk: WASD keys (or "tap to walk") under the player until the first move ---------- */
+  const GLYPHS = {
+    W: ['X...X', 'X...X', 'X.X.X', 'XX.XX', 'X...X'], A: ['.XXX.', 'X...X', 'XXXXX', 'X...X', 'X...X'],
+    S: ['.XXXX', 'X....', '.XXX.', '....X', 'XXXX.'], D: ['XXXX.', 'X...X', 'X...X', 'X...X', 'XXXX.'],
+    T: ['XXXXX', '..X..', '..X..', '..X..', '..X..'], P: ['XXXX.', 'X...X', 'XXXX.', 'X....', 'X....'],
+    O: ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'], L: ['X....', 'X....', 'X....', 'X....', 'XXXXX'],
+    K: ['X...X', 'X..X.', 'XXX..', 'X..X.', 'X...X'], ' ': ['.....', '.....', '.....', '.....', '.....'],
+  };
+  const CAP = rgb(238, 232, 218), CAP_EDGE = rgb(160, 152, 146), HINT_FADE = .35;
+  // a key cap (or a wider pill) at the top-left (x, y), w by 11 pixels, with a label; `gone` 0..1 dithers it away
+  function keyCap(x, y, w, label, gone) {
+    const put = (px, py, c) => {
+      if (px < 0 || py < 0 || px >= W || py >= H || bayerAt(px, py) < gone) return;
+      pix[py * W + px] = c;
+    };
+    for (let j = 0; j < 11; j++) for (let i = 0; i < w; i++) {
+      const corner = (i === 0 || i === w - 1) && (j === 0 || j === 10), edge = i === 0 || i === w - 1 || j === 0 || j === 10;
+      if (corner) continue;
+      put(x + i, y + j, edge ? INK : j >= 8 ? CAP_EDGE : CAP);
+    }
+    const tw = label.length * 6 - 1, lx = x + Math.floor((w - tw) / 2);
+    [...label].forEach((ch, n) => (GLYPHS[ch] || GLYPHS[' ']).forEach((row, j) => [...row].forEach((cell, i) => {
+      if (cell === 'X') put(lx + n * 6 + i, y + 2 + j, INK);
+    })));
+  }
+  function drawStartHint() {
+    const gone = startHintGone == null ? 0 : (clock - startHintGone) / HINT_FADE;
+    if (gone >= 1 || me.mode !== 'walk') return;
+    const f = project(me.x, me.y, 0), cx = Math.round(f.sx), top = Math.min(H - 25, Math.round(f.sy) + 5);
+    if (COARSE) return keyCap(clamp(cx - 36, 1, W - 74), top, 73, 'TAP TO WALK', gone);
+    keyCap(cx - 6, top, 12, 'W', gone);
+    keyCap(cx - 19, top + 13, 12, 'A', gone);
+    keyCap(cx - 6, top + 13, 12, 'S', gone);
+    keyCap(cx + 7, top + 13, 12, 'D', gone);
   }
 
   /* ---------- caption card, status line, reset ---------- */
@@ -479,6 +559,7 @@
   }
   function statusText() {
     if (clock < status.until) return status.say;
+    if (status.keep) return status.keep;
     if (me.mode === 'ride') return COARSE ? 'hold the mat as you come down to go higher · tap the grass to get off'
       : 'hold space as you come down to go higher · move to get off';
     const near = nearestUsable();
@@ -519,6 +600,7 @@
   }
   canvas.addEventListener('pointerdown', e => {
     canvas.focus({ preventScroll: true });
+    hasMoved = true; // the first tap or click puts the walking hint away, wherever it lands
     const box = canvas.getBoundingClientRect(), sx = (e.clientX - box.left) * W / box.width, sy = (e.clientY - box.top) * H / box.height;
     const p = pickAt(sx, sy), g = unproject(sx, sy);
     if (me.mode === 'hop') return;
@@ -562,5 +644,9 @@
   }
   requestAnimationFrame(frame);
   // for tests and for poking at a scene from the console
-  window.__tableau = { me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); } };
+  window.__tableau = {
+    me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); },
+    get hintShown() { return startHintGone == null || clock - startHintGone < HINT_FADE; },
+    get guideShown() { return !!guide && !isDone(guide.hook); },
+  };
 })();
