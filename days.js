@@ -1,0 +1,36 @@
+// The calendar: one entry per day, 1–25 December, in story order (Luke 1–2 and Matthew 1–2), ending on the manger.
+// `scene` is the folder under scenes/ once the day is built, or null while it's only planned.
+// Adding a day = make its folder under scenes/ and set `scene` on its line here. SCENES.md has the details.
+// The list is a suggestion; Caleb edits DAYS.md, and the titles and references here follow it.
+window.ADVENT = {
+  year: 2026,      // door N opens on N December of this year, at midnight in the viewer's time zone
+  preview: false,  // true opens every door, for building; or add ?preview=1 to the address
+  translation: 'King James Version',
+  days: [
+    { day: 1, scene: 'zechariah-temple', title: 'Zechariah in the temple', ref: 'Luke 1:8–13' },
+    { day: 2, scene: null, title: 'Zechariah’s question', ref: 'Luke 1:14–20' },
+    { day: 3, scene: null, title: 'The people waiting outside', ref: 'Luke 1:21–23' },
+    { day: 4, scene: null, title: 'Elizabeth hides herself', ref: 'Luke 1:24–25' },
+    { day: 5, scene: null, title: 'Gabriel comes to Nazareth', ref: 'Luke 1:26–29' },
+    { day: 6, scene: null, title: 'The name Jesus', ref: 'Luke 1:30–33' },
+    { day: 7, scene: null, title: 'Mary’s question', ref: 'Luke 1:34–37' },
+    { day: 8, scene: null, title: 'The handmaid of the Lord', ref: 'Luke 1:38' },
+    { day: 9, scene: null, title: 'Into the hill country', ref: 'Luke 1:39–40' },
+    { day: 10, scene: null, title: 'Elizabeth’s greeting', ref: 'Luke 1:41–45' },
+    { day: 11, scene: null, title: 'Mary’s song', ref: 'Luke 1:46–55' },
+    { day: 12, scene: null, title: 'Three months together', ref: 'Luke 1:56' },
+    { day: 13, scene: null, title: 'John is born', ref: 'Luke 1:57–58' },
+    { day: 14, scene: null, title: '“His name is John”', ref: 'Luke 1:59–66' },
+    { day: 15, scene: null, title: 'Zechariah’s song', ref: 'Luke 1:67–80' },
+    { day: 16, scene: null, title: 'Joseph considers', ref: 'Matthew 1:18–19' },
+    { day: 17, scene: null, title: 'Joseph’s dream', ref: 'Matthew 1:20–21' },
+    { day: 18, scene: null, title: 'Emmanuel', ref: 'Matthew 1:22–25' },
+    { day: 19, scene: null, title: 'The decree of Caesar Augustus', ref: 'Luke 2:1–3' },
+    { day: 20, scene: null, title: 'Leaving Nazareth', ref: 'Luke 2:4–5' },
+    { day: 21, scene: null, title: 'Arriving in Bethlehem', ref: 'Luke 2:6' },
+    { day: 22, scene: null, title: 'No room in the inn', ref: 'Luke 2:7' },
+    { day: 23, scene: null, title: 'Keeping watch by night', ref: 'Luke 2:8' },
+    { day: 24, scene: 'shepherds-field', title: 'The shepherds', ref: 'Luke 2:8–14' },
+    { day: 25, scene: 'the-manger', title: 'The manger', ref: 'Luke 2:7, 16' },
+  ],
+};
