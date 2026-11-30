@@ -6,20 +6,51 @@
 html, body { height: 100%; margin: 0; background: var(--paper); color: var(--ink); }
 body { font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
 body.scene { overflow: hidden; }
-#stage { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 40px; }
-canvas { display: block; image-rendering: pixelated; touch-action: none; cursor: pointer; outline: none; }
-#card {
-  position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
-  right: max(16px, env(safe-area-inset-right)); display: grid; gap: 4px; pointer-events: none; max-width: 640px;
+/* a scene: the picture raised, the story centred under it, the day and title bottom left (Caleb's Day 1 mock-up) */
+#stage {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 44px max(16px, env(safe-area-inset-right)) 76px max(16px, env(safe-area-inset-left));
 }
-#card b { font-size: 14px; font-weight: 600; }
-#card span { color: var(--muted); min-height: 2.8em; }
+canvas { display: block; flex: none; image-rendering: pixelated; touch-action: none; cursor: pointer; outline: none; }
+/* the story box rises into the empty band under the floor (--lift, set by tableau.js) */
+#story {
+  position: relative; flex: none; width: min(27em, 100%); margin-top: calc(8px - var(--lift, 0px));
+  font-size: 15px; line-height: 1.55; color: var(--ink); cursor: default;
+}
+#story p { margin: 0; min-height: calc(2 * 1.55em); padding-right: 1.5em; white-space: pre-line; }
+#story.hint p { color: var(--muted); text-align: center; padding: 0 1.5em; }
+#story.more { cursor: pointer; }
+#story .more { position: absolute; right: 0; bottom: .1em; font-size: 13px; line-height: 1.55; visibility: hidden; }
+#story.more .more { visibility: visible; animation: more 1s steps(1) infinite; }
+#story p.turn { animation: turn .16s ease-out; }
+@keyframes more { 50% { transform: translateY(2px); } }
+@keyframes turn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #story.more .more, #story p.turn { animation: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#meta {
+  position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right)); display: grid; gap: 6px; pointer-events: none;
+}
+#meta small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#meta b { font-size: 14px; font-weight: 400; }
 #chrome {
   position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left));
-  right: max(6px, env(safe-area-inset-right)); display: flex; justify-content: space-between;
+  right: max(6px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center;
 }
 #chrome a, #chrome button { font: inherit; color: var(--muted); background: none; border: 0; padding: 10px; cursor: pointer; text-decoration: none; }
+#chrome a.back { display: grid; padding: 8px; }
 #chrome a:hover, #chrome a:focus-visible, #chrome button:hover, #chrome button:focus-visible { color: var(--ink); }
+/* an object's name: a small key-cap tag over it, like the WASD caps */
+#label {
+  position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+  font-size: 11px; line-height: 15px; padding: 1px 6px 2px; color: #1c1b19; background: #eee8da;
+  border: 1px solid #1c1b19; box-shadow: inset 0 -2px 0 #b9b1a8;
+}
+#label[hidden] { display: none; }
+@media (max-width: 480px) {
+  #stage { padding-bottom: 70px; }
+  #story { width: 100%; font-size: 14px; }
+}
 
 /* ---------- the calendar ---------- */
 .calendar { max-width: 640px; margin: 0 auto; padding: max(36px, env(safe-area-inset-top)) 16px 40px; }

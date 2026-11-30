@@ -9,7 +9,7 @@ const SCENE = (window.TABLEAU && window.TABLEAU.view) || window.PP_SCENE || {};
 const PORTRAIT = innerHeight > innerWidth * 1.1, DPR = window.devicePixelRatio || 1;
 const PM = Math.max(1, Math.floor((innerWidth - 8) * DPR / 280));
 const W = PORTRAIT ? Math.max(280, Math.floor((innerWidth - 8) * DPR / PM)) : 360;
-const H = PORTRAIT ? Math.min(400, Math.max(300, Math.floor((innerHeight - 150) * DPR / PM))) : 280;
+const H = PORTRAIT ? Math.min(400, Math.max(300, Math.floor((innerHeight - 190) * DPR / PM))) : 280;
 const S = Math.round(10 * (SCENE.zoom || 1)); // pixels per tile; a zoomed scene uses a smaller ground (ground.half)
 const SIN = 0.5, COS = Math.sqrt(3) / 2, R2 = Math.SQRT2;
 const OX = W / 2, OY = H / 2 + (SCENE.originY || 0);
@@ -360,8 +360,8 @@ function glowDot(x, y, z, r, c) {
 }
 function fit() {
   const dpr = window.devicePixelRatio || 1;
-  // leave room for the links above and the caption card below
-  const fitScale = Math.min((innerWidth - 8) / W, (innerHeight - (PORTRAIT ? 150 : 110)) / H);
+  // leave room for the links above, and the story box and the day and title below
+  const fitScale = Math.min((innerWidth - 8) / W, (innerHeight - (PORTRAIT ? 190 : 150)) / H);
   const scale = Math.max(1, Math.floor(fitScale * dpr)) / dpr;
   canvas.style.width = W * scale + 'px';
   canvas.style.height = H * scale + 'px';

@@ -1,6 +1,6 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
-// It bakes the ground and props once, then runs the player, the hooks, the lights, the caption card and reset.
+// It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box and reset.
 // Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
 // player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks.
@@ -153,8 +153,9 @@
   const me = {};
   let clock = 0, keyHold = false, hasMoved = false, startHintGone = null;
   const keys = new Set();
-  // `keep` is the last line said with Infinity: a shorter line can cover it for a moment, then it comes back
-  const status = { say: '', until: 0, keep: '' };
+  // the story box: `item` is the line showing, `queue` the lines waiting their turn, and `keep` the last line said
+  // with Infinity, which comes back whenever nothing else is showing
+  const story = { queue: [], item: null, keep: '' };
 
   /* ---------- lights ---------- */
   // light: { ambient: [r, g, b], lights: [{ id, at: [x, y, z], color: [r, g, b], radius, on, flicker, sky, show }] }
@@ -169,7 +170,14 @@
     state: {},
     get time() { return clock; },
     get player() { return { x: me.x, y: me.y, mode: me.mode, riding: me.riding ? me.riding.id : null }; },
-    say(text, seconds = 4) { status.say = text; status.until = clock + seconds; if (seconds === Infinity) status.keep = text; },
+    // a line in the story box; lines wait their turn, so each is read in full (see "the story box" below)
+    say(text, seconds = 4) {
+      if (seconds === Infinity) story.keep = text;
+      const it = story.item;
+      if (it && it.text === text) { it.until = Math.max(it.until, clock + seconds); return; }
+      if (story.queue.some(q => q.text === text)) return;
+      story.queue.push({ text, seconds });
+    },
     // fade a light to a value (0 off, 1 as described) over some seconds
     light(id, value, seconds = 1.5) {
       const l = lightById.get(id);
@@ -190,6 +198,49 @@
     },
     walkTo(x, y) { goTo(x, y, null); },
   };
+
+  /* ---------- labels ---------- */
+  // A prop, or a light that is seen (`show`), can carry `label`: its name shows in a small tag above it while the
+  // mouse is over it, while the player stands near it, or for a moment after a tap. "Near" is `labelReach`, else
+  // the reach of the prop's hook, else 1.2 tiles. A light's label shows only while the light is lit. Labels never
+  // draw the guide arrow and never fire a hook; the hooks work exactly as without them.
+  const LABEL_REACH = 1.2, TAP_LABEL = 2.5;
+  const labels = [];
+  for (const p of props) if (p.e.label) {
+    const u = uses.get(p);
+    labels.push({ text: p.e.label, prop: p, reach: p.e.labelReach ?? (u ? u.reach : LABEL_REACH),
+      dist: () => LIB.distance(p.foot, me.x, me.y), seen: () => true });
+  }
+  for (const l of lights) if (l.label && l.show) {
+    labels.push({ text: l.label, light: l, reach: l.labelReach ?? LABEL_REACH,
+      dist: () => Math.hypot(l.at[0] - me.x, l.at[1] - me.y), seen: () => valueOf(l) > .5 });
+  }
+  const labelOfProp = new Map(labels.filter(b => b.prop).map(b => [b.prop, b]));
+  let pointerAt = null, tapLabel = null, tapUntil = 0, shownLabel = null;
+  // the label under a point on the canvas: a lit light first (it is drawn over everything), then a prop
+  function labelAt(sx, sy) {
+    for (const b of labels) {
+      if (!b.light || !b.seen()) continue;
+      const l = b.light, c = project(l.at[0], l.at[1], l.at[2] || 0);
+      const dx = (sx - c.sx) / ((l.show.w || 1) * S * .6), dy = (sy - c.sy) / ((l.show.h || 2) * S * .6);
+      if (dx * dx + dy * dy < 1) return b;
+    }
+    const p = pickAt(sx, sy);
+    return p ? labelOfProp.get(p) || null : null;
+  }
+  function currentLabel() {
+    const hover = pointerAt && labelAt(pointerAt[0], pointerAt[1]);
+    if (hover) return hover;
+    if (tapLabel && clock < tapUntil && tapLabel.seen()) return tapLabel;
+    if (me.mode !== 'walk') return null;
+    let best = null, bestD = Infinity;
+    for (const b of labels) {
+      if (!b.seen()) continue;
+      const d = b.dist();
+      if (d <= b.reach && d < bestD) { best = b; bestD = d; }
+    }
+    return best;
+  }
 
   function free(x, y) {
     if (edgeOf(x, y) > .9) return false;
@@ -251,8 +302,10 @@
     });
     keyHold = false;
     hasMoved = false;
-    status.until = 0;
-    status.keep = '';
+    story.queue.length = 0;
+    story.item = null;
+    story.keep = '';
+    tapLabel = null;
     startHintGone = null;
     for (const l of lights) { l.from = l.to = l.on ?? 1; l.t1 = 0; }
     for (const k in api.state) delete api.state[k];
@@ -335,7 +388,8 @@
     }
     if (hasMoved && startHintGone == null) startHintGone = clock;
     if (SC.update) SC.update(api, dt);
-    setStatus(statusText());
+    storyStep();
+    renderStory();
   }
 
   /* ---------- drawing ---------- */
@@ -486,17 +540,49 @@
     drawTarget();
     // the guide arrow stands over the scene's one interaction from load until it's done
     const guideOn = guide && !isDone(guide.hook);
+    arrows = 0;
     if (guideOn) {
       const p = project(...(guide.prop ? guide.prop.top : guide.at));
       drawArrow(p.sx, p.sy, clock);
+      arrows++;
     }
     const near = nearestUsable();
     if (near && !(guideOn && near === guide.prop)) {
       const p = project(...near.top);
       drawArrow(p.sx, p.sy, clock);
+      arrows++;
     }
     drawStartHint();
     ctx.putImageData(image, 0, 0);
+    placeLabel(guideOn ? guide.prop : null, near);
+  }
+  let arrows = 0;
+
+  // the label tag sits just above its prop (above the arrow, if the prop has one) or above a light's bright core
+  const labelNode = document.createElement('div');
+  labelNode.id = 'label';
+  labelNode.hidden = true;
+  labelNode.setAttribute('aria-hidden', 'true');
+  function placeLabel(guided, near) {
+    const b = currentLabel();
+    if (!b) {
+      if (shownLabel) { labelNode.hidden = true; shownLabel = null; }
+      return;
+    }
+    if (b !== shownLabel) { labelNode.textContent = b.text; labelNode.hidden = false; shownLabel = b; }
+    let x, y;
+    if (b.prop) {
+      const p = project(...b.prop.top);
+      x = p.sx; y = p.sy - 2;
+      if (b.prop === guided || b.prop === near) y -= 15; // clear of the arrow
+    } else {
+      const l = b.light, p = project(l.at[0], l.at[1], l.at[2] || 0);
+      x = p.sx; y = p.sy - (l.show.core ? l.show.core * COS * S / 2 : (l.show.h || 2) * S * .5) - 4;
+    }
+    const box = canvas.getBoundingClientRect(), half = labelNode.offsetWidth / 2;
+    const left = clamp(box.left + x * box.width / W, half + 6, innerWidth - half - 6);
+    const top = Math.max(labelNode.offsetHeight + 4, box.top + y * box.height / H);
+    labelNode.style.transform = `translate(${Math.round(left - half)}px, ${Math.round(top - labelNode.offsetHeight)}px)`;
   }
 
   /* ---------- how to walk: WASD keys (or "tap to walk") under the player until the first move ---------- */
@@ -535,31 +621,105 @@
     keyCap(cx + 7, top + 13, 12, 'D', gone);
   }
 
-  /* ---------- caption card, status line, reset ---------- */
-  // "Day 1 · Zechariah in the temple · Luke 1:8–13", from days.js; a scene outside the calendar uses its own caption
-  const caption = ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title + ' · ' + ENTRY.ref : SC.caption || SC.title || '';
-  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : SC.title || caption) + ' · Advent tableaus';
-  canvas.setAttribute('aria-label', SC.alt || caption);
-  const card = document.createElement('div');
-  card.id = 'card';
-  card.innerHTML = '<b></b><span role="status" aria-live="polite"></span>';
-  card.firstChild.textContent = caption;
-  const statusNode = card.lastChild;
+  /* ---------- the page: back arrow and reset, the story box under the scene, the day and title ---------- */
+  // Laid out as Caleb drew it for Day 1 (29 Nov 2026): a back arrow top left, reset top right, the scene raised,
+  // the story centred under it in a box two lines high, and "DAY 1 · LUKE 1:8–13" over the title, bottom left.
+  const title = ENTRY ? ENTRY.title : SC.caption || SC.title || '';
+  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent tableaus';
+  canvas.setAttribute('aria-label', SC.alt || title);
   const nav = document.createElement('nav');
   nav.id = 'chrome';
-  nav.innerHTML = '<a>calendar</a><button type="button" id="reset">reset</button>';
+  nav.innerHTML = '<a class="back" aria-label="Back to the calendar" title="Calendar">'
+    + '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+    + '</a><button type="button" id="reset">reset</button>';
   nav.firstChild.href = '../../' + (AD ? AD.search : ''); // keeps ?preview=1 on the way back
-  document.body.append(card, nav);
+  const storyBox = document.createElement('div');
+  storyBox.id = 'story';
+  storyBox.innerHTML = '<p aria-hidden="true"></p><span class="more" aria-hidden="true">▼</span><span class="sr" role="status" aria-live="polite"></span>';
+  const storyText = storyBox.firstChild, liveNode = storyBox.lastChild;
+  canvas.after(storyBox);
+  const meta = document.createElement('footer');
+  meta.id = 'meta';
+  meta.innerHTML = '<small></small><b></b>';
+  meta.firstChild.textContent = ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.ref : '';
+  meta.lastChild.textContent = title;
+  document.body.append(nav, meta, labelNode);
   document.getElementById('reset').addEventListener('click', () => { reset(); canvas.focus({ preventScroll: true }); });
-  let shown = null;
-  function setStatus(text) {
-    if (text === shown) return;
-    shown = text;
-    statusNode.textContent = text;
+
+  /* ---------- the story box ---------- */
+  // Every t.say line is story. A line longer than the box is cut into pages of two lines; ▼ shows there is more,
+  // and a click or tap on the box, or space, turns the page. Pages also turn by themselves after a reading time,
+  // so nobody is stuck. A new line waits until the one showing has been read, then takes its place.
+  const LINES = 2, readTime = s => clamp(1.2 + s.length * .04, 2.5, 5);
+  const measure = document.createElement('canvas').getContext('2d');
+  function paginate(text) {
+    const cs = getComputedStyle(storyText);
+    measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const width = storyText.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1;
+    const lines = [];
+    let line = '';
+    for (const word of text.split(/\s+/)) {
+      const next = line ? line + ' ' + word : word;
+      if (line && measure.measureText(next).width > width) { lines.push(line); line = word; } else line = next;
+    }
+    if (line) lines.push(line);
+    const pages = [];
+    for (let i = 0; i < lines.length; i += LINES) pages.push(lines.slice(i, i + LINES).join('\n'));
+    return pages.length ? pages : [''];
   }
-  function statusText() {
-    if (clock < status.until) return status.say;
-    if (status.keep) return status.keep;
+  function startItem(text, seconds) {
+    const pages = paginate(text);
+    story.item = { text, pages, reads: pages.map(readTime), page: 0, pageAt: clock, until: clock + seconds, keep: seconds === Infinity };
+    liveNode.textContent = text; // a screen reader hears the whole line once, not page by page
+  }
+  function storyStep() {
+    let it = story.item;
+    if (it && clock - it.pageAt >= it.reads[it.page]) {
+      if (it.page < it.pages.length - 1) { it.page++; it.pageAt = clock; }
+      else if (story.queue.length || (!it.keep && clock >= it.until)) it = story.item = null;
+    }
+    if (it) return;
+    const q = story.queue.shift();
+    if (q) startItem(q.text, q.seconds);
+    else if (story.keep) startItem(story.keep, Infinity);
+  }
+  const canTurn = () => !!story.item && (story.item.page < story.item.pages.length - 1 || story.queue.length > 0);
+  function turnPage() {
+    const it = story.item;
+    if (!canTurn()) return false;
+    if (it.page < it.pages.length - 1) { it.page++; it.pageAt = clock; }
+    else { story.item = null; storyStep(); }
+    renderStory();
+    return true;
+  }
+  storyBox.addEventListener('click', () => { turnPage(); canvas.focus({ preventScroll: true }); });
+  let shownStory = null, shownHint = null;
+  function renderStory() {
+    const it = story.item, more = canTurn(), hint = it ? '' : hintText();
+    const key = it ? 'p' + it.text + '|' + it.page + '|' + more : 'h' + hint;
+    if (key === shownStory) return;
+    const turned = it && (!shownStory || !shownStory.startsWith('p' + it.text + '|' + it.page + '|'));
+    shownStory = key;
+    storyBox.classList.toggle('hint', !it);
+    storyBox.classList.toggle('more', more);
+    storyText.textContent = it ? it.pages[it.page] : hint;
+    if (!it && hint !== shownHint) liveNode.textContent = hint;
+    shownHint = it ? null : hint;
+    if (turned) { storyText.classList.remove('turn'); void storyText.offsetWidth; storyText.classList.add('turn'); }
+  }
+  function repaginate() {
+    const it = story.item;
+    if (it) { it.pages = paginate(it.text); it.reads = it.pages.map(readTime); it.page = Math.min(it.page, it.pages.length - 1); }
+    shownStory = null;
+  }
+  // the box rises into the empty band under the scene, so the story sits just below the floor
+  function layout() {
+    let low = 0;
+    for (let i = bakedZ.length - 1; i >= 0; i--) if (bakedZ[i] > -1e8) { low = Math.floor(i / W); break; }
+    const band = (H - 1 - low) * canvas.getBoundingClientRect().height / H;
+    document.documentElement.style.setProperty('--lift', Math.max(0, Math.round(band - 30)) + 'px');
+  }
+  function hintText() {
     if (me.mode === 'ride') return COARSE ? 'hold the mat as you come down to go higher · tap the grass to get off'
       : 'hold space as you come down to go higher · move to get off';
     const near = nearestUsable();
@@ -578,6 +738,7 @@
       if (e.target !== canvas && e.target !== document.body) return; // let focused buttons and links work
       e.preventDefault();
       if (e.repeat) return;
+      if (turnPage()) return; // a story with more to read turns its page first
       if (me.mode === 'ride') keyHold = true;
       else if (me.mode === 'walk') { const p = nearestUsable(); if (p) useProp(p); }
     } else if (key === 'r') reset();
@@ -603,6 +764,8 @@
     hasMoved = true; // the first tap or click puts the walking hint away, wherever it lands
     const box = canvas.getBoundingClientRect(), sx = (e.clientX - box.left) * W / box.width, sy = (e.clientY - box.top) * H / box.height;
     const p = pickAt(sx, sy), g = unproject(sx, sy);
+    const b = labelAt(sx, sy); // a tap names what it lands on, for a moment (touch has no hover)
+    if (b) { tapLabel = b; tapUntil = clock + TAP_LABEL; }
     if (me.mode === 'hop') return;
     if (me.mode === 'ride') {
       const kid = project(me.x, me.y, me.z + 1);
@@ -629,11 +792,19 @@
   const letGo = () => { me.hold = false; };
   canvas.addEventListener('pointerup', letGo);
   canvas.addEventListener('pointercancel', letGo);
+  // hovering with a mouse or pen names what is under it
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const box = canvas.getBoundingClientRect();
+    pointerAt = [(e.clientX - box.left) * W / box.width, (e.clientY - box.top) * H / box.height];
+  });
+  canvas.addEventListener('pointerleave', () => { pointerAt = null; });
 
   /* ---------- boot ---------- */
-  addEventListener('resize', fit);
+  addEventListener('resize', () => { fit(); layout(); repaginate(); });
   fit();
   bake();
+  layout();
   reset();
   let last = performance.now();
   function frame(now) {
@@ -648,5 +819,9 @@
     me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); },
     get hintShown() { return startHintGone == null || clock - startHintGone < HINT_FADE; },
     get guideShown() { return !!guide && !isDone(guide.hook); },
+    get arrows() { return arrows; },          // arrows drawn in the last frame
+    get label() { return shownLabel ? shownLabel.text : null; },
+    get story() { return story.item ? { text: story.item.text, page: story.item.page, pages: story.item.pages.length, more: canTurn() } : null; },
+    turnPage,
   };
 })();

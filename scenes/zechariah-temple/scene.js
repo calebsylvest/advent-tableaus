@@ -32,7 +32,9 @@ window.TABLEAU = {
       { id: 'coals', at: [ALTAR[0], ALTAR[1], 1.6], color: [1, .34, .16], radius: 5.4, strength: 1.3, flicker: .14, on: 0 },
       // on the right side of the altar (Luke 1:11), beside the foot of the stairs and clear of Zechariah; the bright
       // core is about a man's height (core: 2.1 tiles) and its light reaches well across the floor and walls
-      { id: 'angel', at: [3, -3.5, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 } },
+      // its label shows only once it has appeared
+      { id: 'angel', at: [3, -3.5, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 },
+        label: 'Angel of the Lord', labelReach: 1.6 },
     ],
   },
 
@@ -47,15 +49,16 @@ window.TABLEAU = {
     { type: 'wall', style: 'gold', color: GOLD, from: [VEIL, -7.4], to: [7.2, -7.4], height: 3.4 },
     { type: 'stairs', id: 'stairs', from: [STAIRS.x0, -7.28], to: [STAIRS.x1, STAIRS.front], steps: 4, height: STAIRS.top, color: GOLD },
     // the veil hangs above the top of the stairs: purple, with blue and scarlet in it (Exodus 26:31)
-    { type: 'curtain', id: 'veil', from: [-VEIL, -7.3], to: [VEIL, -7.3], base: STAIRS.top, height: 3.4,
+    { type: 'curtain', id: 'veil', label: 'The veil', from: [-VEIL, -7.3], to: [VEIL, -7.3], base: STAIRS.top, height: 3.4,
       colors: ['#6a359e', '#6a359e', '#3a58a0', '#6a359e', '#6a359e', '#9a3038'] },
     // gold posts either side of the veil
     { type: 'box', from: [-VEIL - .3, -7.4, 0], to: [-VEIL, -7.05, 3.4], color: '#c49a48' },
     { type: 'box', from: [VEIL, -7.4, 0], to: [VEIL + .3, -7.05, 3.4], color: '#c49a48' },
-    { type: 'altar', id: 'altar', at: ALTAR },
+    { type: 'altar', id: 'altar', label: 'Altar of incense', at: ALTAR },
     // one lampstand, seven lamps (Exodus 25:31–37), brighter than the walls so it stands out from them
-    { type: 'lampstand', id: 'lampstand', at: LAMPSTAND, along: 'y', gold: '#e6bc58', height: 1.9, flame: .075 },
-    { type: 'table', id: 'table', at: [4.6, .6], along: 'x' }, // to the front right, with its two stacks of loaves
+    { type: 'lampstand', id: 'lampstand', label: 'Lampstand (menorah)', at: LAMPSTAND, along: 'y', gold: '#e6bc58', height: 1.9, flame: .075 },
+    // to the front right, with its two stacks of loaves
+    { type: 'table', id: 'table', label: 'Table of showbread', at: [4.6, .6], along: 'x' },
   ],
 
   hooks: [

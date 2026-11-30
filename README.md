@@ -28,7 +28,9 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 ## Play
 - **Walk:** WASD or the arrow keys, or click or tap the ground.
 - **Use things:** walk up to something with an arrow over it, or press space beside it, or click or tap it from anywhere and you walk over.
-- **Reset:** the reset button or R.
+- **See what things are:** hover over something, walk up to it, or tap it, and its name shows above it.
+- **Read on:** when the story box under the scene shows ▼, click or tap the box, or press space, for the rest of the verse.
+- **Reset:** the reset button or R. The arrow at the top left goes back to the calendar.
 
 ## Files
 | File | What |
@@ -39,7 +41,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `DAYS.md` | The list of days in story order, with a line on each |
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture |
-| `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, caption card, reset |
+| `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, reset |
 | `tableau.css` | Page style for the calendar and the scenes |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
 | `scripts/next-day.mjs` | Prints the next day to build |

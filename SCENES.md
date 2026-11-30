@@ -11,9 +11,10 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 ## Steps
 1. Copy a scene folder (`scenes/the-manger/` is a good start) to `scenes/<new-id>/`. Keep its `index.html` as it is.
 2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
-3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the caption ("Day 2 · Zechariah’s question · Luke 1:14–20") and the lock all come from that line.
+3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line.
 4. Mark its one interaction `guide: true` with a `done` check (see "How every scene behaves").
-5. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, and walking in triggers the moment.
+5. Give the few things a visitor would ask about a `label` (see "Props").
+6. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, walking in triggers the moment, labels show on hover and on walking near, and a long verse pages with ▼.
 
 ## Rules for the content
 - Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
@@ -28,7 +29,9 @@ Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtim
 1. **How to walk, at the start.** W/A/S/D key caps sit under the player when the scene loads; on a touch screen a "tap to walk" cap shows instead. Both fade out on the first move: a key, a click or a tap. Reset brings them back. Nothing to write in the scene.
 2. **The guide arrow.** The scene's one interaction (the altar, the middle of the field, the manger) has the yellow arrow over it from the moment the scene loads, and the arrow goes once it has been triggered. Mark that hook `guide: true` and give it `done: t => !!t.state.<flag>`. There is one guide per scene.
 3. **Walk in, no click.** Walking into a hook triggers it: a zone hook when you enter its zone, a prop hook when you come within its `reach`. No key or click is needed. Space, clicking and tapping still work as extras, so a phone can tap from anywhere. Once a hook's `done` is true it stops showing its arrow and prompt and stops firing.
-4. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
+4. **Labels name things.** Set by Caleb on 29 Nov 2026. A prop with `label` (and a seen light with `label`) shows its name in a small tag just above it while the mouse is over it, while the player stands near it, or for a moment after a tap. Labels never draw the yellow arrow and never fire anything: a hook still fires on walk-in, and its label can show at the same time. Label the few things a visitor would ask about; leave out walls, posts and floor.
+5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and reset at the top right; the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
+6. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
 
 ## The grid
 The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.
@@ -53,7 +56,7 @@ window.TABLEAU = {
   props: [ … ],
   hooks: [ … ],
 
-  hint: (t, touch) => '…',  // optional: the line under the caption once you've started walking
+  hint: (t, touch) => '…',  // optional: the line in the story box once you've started walking, when no verse is showing
   tapSky: t => {},          // optional: a tap on the sky above the place
   start(t) {},              // optional: runs at load and on every reset
   update(t, dt) {},         // optional: runs every frame
@@ -92,6 +95,12 @@ A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds).
 ### Props
 Every prop takes an optional `id` (needed for hooks) and `solid` to override whether you walk around it.
 
+Any prop can also take `label`, its name as a visitor would say it (`label: 'Table of showbread'`), and `labelReach`, how near in tiles the player must be for it to show (default: the reach of the prop's hook, else 1.2). A light with `show` takes `label` and `labelReach` too; its label shows only while the light is lit, so a heavenly visitor is named only once it has appeared:
+```js
+{ type: 'table', id: 'table', label: 'Table of showbread', at: [4.6, .6], along: 'x' },
+{ id: 'angel', at: [3, -3.5, 1.1], /* … */ on: 0, show: { w: .9, h: 2.4, core: 2.1 }, label: 'Angel of the Lord', labelReach: 1.6 },
+```
+
 | Type | Fields (defaults) | Notes |
 |---|---|---|
 | `person` | `at`, `facing` (45), `pose` ('stand', 'staff', 'kneel', 'pray'), `scale` (1), `colors` | A still robed figure, as the player |
@@ -127,7 +136,7 @@ New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` onc
 
 | | |
 |---|---|
-| `t.say(text, seconds = 4)` | A line under the caption; `Infinity` keeps it (a later, shorter line covers it for a moment, then it comes back) |
+| `t.say(text, seconds = 4)` | A line in the story box under the scene. Lines wait their turn: a new line follows once the one showing has been read, so none is cut short. `Infinity` keeps it (a later line covers it, then it comes back) |
 | `t.light(id, value, seconds)` | Fades a light |
 | `t.pose('kneel')` | Kneels the player until they walk again |
 | `t.face(x, y)` | Turns the player towards a point |
