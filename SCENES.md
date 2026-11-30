@@ -16,7 +16,7 @@
 
 ### Layout (the shared runtime does this; nothing to write in a scene)
 - [ ] Back arrow top left, back to the calendar.
-- [ ] "replay" and the speaker (mute) top right. Until the sound rollout reaches `main` the button reads "reset" and there is no speaker.
+- [ ] "replay" (or R: starts the scene over) and the speaker (mute) top right.
 - [ ] The scene raised, the story centred under it in a paged box two lines high. ▼ shows when there is more; click or tap the box, or press space, to turn the page.
 - [ ] Bottom left: "DAY N · REF" in capitals, the title under it, both from the day's line in `days.js`.
 - [ ] On a phone the story box runs the full width under the scene.
@@ -60,11 +60,12 @@
 - [ ] A visual reveal happens with the story page that names it, not before (Caleb, 30 Nov 2026). Day 6's name JESUS shows when the page with the name is on screen; Day 7's great light comes with the angel's answer. Check the page in the story box (`#story p`), not only the line.
 
 ### Sound
-Small sounds made in code with Web Audio (`sound.js`): no audio files, no music. Caleb tried it on Day 1 ("yes, try it on Day 1", 30 Nov 2026), and its rollout to every scene is under way; until it reaches `main`, this lands with it, and Part 3 gets the API.
-- [ ] Footsteps for the floor: `sound: { floor }`, one of `'stone'`, `'gold'`, `'wood'`, `'earth'` (earth also does for grass and straw).
-- [ ] The page blip, the page-turn click and the label tick: the runtime plays these.
-- [ ] A gentle sound for the main moment: `t.sound('whoosh')` for a fire catching, `t.loop('fire')` while it burns, `ambience: 'lamp'` for a lamp in the room, `t.sound('shimmer')` for a holy light that isn't an angel.
-- [ ] `t.sound('angel')` ("bloom") wherever an angel appears, as its light comes.
+Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio files, no music (Caleb, 30 Nov 2026: "add sound to other scenes"). Part 3, "How every scene behaves" 7, has the names, the per-day table and the mixer.
+- [ ] `index.html` loads `sound.js` before `tableau.js` (copy a built scene's `index.html`).
+- [ ] `sound: { floor, ambience }`. The floor fits the ground: `'gold'`, `'stone'`, `'plaster'`, `'wood'`, `'earth'` or `'grass'`. The ambience is barely there: `'lamp'` (indoors at night), `'breeze'` (a court or house by day), `'wind'` (a hillside at night), `'night'` (a stable).
+- [ ] The page blip, the page-turn click, the label tick and the footsteps: the runtime plays these.
+- [ ] One or two gentle sounds for the moment, no more: `'warm'` for a light warming, `'rustle'` for kneeling, `'lift'` for a lamp taken up, `'murmur'` for a crowd's low voices, `'whoosh'` then `t.loop('fire')` for a fire, `t.loop('quern')` for a hand mill.
+- [ ] `t.sound('angel')` ("bloom") wherever an angel appears or speaks, as its light comes. A heavenly host is `t.sound('angel', { variant: 'choir' })`.
 - [ ] Caleb's levels are the defaults: whoosh 0.4, fire crackle 0.1, everything else 1. A scene doesn't change them.
 - [ ] Nothing plays before the first key, click or tap. Mute is remembered.
 - [ ] A new kind of sound is a change to `sound.js`, the shared runtime: Caleb hears it first.
@@ -87,7 +88,7 @@ Small sounds made in code with Web Audio (`sound.js`): no audio files, no music.
    - labels: none on load, then on hover and walking near, hidden while the scene's own bubbles show;
    - the story pages with ▼, and no word sits alone on a line;
    - reveals come with their page;
-   - sound events in `TableauSound.log` (footsteps, blip, the main moment, nothing before a gesture), once sound is on `main`;
+   - sound events in `TableauSound.log` (footsteps, blip, the main moment; nothing, and `TableauSound.state` null, before the first gesture);
    - no console errors; replay puts it all back.
 5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar opens the day with `?preview=1`.
 6. **Screenshots** go in `screenshots/` (gitignored). Look at them: the moment, nothing covered, at phone width.
@@ -113,7 +114,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Zechariah (player) in white linen. The angel as light at the altar's right side once it appears, labelled "Angel of the Lord".
 - **Props and labels:** centred stairs up to the veil ("The veil"), the golden altar ("Altar of incense"), one seven-branched lampstand ("Lampstand (menorah)"), the table of showbread ("Table of showbread").
 - **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and 4.5 s later the angel's light comes. Lines 1:9, 1:11, 1:13. The veil has a look hook with no arrow.
-- **Sound (on the sound branch):** gold floor, lamp ambience, a whoosh and the fire loop at the altar, bloom for the angel.
+- **Sound:** gold floor, lamp ambience; the incense catches (`whoosh`, then the `fire` loop); the angel (`angel`).
 - **Continuity:** Day 2 is the same room.
 
 <a id="day-2"></a>
@@ -123,6 +124,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night; the incense already burning; the angel already there.
 - **Characters:** Zechariah (player) at the altar; Gabriel as light ("Gabriel").
 - **Main interaction:** walk towards the light (a zone at the angel, radius 1.5, the arrow above the light at `guideAt`). The angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20), and a small "…" over Zechariah marks his silence.
+- **Sound:** gold floor, lamp ambience, the altar's `fire` loop from the start; the angel speaks (`angel`).
 - **Gaps against Part 1:** the trigger zone is large (1.5) and the arrow hangs over the light rather than on the trigger spot; not yet reworked like Days 3–7.
 - **Continuity:** Day 3 is outside the same temple.
 
@@ -133,6 +135,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** day: near-white ambient and slanting `rays`, two small lamps on posts, and a pool of light that gathers on Zechariah.
 - **Characters:** Zechariah (player) at the foot of the steps; eight people waiting, unlabelled.
 - **Main interaction:** walk down to the spot before the people (zone radius .7, the arrow on it). He steps onto it, turns to them and raises his arms (`beckon`); a "..." over him comes dot by dot while the people murmur in small bubbles; then he lowers his arms. Lines 1:21 (on load), 1:22, 1:23.
+- **Sound:** stone floor, breeze; the light gathers on him (`warm`); a `murmur` with each bubble over the people.
 - **Continuity:** the temple of Days 1–2, from outside.
 
 <a id="day-4"></a>
@@ -143,6 +146,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Elizabeth (player), older, in a dark red-brown robe and a pale head cloth.
 - **Props and labels:** Loom, Basket of wool, Low table, Oil lamp, Chest, Storage jars, Basket of grain, Bed, Lamp in the niche; a shut wooden door.
 - **Main interaction:** go through into the inner room and onto the mat (prop hook, reach .05): she kneels facing the niche, the main room's daylight fades, the niche lamp warms. Lines 1:24, 1:25.
+- **Sound:** plaster floor, breeze; she kneels (`rustle`); the day goes quiet and her lamp warms (`warm`, the breeze stops, the `lamp` loop).
 - **Continuity:** the house for Days 9–15.
 
 <a id="day-5"></a>
@@ -153,6 +157,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Mary (player), in a pale robe and a blue head cloth. Gabriel as light, named only once lit.
 - **Props and labels:** Hand mill, Basket of grain, Storage jars, Sleeping mats, Oil lamp (in a niche); outside, Clay oven, Olive tree, Water jar, a basket of bread.
 - **Main interaction:** go in to the hand mill (reach .9): she kneels and grinds (`work`, the stone turns). The light gathers in the gateway and comes across the courtyard in one smooth curve to stop before the house; she rises and turns to him. Lines 1:26 (on load), 1:27, 1:28, 1:29.
+- **Sound:** earth floor, breeze; the hand mill turns (`quern` loop); the light in the gateway (`angel`).
 - **Continuity:** Mary's house for Days 6–8, 18 and 20.
 
 <a id="day-6"></a>
@@ -161,6 +166,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Space:** Mary's room, and a step of the courtyard.
 - **Time and light:** midday, the sun steep through the window; Gabriel standing in that light by the back wall.
 - **Main interaction:** go to the mat before him (reach .05) and kneel. When the page with the name is on screen, JESUS shows in small letters of light above him; the light grows warmer with "the throne of his father David". Lines 1:30 (on load), 1:31, 1:32, 1:33.
+- **Sound:** earth floor, breeze; he speaks (`angel`); she kneels (`rustle`); the name in light (`angel`, `{ variant: 'chimes' }`); the light warms (`warm`).
 
 <a id="day-7"></a>
 ### Day 7 · Mary's question · Luke 1:34–37
@@ -168,6 +174,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Space:** Mary's room only.
 - **Time and light:** towards evening: the window pale, the lamp burning in its niche; Gabriel standing in the room.
 - **Main interaction:** take up the lamp from the niche (reach 1): she lifts it (`t.carry('lamp')`, its light follows her hand) and turns to him, with a "?" over her while her question is read. With the angel's answer, a light far greater than her lamp fills the room. Lines 1:34, 1:35, 1:36, 1:37.
+- **Sound:** earth floor, lamp ambience; she takes up the lamp (`lift`); the light overshadows her (`angel`).
 - **Continuity:** Day 8 starts where this ends: evening, Mary holding the lamp.
 
 <a id="day-8"></a>
@@ -183,7 +190,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction (the arrow): she sets the lamp back in its niche, then answers.** A zone of radius .6 on the spot before the niche (Day 7's `REACH`, `[-4.2, -.95]`), its centre under the arrow's tip. On enter: `t.walkTo` onto the spot; she faces the niche and holds a moment; `t.carry(null)`, the lamp is back (`taken = false`) and its light returns to the niche. She turns to Gabriel (`t.face`), and both lines are said.
 - **Ending:** when "And the angel departed from her." is on screen, not before, his light moves out along one smooth curve: from where he stands, out through the doorway (`x 1, y -1.3..-.1`), across the courtyard past the oven, to the gateway (`x 2.5..3.7` in the wall at `y -3.5`), over about 8 s, eased, with Day 5's `curve` and `along`. At the gateway it fades out over 2 s (`t.light('angel', 0, 2)`) and its label goes with it. The room is left lit by her lamp in the niche. The curve keeps clear of the hand mill and of Mary.
 - **Hint:** "set the lamp back in its place" (touch: "…, or tap the niche").
-- **Sound:** `floor: 'earth'`, `ambience: 'lamp'`. No sound as he departs: the quiet after is the moment (a departing sound would be new in `sound.js`, for Caleb first).
+- **Sound:** `floor: 'earth'`, `ambience: 'lamp'`; the lamp set down in the niche (`warm`, as its light settles there). No sound as he departs: the quiet after is the moment (a departing sound would be new in `sound.js`, for Caleb first).
 - **Runtime needed:** none.
 - **Check:** the arrow on the spot before the niche; the lamp back in the niche and its light there; the departure starts with its page and its path is smooth; neither covers the other as she answers; the "Gabriel" label gone once his light is out.
 
@@ -201,7 +208,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction (the arrow): she greets the house at its door.** A zone of radius .6 on the threshold before the doorway, its centre under the arrow's tip. On enter: `t.walkTo` onto it; she faces the doorway and holds; a small speech bubble with a "~" over her (Day 3's murmur bubble, drawn in this scene) while 1:40 is read, with `t.quiet(true)`; the light within comes up warm across the threshold and onto her (`t.light('within', 1, 2.5)`).
 - **Ending:** the bubble fades once the line has been read; she stands in the warm light of the doorway; 1:40 stays (`Infinity`).
 - **Hint:** "go up to the house" (touch: "…, or tap its door").
-- **Sound:** `floor: 'earth'`; no ambience; no moment sound (a greeting is quiet).
+- **Sound:** `floor: 'earth'`, `ambience: 'breeze'`; the light within comes up (`warm`).
 - **Runtime needed:** none.
 - **Check:** the path reads as a way up, not a square; the walk up is smooth, with no right-angle corner where the rectangles meet; the arrow on the threshold; the bubble clear of the doorway's label.
 - **Continuity:** Day 10 is inside the same house, at the same moment.
@@ -223,7 +230,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Reveals with their pages:** when 1:41's page with "filled with the Holy Ghost" is on screen, the light on Elizabeth comes up (`t.light('filled', 1, 2)`). When 1:42 shows ("spake out with a loud voice"), she raises her arms (`t.pose('beckon')`), and lowers them when 1:43 shows. Elizabeth and Mary stand clear of each other on screen: Mary to the right, Elizabeth a step to her left and nearer.
 - **Ending:** 1:45 stays (`Infinity`); the light on her eases to a glow.
 - **Hint:** "go to meet Mary at the door".
-- **Sound:** `floor: 'stone'`; `t.sound('shimmer')` as the light fills her (not the angel's bloom: there is no angel here).
+- **Sound:** `floor: 'plaster'` (as Day 4), `ambience: 'breeze'`; `t.sound('warm')` as the light fills her (not the angel's bloom: there is no angel here).
 - **Runtime needed:** none.
 - **Check:** the door open with daylight; the light and the raised arms come with their pages; nobody covered.
 - **Continuity:** follows Day 9's greeting at the door. Mary stays in this house through Day 12.
@@ -246,7 +253,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Reveals with their pages:** with each new page the afterglow steps down (`t.light('afterglow', …)`, from 1 to about .2 over the six lines) and the lamp warms a step, so the song goes from dusk into night as she speaks it. On the last line she lowers her arms.
 - **Ending:** the last line stays; night on the roof, the lamp the only warm light.
 - **Hint:** "go to the edge of the roof".
-- **Sound:** `floor: 'stone'` (a plastered roof), `ambience: 'lamp'`; no moment sound: her words are the moment, and there is no music.
+- **Sound:** `floor: 'plaster'` (a plastered roof), `ambience: 'breeze'`; no moment sound: her words are the moment, and there is no music.
 - **Runtime needed:** none. (The `ladder` prop leans on a wall, which the roof doesn't have, so the ladder's top is built from boxes.)
 - **Check:** Mary and Elizabeth clear of each other with her arms raised; the light steps with the pages; the long lines page cleanly at phone width.
 
@@ -264,7 +271,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Reveal, the days pass:** while "And Mary abode with her about three months," is on screen, the light goes from day to night and back three times, slowly (about 3 s each): the window's daylight down and the niche lamp up, then back. Under reduced motion there is no cycling: one slow fade to evening and back.
 - **Ending:** when "and returned to her own house." shows, Mary rises (`t.pose(null)`) and turns to the open door, and the light in the doorway brightens (a light just outside it). She can walk out to it; nothing else fires.
 - **Hint:** "sit and spin with Elizabeth" (touch: "…, or tap the basket of wool").
-- **Sound:** `floor: 'stone'`, `ambience: 'lamp'`; no moment sound (spinning would be a new sound in `sound.js`).
+- **Sound:** `floor: 'plaster'`, `ambience: 'breeze'`; she sits down to the work (`rustle`). No spinning sound (that would be new in `sound.js`).
 - **Runtime needed:** none.
 - **Check:** three clear days, not a flicker, and nothing flashes; the door's light comes with the second line.
 - **Continuity:** her leaving ends Mary's stay; Days 13–15 are in this house without her.
@@ -277,7 +284,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
 - **Characters:** a neighbour (player), come from the next house. Elizabeth (`person`, `pose: 'kneel'`) by the bed with the child; a few neighbours and cousins standing in the main room, unlabelled.
 - **Main interaction:** the neighbour carries a lit lamp in (`t.carry('lamp')` from load) and sets it on the low table (a small zone before the table): the room warms with one more light, and the lines.
-- **Sound:** stone floor, lamp ambience.
+- **Sound:** plaster floor, lamp ambience; the room warms (`warm`).
 - **Runtime needed:** a swaddled child outside a manger (a small `child` prop, made from the manger's child). That is a `props.js` change: build it on a branch for Caleb before the day.
 
 <a id="day-14"></a>
@@ -289,7 +296,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Zechariah (player), silent since Day 2. Elizabeth (`person`) with the child; neighbours, unlabelled.
 - **Main interaction:** writing. He goes to the low table where the writing tablet lies (a small wooden board built from a `box`, labelled "Writing table"), kneels and writes (`t.pose('work')`). When the page with "His name is John." is on screen, HIS NAME IS JOHN shows on the tablet in small pixel letters (as Day 6's name in light, but dark on wood).
 - **Ending:** "his mouth was opened immediately": he rises and raises his arms (`beckon`), praising God. Days 2–3's "…" is gone for good.
-- **Sound:** stone floor.
+- **Sound:** plaster floor, breeze; the neighbours' `murmur` as they make signs to his father.
 - **Runtime needed:** none.
 
 <a id="day-15"></a>
@@ -301,7 +308,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Zechariah (player) with a lit lamp (`t.carry('lamp')`). Elizabeth (`person`) with the child in the doorway.
 - **Main interaction:** setting the lamp down. He walks out to the courtyard wall facing east and sets the lamp on it (`t.carry(null)`, and a `movable` lamp there shows); the song begins; the dawn comes with its page and outshines the lamp.
 - **Ending:** 1:80 stays: the child grows and is in the deserts.
-- **Sound:** earth floor; `t.sound('shimmer')` softly as the dawn comes.
+- **Sound:** earth floor, `wind` (a hillside at night); the dawn comes (`warm`).
 - **Runtime needed:** none, unless Elizabeth holds the child (Day 13's `child` prop).
 
 <a id="day-16"></a>
@@ -312,7 +319,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night: one lamp at the bench, the rest dark.
 - **Characters:** Joseph (player), in a working man's robe, browner and plainer than the priests'.
 - **Main interaction:** working at a task. He goes to the bench and works (`t.pose('work')`) while 1:18 is read; when 1:19 shows ("was minded to put her away privily"), he stops (`t.pose(null)`) and stands still (`t.hold`), and the lamp burns lower.
-- **Sound:** `floor: 'wood'`; lamp ambience.
+- **Sound:** `floor: 'wood'`, `ambience: 'lamp'`.
 - **Runtime needed:** none.
 - **Continuity:** the same house on Day 17.
 
@@ -324,7 +331,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** late night.
 - **Characters:** Joseph (player). The angel of the Lord as light, in the dream.
 - **Main interaction:** putting out the lamp. He goes to the lamp in its niche and puts it out (`lit: false`, its light fading to nothing), then kneels on his mat. In the dark the angel's light comes beside him (`t.sound('angel')`), and the lines.
-- **Sound:** earth floor; bloom for the angel.
+- **Sound:** earth floor, lamp ambience (stopped with the lamp); he kneels (`rustle`); the angel (`angel`).
 - **Runtime needed:** none (a lying-down pose would be new; kneeling on the mat does).
 
 <a id="day-18"></a>
@@ -391,7 +398,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night: the fire low, starlight.
 - **Characters:** a shepherd (player, with a staff); Day 24's two shepherds and the sheep.
 - **Main interaction:** tending the fire. The shepherd kneels at the fire and feeds it (`t.pose('work')`); it catches (`t.sound('whoosh')`, `t.loop('fire')`) and its light grows out to the sheep. Then the quiet watch.
-- **Sound:** `floor: 'earth'`; the whoosh and the fire loop.
+- **Sound:** `floor: 'grass'`, `ambience: 'wind'`; the `whoosh` and the `fire` loop.
 - **Runtime needed:** none.
 
 <a id="day-24"></a>
@@ -401,6 +408,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, a fire.
 - **Characters:** a shepherd (player, with a staff); two shepherds by the fire; eight sheep. No labels.
 - **Main interaction:** walk to the middle of the field (zone radius 2), or tap the sky: the glory light, and a soft column high in the sky. Lines 2:9, 2:14.
+- **Sound:** grass floor, wind; the shepherds' `fire` loop; the glory (`angel`); the heavenly host (`angel`, `{ variant: 'choir' }`).
 - **Gaps against Part 1:** a large trigger zone (radius 2); the fire's hook shows its own small arrow (no `arrow: false`); the angel is a column high in the sky, not a human-height glow; no labels; a square floor.
 - **Continuity:** Day 23 is this field before the glory.
 
@@ -411,6 +419,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, one lamp.
 - **Characters:** a shepherd (player); Mary (praying), Joseph (with a staff), the child in the manger; an ox, a donkey, sheep. No labels.
 - **Main interaction:** walk to the manger (reach 1.3, and a second zone of radius 2.1): the shepherd kneels and the light warms. Lines 2:16, 2:7.
+- **Sound:** earth floor, night (the lamp, a few crickets); the shepherd kneels (`rustle`); the light at the manger warms (`warm`).
 - **Gaps against Part 1:** no labels; a large second trigger zone; a square floor.
 - **Continuity:** the lower room of Day 22's house.
 
