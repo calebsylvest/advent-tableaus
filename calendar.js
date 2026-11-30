@@ -20,9 +20,11 @@
   }
   const lastOpen = days.filter(x => x.open).length;      // days open, counted from Day 1
   const todayN = Advent.preview ? 0 : lastOpen;          // the newest day is today's (none in preview)
-  // each run of the road holds the days of one part of the story: 1–4 Jerusalem and the hill country,
-  // 5–9 Nazareth, 10–15 the hill country, 16–20 Nazareth, 21–25 Bethlehem
-  const RUN_FIRST = [1, 5, 10, 16, 21];
+  // the first day of each run of the road. Tall: five runs, one part of the story each: 1–4 Jerusalem and the hill
+  // country, 5–9 Nazareth, 10–15 the hill country, 16–20 Nazareth, 21–25 Bethlehem. Wide: four long legs of a W:
+  // 1–7 from the temple down to Nazareth, 8–13 up through the hill country to the crest, 14–19 down past Joseph's
+  // house, 20–25 up through Bethlehem to the stable
+  const RUNS_TALL = [1, 5, 10, 16, 21], RUNS_WIDE = [1, 8, 14, 20];
 
   /* ---------- shared pixel helpers ---------- */
   const rgb = (r, g, b) => (255 << 24 | Math.min(255, Math.max(0, b | 0)) << 16 | Math.min(255, Math.max(0, g | 0)) << 8 | Math.min(255, Math.max(0, r | 0))) >>> 0;
@@ -42,26 +44,33 @@
   const BG = rgb(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16));
 
   /* ---------- the two layouts ---------- */
-  // Tall: five runs down the page along the isometric grid. Wide: five runs up and down across the band, the
-  // places in the wedges between them; LW × LH is the band's size in picture pixels, set by fit() below.
+  // Tall: five runs down the page along the isometric grid. Wide: a W across the band (Caleb's mock-up, 30 Nov):
+  // four long, even legs from the temple at the top left, down, up to a crest in the middle, down, and up to the
+  // stable at the top right, the places beside the legs; LW × LH is the band's size in picture pixels, set by fit().
   function layout(wide, LW, LH) {
     if (!wide) return {
-      LW: 180, LH: 378, SKY: 30, fade: [14, 26], trees: 30, treeY: [44, 348],
+      LW: 180, LH: 378, SKY: 30, fade: [14, 26], trees: 30, treeY: [44, 348], runs: RUNS_TALL,
       road: [[20, 52], [158, 113], [22, 173], [158, 233], [22, 293], [136, 346]],
       at: { temple: [64, 36], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
         joseph: [116, 272], bethlehem: [50, 322], fold: [70, 280], stable: [150, 322] },
     };
-    // drawn for a band 176 high; a taller one moves the lower half down by dy (and the middle by half that)
-    const dy = LH - 176, S = 70, E = LW - 46, w = (E - S) / 5, top = 50, bottom = 152 + dy;
-    const P1 = S + w, V1 = S + 2 * w, P2 = S + 3 * w, V2 = S + 4 * w;
+    // every leg drops (or climbs) the same height; their widths are set so each leg is as long as its days need,
+    // which spaces the lamps evenly along the whole road with every turn halfway between two days
+    const top = 84, bottom = LH - 24, H = bottom - top, S = 12, E = LW - 30, units = [7, 6, 6, 6];
+    const across = k => units.reduce((t, u) => t + Math.sqrt(Math.max(0, (k * u) ** 2 - H * H)), 0);
+    let lo = H / 6, hi = E - S;
+    for (let i = 0; i < 40; i++) { const k = (lo + hi) / 2; if (across(k) < E - S) lo = k; else hi = k; }
+    const [x1, x2, x3] = units.slice(0, 3).reduce((xs, u) => [...xs, xs[xs.length - 1] + Math.sqrt((lo * u) ** 2 - H * H)], [S]).slice(1);
     return {
-      LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14],
-      road: [[S, 146 + dy], [P1, top], [V1, bottom], [P2, top], [V2, bottom], [E, 76 + dy / 2]],
-      // the temple at the far left, the city under it, Elizabeth's house above it; then each part of the story in
-      // the wedge under a crest or over a dip of the road; the stable at the far right, the field below it
-      at: { temple: [34, 70 + dy / 2], jerusalem: [20, 130 + dy], elizabeth: [64, 34], nazareth: [P1 - 2, 118 + dy],
-        hill: [V1 - 2, 54], joseph: [P2 - 6, 120 + dy], bethlehem: [V2 - 4, 52], fold: [Math.round(V2 + (E - V2) * .5 + 8), 138 + dy],
-        stable: [E + 8, 58 + dy / 2] },
+      LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14], runs: RUNS_WIDE, starHigh: true,
+      road: [[S, top], [x1, bottom], [x2, top], [x3, bottom], [E, top]],
+      // leg 1: the temple over Day 1, the city below the road, Elizabeth's house up in the hills, Nazareth over the first
+      // dip; leg 2 and 3: Zechariah's house under the crest, Joseph's house above the far side; leg 4: Bethlehem's
+      // inn above the road, the shepherds' fold below it, the stable at the end
+      at: { temple: [34, top - 44], jerusalem: [22, top + 40], elizabeth: [Math.round(S + (x1 - S) * .8), top - 16],
+        nazareth: [x1 - 2, bottom - 58], hill: [x2 - 2, top + 30], joseph: [Math.round(x3 - (x3 - x2) * .45), top - 2],
+        bethlehem: [Math.round(x3 + (E - x3) * .3), top - 4], fold: [Math.round(x3 + (E - x3) * .45), bottom - 16],
+        stable: [E - 8, top - 22] },
     };
   }
 
@@ -98,8 +107,8 @@
     // the lamps: evenly spaced along each run, so every turn falls halfway between two days
     const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
     const ends = [0, ...corners.map(turnAt), LEN];
-    RUN_FIRST.forEach((first, r) => {
-      const last = RUN_FIRST[r + 1] ? RUN_FIRST[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
+    G.runs.forEach((first, r) => {
+      const last = G.runs[r + 1] ? G.runs[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
       for (let n = first; n <= last; n++) { days[n - 1].s = ends[r] + (n - first + .5) * len / count; days[n - 1].run = r; }
     });
     days.forEach(x => { x.at = at(x.s).map(Math.round); });
@@ -273,7 +282,8 @@
           box(x, y, 14, 10, 8, [96, 76, 56], 21);
           box(x - 1, y - 1, 16, 12, 1.5, [134, 110, 70], 22);      // its straw roof
           opening(x, y, 14, 10, 'L', 4, 0, 6, 6, lit);
-          if (lit) { light(x - 2, y + 18, 32, WARM, 1.2); stars.push([x + 6, y - 26, 'bethlehem']); }
+          // wide: the star stands high in the sky, a faint dotted trail falling from it to the roof
+          if (lit) { light(x - 2, y + 18, 32, WARM, 1.2); stars.push(G.starHigh ? [x + 6, 8, 'bethlehem', y - 4] : [x + 6, y - 26, 'bethlehem']); }
         });
       },
     };
@@ -327,7 +337,7 @@
         const bb = bayer(x, y) * .9, q = v => Math.floor(v * 7 + bb) / 7;
         out[i] = rgb((c & 255) * q(r), (c >> 8 & 255) * q(g), (c >> 16 & 255) * q(b));
       }
-      for (const [sx, sy, k] of stars) {
+      for (const [sx, sy, k, trailTo] of stars) {
         if (k === 'bethlehem') { // on Day 25, one star over the stable, its light falling on the roof
           const tw = STILL ? 1 : .88 + Math.sin(t * 2) * .12;
           for (let j = -6; j <= 6; j++) {
@@ -336,7 +346,10 @@
             if (a > bayer(sx, sy + j) * .9) px(sx, sy + j, rgb(255, 246, 214));
           }
           px(sx - 1, sy - 1, rgb(255, 240, 200)); px(sx + 1, sy + 1, rgb(255, 240, 200)); px(sx - 1, sy + 1, rgb(255, 240, 200)); px(sx + 1, sy - 1, rgb(255, 240, 200));
-          for (let j = 7; j < 20; j++) if (bayer(sx, sy + j) < (1 - j / 20) * .7 * tw) px(sx, sy + j, rgb(255, 236, 190));
+          if (trailTo) { // a dotted trail, a dot every third pixel, dimming as it falls
+            const len = trailTo - sy;
+            for (let j = 9; j < len; j += 3) { const a = 1 - j / len; px(sx, sy + j, rgb(150 + 105 * a, 144 + 92 * a, 130 + 60 * a)); }
+          } else for (let j = 7; j < 20; j++) if (bayer(sx, sy + j) < (1 - j / 20) * .7 * tw) px(sx, sy + j, rgb(255, 236, 190));
           continue;
         }
         if (STILL ? k > .3 : Math.sin(t * (1 + k * 2) + k * 40) > -.5) px(sx, sy, k > .8 ? rgb(236, 232, 214) : rgb(140, 146, 172));
@@ -359,16 +372,15 @@
       li.style.left = (x.at[0] + .5) / LW * 100 + '%';
       li.style.top = (x.at[1] + .5) / LH * 100 + '%';
       // tall: the cap hangs under the lamp just past a turn (clear of the day before) and by the temple
-      li.className = !wide && ((x.n > 1 && RUN_FIRST.includes(x.n)) || x.n <= 3) ? 'below' : '';
+      li.className = !wide && ((x.n > 1 && RUNS_TALL.includes(x.n)) || x.n <= 3) ? 'below' : '';
     });
     window.__calendar = { LW, LH, placed, wide }; // for the browser check: which picture pixels are buildings
     frame(0);
     return { wide, LW, LH, placed, frame };
   }
 
-  // Wide: each cap takes the first spot round its lamp (under it on a rising run, over it on a falling one, so the
-  // caps of a run sit on one side of it, then the other side, then beside it) that keeps its 44px target clear of
-  // the others and the cap itself off every building and inside the picture.
+  // Wide: each cap takes the first spot round its lamp (over it, then under it, then beside it) that keeps its 44px
+  // target clear of the others and the cap itself off every building and inside the picture.
   function placeCaps(view) {
     const map = canvas.getBoundingClientRect(), k = map.width / view.LW, chosen = [];
     const onBuilding = c => {
@@ -380,7 +392,7 @@
     };
     const hit = (a, b, m) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m;
     [...list.children].forEach((li, i) => {
-      const sides = days[i].run % 2 ? ['above', 'below', 'right', 'left'] : ['below', 'above', 'right', 'left'];
+      const sides = ['above', 'below', 'right', 'left'];
       let best = null;
       for (const side of sides) {
         li.className = side;

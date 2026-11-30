@@ -108,13 +108,13 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
   .credits { grid-column: 2; }
 }
 /* wide (calendar.js draws the road left to right; keep this query the same as WIDE there): the heading top left,
-   the Today card top right, the map as a band across the window under them */
+   the Today card beside it, the map as a band across the window under them */
 .right .door, .left .door { top: -20px; align-items: center; }
 .right .door { left: 4px; justify-content: flex-start; }
 .left .door { left: -48px; justify-content: flex-end; }
 @media (min-width: 900px) and (orientation: landscape) {
   .calendar {
-    max-width: none; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; row-gap: 0; align-items: start;
+    max-width: none; grid-template-columns: minmax(0, 34em) auto minmax(0, 1fr); column-gap: 48px; row-gap: 0; align-items: start;
     justify-items: stretch; padding: max(28px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 24px max(32px, env(safe-area-inset-left));
   }
   .intro { display: contents; }
@@ -123,6 +123,7 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
      (index.html), about 270 × 100 px; the h1 keeps the top left corner and the paragraph moves down under it */
   .calendar h1 { grid-row: 1; margin-bottom: 6px; }
   .intro > p { margin-bottom: 8px; }
+  /* the Today card beside the heading, not in the corner: the top right is open sky, where the star stands on the 25th */
   p.today { grid-column: 2; grid-row: 1 / span 4; width: 22em; margin: 0; }
   .journey { grid-column: 1 / -1; max-width: none; justify-self: center; margin-top: 20px; }
   .credits { grid-column: 1 / -1; max-width: none; margin-top: 12px; text-align: center; }
