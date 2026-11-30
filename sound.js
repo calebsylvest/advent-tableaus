@@ -6,9 +6,11 @@
 // Rules (Caleb, 30 Nov 2026): nothing plays on load, the audio starts on the first key, click or tap; a mute toggle,
 // remembered; a low volume and nothing harsh; no music. Mute, and a hidden tab, stop every loop.
 //
-// One-shots: step (opts.floor: stone, gold, wood or earth), blip, click, tick, whoosh, and angel (a light appearing:
-// one of ANGELS, chosen in the mix; 'shimmer' by default).
-// Loops: fire (a low soft crackle), lamp (a very faint crackle, for ambience).
+// One-shots: step (opts.floor: stone, gold, wood, plaster, earth or grass), blip, click, tick, whoosh, angel (a light
+// appearing: one of ANGELS, 'bloom' by default; opts.variant picks another), and the scenes' own moments: murmur
+// (a crowd's low voices), rustle (cloth, kneeling), lift (a clay lamp taken up), warm (a soft low swell of light).
+// Loops: fire (a low soft crackle), quern (a hand mill turning), and ambience kept barely there: lamp (a faint
+// crackle), breeze (air in a court by day), wind (a hillside at night), night (a stable: a lamp, a few crickets).
 // Each sound has its own level (a channel), under a master level. DEFAULTS holds the levels Caleb tuned with the
 // mixer (mixer.js, only with ?mixer=1 in the address). A mix tuned in the mixer is kept in that browser, but only
 // the mixer uses it: without ?mixer=1 everyone hears DEFAULTS. Mute is remembered for everyone.
@@ -19,12 +21,12 @@
   const MASTER = .22, KEY = 'advent-tableaus:muted', MIX_KEY = 'advent-tableaus:mix:2';
   const CHANNELS = {
     master: 'Master', step: 'Footsteps', blip: 'Page blip', click: 'Page click', tick: 'Label tick',
-    whoosh: 'Fire whoosh', fire: 'Fire crackle', angel: 'Angel', lamp: 'Lamp ambience',
+    whoosh: 'Fire whoosh', fire: 'Fire crackle', angel: 'Angel', lamp: 'Ambience', moment: 'Scene moments',
   };
   // the defaults: 1 is each sound as it was made. Tuned by Caleb in the mixer, 30 Nov 2026 (its "Copy settings"
   // gives the values to bake in here): the whoosh and the fire's crackle down, and the angel as a hum that blooms
   const DEFAULTS = {
-    levels: { master: 1, step: 1, blip: 1, click: 1, tick: 1, whoosh: .4, fire: .1, angel: 1, lamp: 1 },
+    levels: { master: 1, step: 1, blip: 1, click: 1, tick: 1, whoosh: .4, fire: .1, angel: 1, lamp: 1, moment: 1 },
     angel: 'bloom',
   };
   const MIXER = new URLSearchParams(location.search).get('mixer') === '1';
@@ -67,6 +69,16 @@
       brown: make(4, d => { let v = 0; for (let i = 0; i < d.length; i++) { v = (v + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = v * 3.5; } }),
       fire: crackle(16),
       lamp: crackle(3),
+      // a few crickets far off: short trains of soft chirps, spread out
+      crickets: make(9, d => {
+        for (let k = 0; k < 7; k++) {
+          const at = Math.random() * 8, f = rnd(4000, 4600), amp = rnd(.2, .45);
+          for (let p = 0; p < 3; p++) {
+            const s0 = Math.floor((at + p * .07) * sr), len = Math.floor(.028 * sr);
+            for (let i = 0; i < len && s0 + i < d.length; i++) d[s0 + i] += Math.sin(2 * Math.PI * f * i / sr) * amp * Math.sin(Math.PI * i / len);
+          }
+        }
+      }),
     };
     cache.set(c, b);
     return b;
@@ -120,6 +132,10 @@
     wood: (c, o, t) => { burst(c, o, t, 'bandpass', rnd(600, 800), 2, .28, .002, .05); tone(c, o, 'triangle', rnd(150, 175), t, .12, .002, .07); },
     // a soft scuff on earth or grass
     earth: (c, o, t) => burst(c, o, t, 'lowpass', rnd(700, 900), .7, .3, .01, .08),
+    // a dull soft tap on a plastered floor
+    plaster: (c, o, t) => { burst(c, o, t, 'lowpass', rnd(1000, 1250), .8, .3, .002, .05); tone(c, o, 'sine', rnd(130, 150), t, .07, .003, .05); },
+    // a swish through grass
+    grass: (c, o, t) => burst(c, o, t, 'bandpass', rnd(2800, 3600), .6, .2, .015, .09),
   };
   // a light appearing (Day 1's angel): four ways, all gentle; the mix picks one
   const ANGELS = {
@@ -257,6 +273,55 @@
     angel: (c, o, t, opts = {}) => (ANGELS[opts.variant] || ANGELS[mix.angel] || ANGELS.shimmer)(c, o, t),
     // the first sound, kept by name: the angel's rising shimmer
     shimmer: (c, o, t) => ANGELS.shimmer(c, o, t),
+    // a few people talking low among themselves, far off: noise through two vowel-ish bands, wavering like syllables
+    murmur: (c, o, t) => {
+      const s = source(c, buffers(c).white, true), g = swell(c, t, .5, .25, .45, 1.3), wob = c.createGain(), lfo = c.createOscillator(), depth = c.createGain();
+      lfo.frequency.value = rnd(4, 6);
+      depth.gain.value = .45;
+      wob.gain.value = .55;
+      lfo.connect(depth).connect(wob.gain);
+      for (const [f, q, a] of [[rnd(480, 620), 4, 1], [rnd(950, 1250), 5, .6]]) {
+        const bp = filter(c, 'bandpass', f, q), ga = c.createGain();
+        ga.gain.value = a;
+        bp.frequency.setValueAtTime(f, t);
+        bp.frequency.linearRampToValueAtTime(f * rnd(.9, 1.1), t + 1.2);
+        s.connect(bp).connect(ga).connect(wob);
+      }
+      wob.connect(g).connect(o);
+      s.start(t, Math.random() * .5);
+      s.stop(t + 1.4);
+      lfo.start(t);
+      lfo.stop(t + 1.4);
+    },
+    // cloth moving as someone kneels: two soft brushes of noise
+    rustle: (c, o, t) => {
+      burst(c, o, t, 'bandpass', rnd(1600, 2000), .7, .1, .06, .18);
+      burst(c, o, t + .22, 'bandpass', rnd(1300, 1700), .7, .07, .05, .22);
+    },
+    // a clay lamp taken up: a small soft knock and the flame's breath
+    lift: (c, o, t) => {
+      tone(c, o, 'triangle', rnd(400, 440), t, .07, .002, .09);
+      const s = source(c, buffers(c).white, true), f = filter(c, 'lowpass', 300, .7), g = swell(c, t + .05, .12, .12, .05, .5);
+      f.frequency.setValueAtTime(300, t + .05);
+      f.frequency.exponentialRampToValueAtTime(1300, t + .3);
+      s.connect(f).connect(g).connect(o);
+      s.start(t + .05);
+      s.stop(t + .6);
+    },
+    // a light warming: a soft low major chord swelling in and away, nothing bright
+    warm: (c, o, t) => {
+      const lp = filter(c, 'lowpass', 1100, .4), g = swell(c, t, 1, 1.3, .8, 4.6);
+      g.connect(lp).connect(o);
+      for (const [f, a] of [[110, .05], [220, .04], [277.18, .03], [329.63, .03]]) {
+        const osc = c.createOscillator(), og = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        og.gain.value = a;
+        osc.connect(og).connect(g);
+        osc.start(t);
+        osc.stop(t + 4.7);
+      }
+    },
   };
   const LOOPS = {
     // a fire burning: a low warm bed and soft crackles
@@ -279,8 +344,55 @@
       cr.start(c.currentTime, Math.random() * 5);
       return [cr];
     },
+    // air moving in a court by day: soft noise, rising and falling slowly
+    breeze: (c, o) => airLoop(c, o, 420, .09, .12),
+    // a hillside at night: lower, slower air
+    wind: (c, o) => airLoop(c, o, 300, .06, .16),
+    // a hand mill turning: a low grinding rumble that swells with each turn of the stone
+    quern: (c, o) => {
+      const b = buffers(c), low = source(c, b.brown, true), grit = source(c, b.white, true), turn = c.createGain(), lfo = c.createOscillator(), depth = c.createGain();
+      turn.gain.value = .6;
+      depth.gain.value = .35;
+      lfo.frequency.value = 1.1;
+      lfo.connect(depth).connect(turn.gain);
+      const lg = c.createGain(), gg = c.createGain();
+      lg.gain.value = .22;
+      gg.gain.value = .03;
+      low.connect(filter(c, 'lowpass', 220, .7)).connect(lg).connect(turn);
+      grit.connect(filter(c, 'bandpass', 900, 1.5)).connect(gg).connect(turn);
+      turn.connect(o);
+      const now = c.currentTime;
+      low.start(now, Math.random() * 3);
+      grit.start(now, Math.random() * .5);
+      lfo.start(now);
+      return [low, grit, lfo];
+    },
+    // a stable at night: the lamp's faint crackle and a few crickets far off
+    night: (c, o) => {
+      const b = buffers(c), cr = source(c, b.lamp, true), ck = source(c, b.crickets, true), g = c.createGain(), kg = c.createGain();
+      g.gain.value = .08;
+      kg.gain.value = .05;
+      cr.connect(filter(c, 'lowpass', 1500, .5)).connect(g).connect(o);
+      ck.connect(kg).connect(o);
+      cr.start(c.currentTime, Math.random() * 5);
+      ck.start(c.currentTime, Math.random() * 8);
+      return [cr, ck];
+    },
   };
-  const channelOf = name => name === 'shimmer' ? 'angel' : name;
+  function airLoop(c, o, freq, level, rate) {
+    const s = source(c, buffers(c).brown, true), bp = filter(c, 'bandpass', freq, .5), g = c.createGain(), lfo = c.createOscillator(), depth = c.createGain();
+    g.gain.value = level;
+    depth.gain.value = level * .6;
+    lfo.frequency.value = rate;
+    lfo.connect(depth).connect(g.gain);
+    s.connect(bp).connect(g).connect(o);
+    s.start(c.currentTime, Math.random() * 3);
+    lfo.start(c.currentTime);
+    return [s, lfo];
+  }
+  // which level each sound plays at: the ambience loops share one, and so do the scenes' own moments
+  const CHANNEL_OF = { shimmer: 'angel', breeze: 'lamp', wind: 'lamp', night: 'lamp', murmur: 'moment', rustle: 'moment', lift: 'moment', warm: 'moment', quern: 'moment' };
+  const channelOf = name => CHANNEL_OF[name] || name;
 
   /* ---------- the mix: a gain for each channel, under the master ---------- */
   const mixers = new WeakMap(); // context -> { master, buses: Map(channel -> GainNode) }
@@ -330,7 +442,7 @@
     const g = ctx.createGain(), t = ctx.currentTime;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(1, t + .8);
-    g.connect(bus(ctx, name));
+    g.connect(bus(ctx, channelOf(name)));
     const nodes = LOOPS[name](ctx, g);
     return fade => {
       const now = ctx.currentTime;
@@ -407,7 +519,7 @@
         previewing = () => { clearTimeout(timer); stop(.1); previewing = null; };
         return true;
       }
-      const name = channel === 'master' ? 'step' : channel === 'step' ? 'step' : channel;
+      const name = channel === 'master' || channel === 'step' ? 'step' : channel === 'moment' ? 'warm' : channel;
       return play(name, channel === 'step' || channel === 'master' ? { floor: opts && opts.floor || 'gold' } : opts);
     });
   }
@@ -423,7 +535,7 @@
       g.gain.exponentialRampToValueAtTime(1, .8);
       g.gain.setValueAtTime(1, seconds - .6);
       g.gain.linearRampToValueAtTime(0, seconds - .02);
-      g.connect(bus(c, name));
+      g.connect(bus(c, channelOf(name)));
       LOOPS[name](c, g);
     } else return Promise.reject(new Error('No sound ' + name));
     return c.startRendering();

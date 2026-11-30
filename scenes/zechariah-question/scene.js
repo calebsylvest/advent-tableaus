@@ -25,6 +25,8 @@ window.TABLEAU = {
   page: { bg: '#15131b', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'stone', color: '#b39250', half: 7.4 },
+  // footsteps on the gold floor, the lamps faint; the incense burns on the altar from the start (sound.js)
+  sound: { floor: 'gold', ambience: 'lamp' },
 
   light: {
     ambient: [.42, .37, .44],
@@ -68,6 +70,7 @@ window.TABLEAU = {
 
   start(t) {
     t.prop('altar').burning = true;
+    t.loop('fire');
     silence.hide();
   },
 
@@ -85,6 +88,7 @@ window.TABLEAU = {
 function speak(t) {
   if (t.state.met) return;
   t.state.met = t.time;
+  t.sound('angel'); // the angel speaks: the hum that blooms into light (Caleb's choice for the angel)
   t.hold(1.2);
   t.face(ANGEL[0], ANGEL[1]);
   for (const k of ['joy', 'great', 'turn', 'elias', 'question', 'gabriel']) t.say(VERSES[k], 1);

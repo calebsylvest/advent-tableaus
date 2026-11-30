@@ -70,6 +70,8 @@ window.TABLEAU = {
   page: { bg: '#15141a', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'stone', color: '#bba88a', rooms: ELIZABETH_HOUSE.rooms, patches: ELIZABETH_HOUSE.ground },
+  // soft steps on the plastered floor and air from the day outside; once she withdraws, only her lamp (sound.js)
+  sound: { floor: 'plaster', ambience: 'breeze' },
 
   light: {
     ambient: ELIZABETH_HOUSE.ambient,
@@ -101,6 +103,7 @@ window.TABLEAU = {
         t.hold(2);
         t.face(NICHE[0], NICHE[1]);
         t.pose('kneel');
+        t.sound('rustle');
       } else t.walkTo(MAT[0], MAT[1]);
     }
   },
@@ -114,6 +117,10 @@ function withdraw(t) {
   t.light('daylight', .35, 4);
   t.light('lamp', .4, 4);
   t.light('niche', 1.25, 3);
+  // the day goes quiet and her lamp warms: a soft swell, then only the lamp's faint crackle
+  t.sound('warm');
+  t.loop('breeze', false);
+  t.loop('lamp');
   t.say(VERSES.hid, 1);
   t.say(VERSES.dealt, Infinity);
 }

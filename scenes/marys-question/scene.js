@@ -56,6 +56,8 @@ window.TABLEAU = {
   page: { bg: '#14141c', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'soil', color: '#8a6e50', rooms: [MARY_HOUSE.room], patches: MARY_HOUSE.ground },
+  // steps on the earth floor, the lamp faint; the lamp taken up, and the light that overshadows her (sound.js)
+  sound: { floor: 'earth', ambience: 'lamp' },
   light: {
     // towards evening: a cool dim room, the window's light faint and long
     ambient: [.44, .44, .58],
@@ -97,6 +99,7 @@ window.TABLEAU = {
         t.hold(.8);
         t.prop('lamp').taken = true;
         t.carry('lamp');
+        t.sound('lift');
       } else t.walkTo(REACH[0], REACH[1]);
     }
     // the lamp's light goes where she holds it
@@ -121,6 +124,7 @@ window.TABLEAU = {
     if (s.asked && !s.overshadowed && showing(VERSES.overshadow)) {
       s.overshadowed = t.time;
       t.light('overshadow', 1, 6);
+      t.sound('angel');
       t.light('angel', 1.2, 4);
     }
   },

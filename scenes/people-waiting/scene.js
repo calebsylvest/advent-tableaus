@@ -25,6 +25,8 @@ window.TABLEAU = {
   page: { bg: '#16151d', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'stone', color: STONE, half: 7.4 },
+  // footsteps on the stone court, air moving in it by day; the people murmur (sound.js)
+  sound: { floor: 'stone', ambience: 'breeze' },
 
   light: {
     // daytime: near-white light, a touch warm, with soft shafts of daylight slanting down from above
@@ -110,6 +112,7 @@ function meet(t) {
   t.state.met = t.time;
   t.walkTo(MEET[0], MEET[1]);
   t.light('spot', 1, .9);
+  t.sound('warm'); // the light gathers on him
   t.say(VERSES.speechless, 1);
   t.say(VERSES.departed, Infinity);
 }
@@ -181,6 +184,7 @@ const overlay = (() => {
       MURMUR.forEach((who, n) => {
         const node = bubbles[n], b = fade(age - .6 - n * .45, 2.2);
         node.style.opacity = String(b);
+        if (b > 0 && node.dataset.shown !== '1') t.sound('murmur'); // each bubble with a few low voices
         node.dataset.shown = b > 0 ? '1' : '';
         if (!b) return;
         const [x, y] = PEOPLE[who], bob = STILL ? 0 : Math.floor((t.time + n * .3) * 2.5) % 2;

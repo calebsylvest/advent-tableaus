@@ -17,9 +17,12 @@
   const COARSE = matchMedia('(pointer: coarse)').matches;
   const owner = new Uint8Array(W * H), prevZ = new Float32Array(W * H), frameZ = new Float32Array(W * H);
   const KIND_STONE = 1, KIND_SOIL = 2, KIND_FLAT = 4;
-  // sound (sound.js), for a scene that asks for it: footsteps, a blip as a page of the story comes in, a click when
-  // you turn one, a tick when a name tag shows; the scene adds its own moments with t.sound and t.loop
-  const SOUND = SC.sound && window.TableauSound || null, SFX = SC.sound || {};
+  // sound (sound.js, loaded by every scene page): footsteps, a blip as a page of the story comes in, a click when
+  // you turn one, a tick when a name tag shows; the scene adds its own moments with t.sound and t.loop. `sound`
+  // in the scene picks the floor and the ambience; without it the floor follows the ground (Caleb, 30 Nov 2026:
+  // "add sound to other scenes")
+  const SOUND = window.TableauSound || null, SFX = SC.sound || {};
+  const FLOOR = SFX.floor || { grass: 'grass', soil: 'earth', flat: 'earth' }[(SC.ground || {}).base] || 'stone';
   let soundAt = {};
   const sfx = (name, gap, opts) => { // at most one `name` every `gap` seconds
     if (!SOUND || clock - (soundAt[name] ?? -1e9) < gap) return;
@@ -511,7 +514,7 @@
     const stride = Math.floor(me.walk / (2 * Math.PI));
     me.walk += dt * 10;
     // a soft footstep every other step (a stride is two), on the scene's floor
-    if (Math.floor(me.walk / (2 * Math.PI)) !== stride) sfx('step', .2, { floor: SFX.floor || 'stone' });
+    if (Math.floor(me.walk / (2 * Math.PI)) !== stride) sfx('step', .2, { floor: FLOOR });
   }
   function update(dt) {
     clock += dt;

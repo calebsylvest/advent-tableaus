@@ -55,6 +55,8 @@ window.TABLEAU = {
 
   // the room, and a step of the courtyard outside the door
   ground: { base: 'soil', color: '#b09878', rooms: [MARY_HOUSE.room, [1, -3.5, 2.6, 2]], patches: MARY_HOUSE.ground },
+  // steps on the earth floor, air by day; the angel speaks, soft bells for the name in light, the light warming (sound.js)
+  sound: { floor: 'earth', ambience: 'breeze' },
   light: {
     ambient: [.74, .7, .7],
     // midday: the sun high, so the window's light falls steep and short
@@ -93,18 +95,19 @@ window.TABLEAU = {
         t.hold(2);
         t.face(ANGEL[0], ANGEL[1]);
         t.pose('kneel');
+        t.sound('rustle');
       } else t.walkTo(MAT[0], MAT[1]);
     }
     // as he gives the name, it shows in light above him, and the light brightens: once the page with the name is on
     // screen, not before (Caleb, 30 Nov 2026)
-    if (s.knelt && !s.named && showing(VERSES.jesus) && onPage('JESUS')) { s.named = t.time; t.light('angel', 1.25, 1.5); }
+    if (s.knelt && !s.named && showing(VERSES.jesus) && onPage('JESUS')) { s.named = t.time; t.light('angel', 1.25, 1.5); t.sound('angel', { variant: 'chimes' }); }
     if (s.named && !s.namedEnd && !showing(VERSES.jesus)) s.namedEnd = t.time;
     if (s.named) {
       nameInLight.show(t, t.time - s.named, s.namedEnd ? s.namedEnd - s.named : Infinity);
       t.quiet(document.getElementById('name-in-light').dataset.shown === '1'); // no name tag under the name in light
     }
     // as he speaks of the kingdom without end, the light grows warmer
-    if (s.knelt && !s.warm && showing(VERSES.great)) { s.warm = t.time; t.light('angel', 1.45, 4); }
+    if (s.knelt && !s.warm && showing(VERSES.great)) { s.warm = t.time; t.light('angel', 1.45, 4); t.sound('warm'); }
   },
 };
 
@@ -115,6 +118,7 @@ const onPage = text => { const n = document.querySelector('#story p'); return !!
 function kneel(t) {
   if (t.state.knelt) return;
   t.state.knelt = t.time;
+  t.sound('angel'); // he speaks to her
   t.walkTo(MAT[0], MAT[1]);
   t.say(VERSES.jesus, 1);
   t.say(VERSES.great, 1);

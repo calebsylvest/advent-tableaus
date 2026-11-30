@@ -15,6 +15,9 @@ window.TABLEAU = {
   page: { bg: '#131521', ink: '#ece4d2', muted: '#958f9e' },
   stars: 4,
 
+  // steps on the earth and straw, the stable at night: the lamp and a few crickets far off (sound.js)
+  sound: { floor: 'earth', ambience: 'night' },
+
   ground: {
     base: 'flat', color: '#8f7552', half: 7.4,
     patches: [
@@ -76,7 +79,9 @@ function moment(t) {
   t.hold(2); // stop and stay a moment
   t.face(MANGER[0], MANGER[1]);
   t.pose('kneel');
+  t.sound('rustle');
   t.light('manger', 1, 3);
+  t.sound('warm'); // the light at the manger warms
   t.light('lamp', 1.25, 3);
   t.say(VERSES.found, 7.5);
 }

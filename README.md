@@ -31,7 +31,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 - **See what things are:** hover over something, walk up to it, or tap it, and its name shows above it.
 - **Read on:** when the story box under the scene shows ▼, click or tap the box, or press space, for the rest of the verse.
 - **Replay:** the replay button or R starts the scene over. The arrow at the top left goes back to the calendar.
-- **Sound:** Day 1 has small sounds, made in code (footsteps, the story, the fire, the angel's light). They start with your first key, click or tap; the speaker at the top right mutes them, and the browser remembers.
+- **Sound:** every scene has small sounds, made in code (footsteps, the story, a quiet ambience, and its moment: a fire, the angel's light, a lamp). They start with your first key, click or tap; the speaker at the top right mutes them, and the browser remembers.
 
 ## Files
 | File | What |
@@ -44,7 +44,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture, walls with windows and doors, and the things of a house |
 | `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, replay |
-| `sound.js` | Small sounds made with Web Audio (footsteps, story blips, a fire, the angel's light), for a scene that asks for them; mute is remembered |
+| `sound.js` | Small sounds made with Web Audio for every scene (footsteps, story blips, ambience, each scene's moments); mute is remembered |
 | `mixer.js` | A mixer for tuning the sound levels, loaded only with `?mixer=1` in a scene's address |
 | `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |

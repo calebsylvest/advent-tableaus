@@ -71,6 +71,8 @@ window.TABLEAU = {
   page: { bg: '#16151c', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'soil', color: '#b09878', rooms: [MARY_HOUSE.room, MARY_HOUSE.courtyard], patches: MARY_HOUSE.ground },
+  // steps on the earth floor and courtyard, air moving by day; the mill turning; the angel (sound.js)
+  sound: { floor: 'earth', ambience: 'breeze' },
   light: {
     ambient: [.72, .68, .68],
     // morning: the sun still low enough to slant in at the small window
@@ -115,11 +117,13 @@ window.TABLEAU = {
         quern.turning = true;
       } else t.walkTo(KNEEL[0], KNEEL[1]);
     }
-    if (s.settled && p.pose !== 'work') quern.turning = false; // she got up
+    if (s.settled && t.player.pose !== 'work') quern.turning = false; // she got up (read now: `p` is from before she knelt this frame)
+    t.loop('quern', !!quern.turning); // the stone grinding while it turns
     // a little after she has begun, the light gathers in the gateway, then comes along the way to her
     if (s.settled && !s.came && t.time - s.settled > 3.5) {
       s.came = t.time;
       t.light('angel', 1, 2);
+      t.sound('angel'); // the light gathers in the gateway
     }
     if (s.came) {
       const k = Math.min(1, Math.max(0, (t.time - s.came - 1.5) / 7)), at = along(WAY, k * k * (3 - 2 * k));

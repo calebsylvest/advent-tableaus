@@ -15,6 +15,8 @@ window.TABLEAU = {
   stars: 9, // per thousand sky pixels
 
   ground: { base: 'grass', stripes: false, patches: [{ kind: 'soil', from: [1.7, -2.8], to: [3.3, -1.2], color: '#6a5642' }] },
+  // steps through the grass, faint wind on the hill and the shepherds' small fire; the angel, then the host (sound.js)
+  sound: { floor: 'grass', ambience: 'wind' },
 
   light: {
     ambient: [.3, .36, .62],
@@ -59,10 +61,15 @@ window.TABLEAU = {
   tapSky: t => glory(t),
   hint: (t, touch) => t.state.glory ? '' : touch ? 'walk to the middle of the field, or tap the sky' : 'walk to the middle of the field, or click the sky',
 
+  start(t) {
+    t.loop('fire');
+  },
+
   update(t) {
     const s = t.state;
     if (s.glory && !s.sang && t.time - s.glory > 7) {
       s.sang = true;
+      t.sound('angel', { variant: 'choir' }); // a multitude of the heavenly host (Luke 2:13)
       t.say(VERSES.song, Infinity);
     }
   },
@@ -73,5 +80,6 @@ function glory(t) {
   t.state.glory = t.time;
   t.light('glory', 1, 3.5);
   t.light('heaven', 1, 3.5);
+  t.sound('angel');
   t.say(VERSES.glory, 7);
 }
