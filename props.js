@@ -340,9 +340,11 @@ window.TableauProps = (() => {
       };
     },
 
-    /* a straight wall along x or y: boards (a stable) or stone blocks (the temple) */
+    /* a straight wall along x or y: boards (a stable), stone blocks, or gold carved with palm trees, open flowers
+       and cherubim (the temple, 1 Kings 6:29–30) */
     wall(e) {
-      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3, c = col(e.color, e.style === 'stone' ? '#bdb29c' : '#7d6248');
+      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3;
+      const c = col(e.color, e.style === 'stone' ? '#bdb29c' : e.style === 'gold' ? '#b08a3e' : '#7d6248');
       const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
       const line = alongX ? ay : ax, t = e.thick || .24;
       const span = (a0, a1, z0, z1, cc, seed, out = 0) => alongX ? box(a0, line - t / 2 - out, z0, a1, line + t / 2 + out, z1, cc, seed)
@@ -351,7 +353,10 @@ window.TableauProps = (() => {
       return {
         foot: f, solid: true, top: [...mid(f), h + .6],
         bake() {
-          if (e.style === 'stone') {
+          if (e.style === 'gold') {
+            span(lo, hi, 0, h, c, line);
+            carve(alongX, line + (line <= 0 ? t / 2 : -t / 2), lo, hi, h, c, alongX ? 2.1 : 1.6, e.motifs !== false);
+          } else if (e.style === 'stone') {
             for (let z = 0, row = 0; z < h - .01; z += .5, row++) {
               for (let a = lo - (row % 2) * .55; a < hi; a += 1.1) {
                 span(Math.max(lo, a + .02), Math.min(hi, a + 1.08), z + .02, Math.min(h, z + .5), shade(c, .9 + hash(a, z) * .18), a + z);
@@ -449,7 +454,7 @@ window.TableauProps = (() => {
         paint(t) {
           for (let n = -3; n <= 3; n++) {
             const j = hash(Math.floor(t * 6), n + x);
-            glowDot(...Q(n * .2, h + .12 + j * .02), .05, [255, 200, 110]);
+            glowDot(...Q(n * .2, h + .12 + j * .02), e.flame || .05, [255, 200, 110]);
           }
         },
       };
@@ -475,7 +480,7 @@ window.TableauProps = (() => {
 
     /* the veil: a heavy hanging of blue, purple and scarlet along a wall (Exodus 26:31) */
     curtain(e) {
-      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3;
+      const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3, z0 = e.base || 0; // it hangs from h down to base
       const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
       const line = alongX ? ay : ax, out = line <= 0 ? 1 : -1;
       const colors = (e.colors || ['#4c3a74', '#38548e', '#8e3038', '#4c3a74']).map(c => col(c));
@@ -487,12 +492,78 @@ window.TableauProps = (() => {
           for (let a = lo; a < hi - .05; a += .3, n++) {
             const c = colors[Math.floor(n / 3) % colors.length], d = n % 2 ? .1 : .02, tone = n % 2 ? 1 : .86;
             const [x0, y0, x1, y1] = alongX ? [a, line + out * d, a + .3, line + out * (d + .08)] : [line + out * d, a, line + out * (d + .08), a + .3];
-            box(Math.min(x0, x1), Math.min(y0, y1), 0, Math.max(x0, x1), Math.max(y0, y1), h, shade(c, tone), a);
+            box(Math.min(x0, x1), Math.min(y0, y1), z0, Math.max(x0, x1), Math.max(y0, y1), h, shade(c, tone), a);
           }
         },
       };
     },
   };
+
+  /* a broad flight of steps that rises toward a back wall ('-y' or '-x'), with a landing at the top; not walkable */
+  types.stairs = e => {
+    const f = rect(e.from[0], e.from[1], e.to[0], e.to[1]), n = e.steps || 4, h = e.height || 1, landing = e.landing || .8;
+    const c = col(e.color, '#b08a3e'), nose = shade(c, 1.3), riser = shade(c, .72), alongY = (e.up || '-y') === '-y';
+    const back = alongY ? f.y0 : f.x0, front = alongY ? f.y1 : f.x1, tread = (front - back - landing) / n;
+    // a slab from depth d0 to d1 (measured from the back wall), z0 to z1
+    const slab = (d0, d1, z0, z1, cc, seed) => alongY ? box(f.x0, back + d0, z0, f.x1, back + d1, z1, cc, seed)
+      : box(back + d0, f.y0, z0, back + d1, f.y1, z1, cc, seed);
+    return {
+      foot: f, solid: true, top: [alongY ? (f.x0 + f.x1) / 2 : back + landing / 2, alongY ? back + landing / 2 : (f.y0 + f.y1) / 2, h + .6],
+      bake() {
+        for (let k = n; k >= 0; k--) {
+          const z = h * (n - k + 1) / (n + 1), d1 = k ? landing + k * tread : landing;
+          slab(0, d1, 0, z, c, k * 5);
+          slab(d1 - .02, d1, z - h / (n + 1) + .04, z - .06, riser, k * 5 + 2); // a darker riser under each tread
+          slab(d1 - .08, d1, z - .06, z, nose, k * 5 + 1); // and a bright edge on it
+        }
+        shadowOf(f, 0, h);
+      },
+    };
+  };
+
+  /* the carved face of a gold wall: a plinth, a band of cherubim, a bead band, a band of palm trees and open
+     flowers, and a cornice. raised(a, z) says what is carved at a point (a along the wall, z up, in tiles);
+     the face is embossed from it, lit from the upper left, then shaded by the scene's lights like any surface */
+  function raised(a, z, h) {
+    if (z < .3) return .3;
+    if (z < .4) return 0;
+    if (z > h - .26) return .5; // cornice
+    if (z > h - .42) return 0;
+    if (z > 1.4 && z < 1.62) return z > 1.45 && z < 1.57 && Math.abs(a / .4 - Math.round(a / .4)) < .25 ? 1 : 0; // beads
+    if (z <= 1.4) {
+      // a cherub every 1.6 tiles: a body, a head, and two broad wings swept up and out
+      const P = 1.6, u = a - (Math.floor(a / P) + .5) * P, w = z - .86, au = Math.abs(u);
+      if (au < .14 && w > -.44 && w < .2) return 1;
+      if (Math.hypot(u * .8, w - .36) < .15) return 1;
+      if (au >= .14 && au < .7 && w > -.22 + (au - .14) * .6 && w < .14 + (au - .14) * .55) return 1;
+      return 0;
+    }
+    // palm trees every 1.6 tiles, with an open flower between each pair
+    const P = 1.6, u = a - (Math.floor(a / P) + .5) * P, top = h - .82;
+    if (Math.abs(u) < .11 && z > 1.66 && z < top) return 1;
+    const dz = z - top, r = Math.hypot(u, dz);
+    if (r < .62) {
+      const ang = Math.atan2(dz + r * r * .9, u); // the fronds droop at their ends
+      for (const ray of [.3, 1.57, 2.84]) if (r * Math.abs(Math.sin(ang - ray)) < .1 && Math.cos(ang - ray) > 0) return 1;
+      if (r < .14) return 1;
+    }
+    const fx = Math.abs(u) - P / 2, fz = z - (1.66 + top) / 2, fr = Math.hypot(fx, fz * 1.2);
+    if (fr < .28) return fr < .1 || fr > .2 ? 1 : 0; // a ring with a boss
+    return 0;
+  }
+  function carve(alongX, face, lo, hi, h, c, base, motifs) {
+    const ramp = rampOf(c), step = .035, k = .1;
+    for (let a = lo; a <= hi; a += step) for (let z = .02; z <= h; z += step) {
+      const p = project(alongX ? a : face, alongX ? face : a, z), ix = p.sx | 0, iy = p.sy | 0;
+      if (ix < 0 || iy < 0 || ix >= W || iy >= H) continue;
+      const i = iy * W + ix, d = p.d + .002;
+      if (d < zb[i]) continue;
+      const s = alongX ? a - lo : hi - a; // read the pattern the same way along both walls
+      const here = motifs ? raised(s, z, h) : 0, lit = here - (motifs ? raised(s - k, z + k, h) : 0);
+      zb[i] = d;
+      pix[i] = ramp[clamp(Math.floor(base + here * .9 + lit * 1.1 + (bayerAt(ix, iy) - .5) * .3), 0, 4)];
+    }
+  }
 
   /* ---------- the robed figure, shared by the person prop and a robed player ---------- */
   function robes(e) {

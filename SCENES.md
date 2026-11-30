@@ -100,13 +100,14 @@ Every prop takes an optional `id` (needed for hooks) and `solid` to override whe
 | `manger` | `at`, `along` ('x' or 'y'), `length`, `width`, `height` | Wooden manger with hay and the swaddled child |
 | `fire` | `at` | Ring of stones, sticks and a flickering flame; pair it with a light |
 | `lamp` | `at`, `height` (1.3; 0 on the ground) | Clay oil lamp on a post |
-| `wall` | `from`, `to`, `height` (3), `style` ('boards' or 'stone'), `color` | A wall along x or y |
+| `wall` | `from`, `to`, `height` (3), `style` ('boards', 'stone' or 'gold'), `color`, `motifs` | A wall along x or y; 'gold' is carved with cherubim, palm trees and open flowers (`motifs: false` for plain gold) |
+| `stairs` | `from`, `to`, `steps` (4), `height` (1), `landing` (.8), `up` ('-y' or '-x'), `color` | A broad flight of steps rising to a back wall; not walkable |
 | `stones` | `from`, `to` | A low dry-stone wall, like a sheepfold |
 | `rock` | `at`, `r` | |
 | `altar` | `at`, `size`, `height` | The golden altar of incense; set `t.prop(id).burning = true` for smoke |
-| `lampstand` | `at`, `along` | The golden lampstand, seven lamps |
+| `lampstand` | `at`, `along`, `height`, `gold`, `flame` | The golden lampstand, seven lamps |
 | `table` | `at`, `along` | The table of showbread |
-| `curtain` | `from`, `to`, `height`, `colors` | The veil: blue, purple and scarlet |
+| `curtain` | `from`, `to`, `height`, `base`, `colors` | The veil: blue, purple and scarlet; `base` hangs it above the floor (on top of stairs) |
 | `house`, `door`, `fence`, `tree`, `bush`, `flowers`, `box` | as in life-tableaus | `tree` is an olive-like tree; `box` makes eaves, hay bales, steps |
 
 New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` once and are then there for every scene.
