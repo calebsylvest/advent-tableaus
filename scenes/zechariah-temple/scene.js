@@ -85,7 +85,7 @@ window.TABLEAU = {
     if (!s.appeared && t.time - s.burned > 4.5) {
       s.appeared = t.time;
       t.light('angel', 1, 3);
-      t.sound('shimmer');
+      t.sound('angel'); // the angel's light: the sound chosen in the mix (sound.js ANGELS)
       t.say(VERSES.appeared, 7.5);
     }
     if (s.appeared && !s.spoke && t.time - s.appeared > 7.5) {

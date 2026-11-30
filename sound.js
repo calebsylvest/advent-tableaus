@@ -6,22 +6,37 @@
 // Rules (Caleb, 30 Nov 2026): nothing plays on load, the audio starts on the first key, click or tap; a mute toggle,
 // remembered; a low volume and nothing harsh; no music. Mute, and a hidden tab, stop every loop.
 //
-// One-shots: step (opts.floor: stone, gold, wood or earth), blip, click, tick, whoosh, shimmer.
+// One-shots: step (opts.floor: stone, gold, wood or earth), blip, click, tick, whoosh, and angel (a light appearing:
+// one of ANGELS, chosen in the mix; 'shimmer' by default).
 // Loops: fire (a low soft crackle), lamp (a very faint crackle, for ambience).
+// Each sound has its own level (a channel), under a master level. DEFAULTS holds the levels Caleb tunes with the
+// mixer (mixer.js, only with ?mixer=1 in the address); a tuned mix is kept in this browser.
 // For tests: TableauSound.log lists what played ({ name, at }), .loops the loops running, .state the AudioContext's
 // state (null before the first gesture). TableauSound.render(name) renders a sound offline to an AudioBuffer.
 (() => {
-  const MASTER = .22, KEY = 'advent-tableaus:muted';
-  const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
-  const write = v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* not remembered */ } };
+  const SCRIPT = document.currentScript;
+  const MASTER = .22, KEY = 'advent-tableaus:muted', MIX_KEY = 'advent-tableaus:mix';
+  const CHANNELS = {
+    master: 'Master', step: 'Footsteps', blip: 'Page blip', click: 'Page click', tick: 'Label tick',
+    whoosh: 'Fire whoosh', fire: 'Fire crackle', angel: 'Angel', lamp: 'Lamp ambience',
+  };
+  // the defaults: 1 is each sound as it was made; the mixer's "Copy settings" gives values to bake in here
+  const DEFAULTS = { levels: Object.fromEntries(Object.keys(CHANNELS).map(k => [k, 1])), angel: 'shimmer' };
+  const MAX_LEVEL = 2;
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* not remembered */ } },
+  };
 
-  let ctx = null, master = null, muted = read();
+  let ctx = null, master = null, muted = store.get(KEY) === '1';
+  const mix = { levels: { ...DEFAULTS.levels }, angel: DEFAULTS.angel };
   const wanted = new Set();   // loops the scene wants on
   const running = new Map();  // loop name -> { stop(fade) }
   const listeners = new Set();
   const log = [];
   const hidden = () => document.visibilityState === 'hidden';
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const clampLevel = v => Math.min(MAX_LEVEL, Math.max(0, Number(v) || 0));
 
   /* ---------- noise ---------- */
   // buffers are made once per AudioContext (an offline render has its own)
@@ -75,6 +90,15 @@
     s.start(t, Math.random() * .5);
     s.stop(t + attack + decay + .05);
   }
+  // a swell: rises over `rise`, holds, and falls away by `end` (seconds after t)
+  function swell(c, t, peak, rise, hold, end) {
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + rise);
+    g.gain.setValueAtTime(peak, t + rise + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + end);
+    return g;
+  }
 
   /* ---------- the sounds ---------- */
   const FLOORS = {
@@ -90,6 +114,116 @@
     wood: (c, o, t) => { burst(c, o, t, 'bandpass', rnd(600, 800), 2, .28, .002, .05); tone(c, o, 'triangle', rnd(150, 175), t, .12, .002, .07); },
     // a soft scuff on earth or grass
     earth: (c, o, t) => burst(c, o, t, 'lowpass', rnd(700, 900), .7, .3, .01, .08),
+  };
+  // a light appearing (Day 1's angel): four ways, all gentle; the mix picks one
+  const ANGELS = {
+    // a soft major chord that rises in note by note, with a little shimmer above it
+    shimmer: (c, o, t) => {
+      const lp = filter(c, 'lowpass', 2600, .5);
+      lp.connect(o);
+      [[440, 0], [554.37, .18], [659.25, .36], [880, .54]].forEach(([f, d]) => {
+        for (const detune of [-4, 4]) {
+          const osc = c.createOscillator(), g = c.createGain(), at = t + d;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f * .985, at);
+          osc.frequency.exponentialRampToValueAtTime(f, at + .9);
+          osc.detune.value = detune;
+          g.gain.setValueAtTime(0.0001, at);
+          g.gain.exponentialRampToValueAtTime(.045, at + .7);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 3.6);
+          osc.connect(g).connect(lp);
+          osc.start(at);
+          osc.stop(at + 3.7);
+        }
+      });
+      for (let k = 0; k < 9; k++) tone(c, o, 'sine', [1760, 2217.46, 2637.02, 3520][k % 4], t + .25 + k * .22, .012, .02, .5);
+    },
+    // a cluster of small soft bells, struck one after another and left to ring
+    chimes: (c, o, t) => {
+      const lp = filter(c, 'lowpass', 5200, .4);
+      lp.connect(o);
+      const notes = [1318.51, 1108.73, 1479.98, 1760, 1318.51, 2217.46, 1661.22];
+      notes.forEach((f, k) => {
+        const at = t + k * .19 + rnd(0, .05), peak = .07 * (1 - k * .06);
+        // a bell: the note, and two quieter partials that die away sooner
+        tone(c, lp, 'sine', f, at, peak, .006, 2.6);
+        tone(c, lp, 'sine', f * 2.76, at, peak * .22, .004, .9);
+        tone(c, lp, 'sine', f * 5.4, at, peak * .08, .003, .35);
+      });
+    },
+    // a warm "ah" of voices swelling in and fading: detuned saws through vowel formants
+    choir: (c, o, t) => {
+      const lp = filter(c, 'lowpass', 2400, .3), out = swell(c, t, 1, 1.6, 1.2, 5.2);
+      out.connect(lp).connect(o);
+      const formants = [[730, 6, 1], [1090, 8, .5], [2440, 10, .22]].map(([f, q, g]) => {
+        const bp = filter(c, 'bandpass', f, q), gain = c.createGain();
+        gain.gain.value = g;
+        bp.connect(gain).connect(out);
+        return bp;
+      });
+      const vib = c.createOscillator(), vibDepth = c.createGain();
+      vib.frequency.value = 4.6;
+      vibDepth.gain.value = 5; // cents
+      vib.connect(vibDepth);
+      vib.start(t);
+      vib.stop(t + 5.4);
+      for (const f of [220, 277.18, 329.63, 440]) {
+        for (const detune of [-9, 0, 8]) {
+          const osc = c.createOscillator(), g = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = f;
+          osc.detune.value = detune;
+          vibDepth.connect(osc.detune);
+          g.gain.value = .055;
+          osc.connect(g);
+          for (const bp of formants) g.connect(bp);
+          osc.start(t);
+          osc.stop(t + 5.4);
+        }
+      }
+    },
+    // a low hum that opens up and blooms into one bright high tone
+    bloom: (c, o, t) => {
+      const hum = swell(c, t, .07, 1, .6, 3.6);
+      hum.connect(o);
+      for (const [f, type] of [[110, 'sine'], [165, 'sine'], [220, 'triangle']]) {
+        const osc = c.createOscillator();
+        osc.type = type;
+        osc.frequency.value = f;
+        osc.connect(hum);
+        osc.start(t);
+        osc.stop(t + 3.7);
+      }
+      // the bloom: a soft saw whose filter opens from dark to bright
+      const saw = c.createOscillator(), lp = filter(c, 'lowpass', 180, 2), g = swell(c, t + .5, .03, 1.2, .3, 3.4);
+      saw.type = 'sawtooth';
+      saw.frequency.value = 220;
+      lp.frequency.setValueAtTime(180, t + .5);
+      lp.frequency.exponentialRampToValueAtTime(3200, t + 2);
+      lp.frequency.exponentialRampToValueAtTime(900, t + 3.4);
+      saw.connect(lp).connect(g).connect(o);
+      saw.start(t + .5);
+      saw.stop(t + 3.5);
+      // the bright tone it opens into, with a slow shimmer of tremolo
+      const hi = swell(c, t + 1.4, .05, 1, .8, 5.6), trem = c.createOscillator(), depth = c.createGain(), tg = c.createGain();
+      trem.frequency.value = 5;
+      depth.gain.value = .25;
+      tg.gain.value = .75;
+      trem.connect(depth).connect(tg.gain);
+      hi.connect(tg).connect(o);
+      for (const [f, d] of [[1760, 0], [2637.02, 4]]) {
+        const osc = c.createOscillator(), og = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        osc.detune.value = d;
+        og.gain.value = f > 2000 ? .35 : 1;
+        osc.connect(og).connect(hi);
+        osc.start(t + 1.4);
+        osc.stop(t + 5.7);
+      }
+      trem.start(t + 1.4);
+      trem.stop(t + 5.7);
+    },
   };
   const ONE = {
     step: (c, o, t, opts = {}) => (FLOORS[opts.floor] || FLOORS.stone)(c, o, t),
@@ -113,27 +247,10 @@
       s.stop(t + 1.5);
       tone(c, o, 'sine', 90, t + .05, .2, .04, .5, 55);
     },
-    // a light appearing: a soft major chord that rises in note by note, with a little shimmer above it
-    shimmer: (c, o, t) => {
-      const lp = filter(c, 'lowpass', 2600, .5);
-      lp.connect(o);
-      [[440, 0], [554.37, .18], [659.25, .36], [880, .54]].forEach(([f, d]) => {
-        for (const detune of [-4, 4]) {
-          const osc = c.createOscillator(), g = c.createGain(), at = t + d;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f * .985, at);
-          osc.frequency.exponentialRampToValueAtTime(f, at + .9);
-          osc.detune.value = detune;
-          g.gain.setValueAtTime(0.0001, at);
-          g.gain.exponentialRampToValueAtTime(.045, at + .7);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + 3.6);
-          osc.connect(g).connect(lp);
-          osc.start(at);
-          osc.stop(at + 3.7);
-        }
-      });
-      for (let k = 0; k < 9; k++) tone(c, o, 'sine', [1760, 2217.46, 2637.02, 3520][k % 4], t + .25 + k * .22, .012, .02, .5);
-    },
+    // a light appearing: the chosen one of ANGELS (opts.variant picks another)
+    angel: (c, o, t, opts = {}) => (ANGELS[opts.variant] || ANGELS[mix.angel] || ANGELS.shimmer)(c, o, t),
+    // the first sound, kept by name: the angel's rising shimmer
+    shimmer: (c, o, t) => ANGELS.shimmer(c, o, t),
   };
   const LOOPS = {
     // a fire burning: a low warm bed and soft crackles
@@ -157,25 +274,68 @@
       return [cr];
     },
   };
+  const channelOf = name => name === 'shimmer' ? 'angel' : name;
+
+  /* ---------- the mix: a gain for each channel, under the master ---------- */
+  const mixers = new WeakMap(); // context -> { master, buses: Map(channel -> GainNode) }
+  function mixerOf(c, dest) {
+    let m = mixers.get(c);
+    if (m) return m;
+    const top = c.createGain();
+    top.gain.value = MASTER * mix.levels.master;
+    top.connect(dest || c.destination);
+    m = { master: top, buses: new Map() };
+    mixers.set(c, m);
+    return m;
+  }
+  function bus(c, channel) {
+    const m = mixerOf(c);
+    let b = m.buses.get(channel);
+    if (!b) {
+      b = c.createGain();
+      b.gain.value = mix.levels[channel] ?? 1;
+      b.connect(m.master);
+      m.buses.set(channel, b);
+    }
+    return b;
+  }
+  function applyMix() {
+    if (!ctx) return;
+    const m = mixerOf(ctx);
+    m.master.gain.value = MASTER * mix.levels.master;
+    for (const [ch, b] of m.buses) b.gain.value = mix.levels[ch] ?? 1;
+  }
+  function saveMix() {
+    const same = Object.keys(DEFAULTS.levels).every(k => mix.levels[k] === DEFAULTS.levels[k]) && mix.angel === DEFAULTS.angel;
+    store.set(MIX_KEY, same ? null : JSON.stringify(mix));
+  }
+  function loadMix(data) {
+    if (!data || typeof data !== 'object') return;
+    for (const k of Object.keys(CHANNELS)) if (data.levels && k in data.levels) mix.levels[k] = clampLevel(data.levels[k]);
+    if (ANGELS[data.angel]) mix.angel = data.angel;
+  }
+  try { loadMix(JSON.parse(store.get(MIX_KEY) || 'null')); } catch { /* a broken mix: the defaults */ }
 
   /* ---------- the context ---------- */
   const live = () => !!ctx && !muted && !hidden() && ctx.state === 'running';
-  function startLoop(name) {
-    if (running.has(name) || !LOOPS[name] || !live()) return;
+  // start a loop's sound; returns a stop(fade) for it
+  function loopNodes(name) {
     const g = ctx.createGain(), t = ctx.currentTime;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(1, t + .8);
-    g.connect(master);
+    g.connect(bus(ctx, name));
     const nodes = LOOPS[name](ctx, g);
-    running.set(name, {
-      stop(fade) {
-        const now = ctx.currentTime;
-        g.gain.cancelScheduledValues(now);
-        g.gain.setValueAtTime(Math.max(g.gain.value, .0001), now);
-        g.gain.linearRampToValueAtTime(0, now + fade);
-        for (const n of nodes) n.stop(now + fade + .02);
-      },
-    });
+    return fade => {
+      const now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(Math.max(g.gain.value, .0001), now);
+      g.gain.linearRampToValueAtTime(0, now + fade);
+      for (const n of nodes) n.stop(now + fade + .02);
+    };
+  }
+  function startLoop(name) {
+    if (running.has(name) || !LOOPS[name] || !live()) return;
+    running.set(name, { stop: loopNodes(name) });
     log.push({ name: 'loop:' + name, at: performance.now() });
   }
   function stopLoops(fade) { for (const r of running.values()) r.stop(fade); running.clear(); }
@@ -183,16 +343,14 @@
     if (live()) for (const n of wanted) startLoop(n);
     else stopLoops(.05);
   }
-  const wake = () => { if (ctx && !muted && !hidden()) ctx.resume().then(sync, () => {}); };
+  const wake = () => (ctx && !muted && !hidden() ? ctx.resume().then(sync, () => {}) : Promise.resolve());
   // the first key, click or tap starts the audio; a later one wakes it if the browser held it back
   function gesture() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC();
-      master = ctx.createGain();
-      master.gain.value = MASTER;
-      master.connect(ctx.destination);
+      master = mixerOf(ctx).master;
       ctx.addEventListener('statechange', sync);
     }
     if (ctx.state === 'suspended') wake();
@@ -205,8 +363,11 @@
 
   function play(name, opts) {
     if (!live() || !ONE[name]) return false;
-    ONE[name](ctx, master, ctx.currentTime + .005, opts);
-    log.push(opts && opts.floor ? { name, floor: opts.floor, at: performance.now() } : { name, at: performance.now() });
+    ONE[name](ctx, bus(ctx, channelOf(name)), ctx.currentTime + .005, opts);
+    const e = { name, at: performance.now() };
+    if (opts && opts.floor) e.floor = opts.floor;
+    if (name === 'angel') e.variant = opts && ANGELS[opts.variant] ? opts.variant : mix.angel;
+    log.push(e);
     return true;
   }
   function loop(name, on = true) {
@@ -217,31 +378,52 @@
   }
   function setMuted(v) {
     muted = !!v;
-    write(muted);
+    store.set(KEY, muted ? '1' : '0');
     if (ctx) { if (muted) { stopLoops(.05); ctx.suspend().catch(() => {}); } else wake(); }
     for (const fn of listeners) fn(muted);
   }
+  // play one channel's sound now, for the mixer: a loop plays for a few seconds unless the scene has it on.
+  // A preview turns sound on if it was muted (it's asked for by hand).
+  let previewing = null;
+  function preview(channel, opts) {
+    gesture();
+    if (!ctx) return Promise.resolve(false);
+    if (muted) setMuted(false);
+    return wake().then(() => {
+      if (!live()) return false;
+      if (LOOPS[channel]) {
+        if (running.has(channel)) return true;
+        if (previewing) previewing();
+        const stop = loopNodes(channel);
+        log.push({ name: 'preview:' + channel, at: performance.now() });
+        const timer = setTimeout(() => { stop(.5); previewing = null; }, 3500);
+        previewing = () => { clearTimeout(timer); stop(.1); previewing = null; };
+        return true;
+      }
+      const name = channel === 'master' ? 'step' : channel === 'step' ? 'step' : channel;
+      return play(name, channel === 'step' || channel === 'master' ? { floor: opts && opts.floor || 'gold' } : opts);
+    });
+  }
 
-  // render a sound offline, to listen to it outside the page: resolves to an AudioBuffer
+  // render a sound offline, to listen to it outside the page: resolves to an AudioBuffer (at the current mix)
   function render(name, seconds = 2, opts) {
-    const sr = 44100, c = new OfflineAudioContext(1, Math.round(sr * seconds), sr), m = c.createGain();
-    m.gain.value = MASTER;
-    m.connect(c.destination);
-    if (ONE[name]) ONE[name](c, m, .02, opts);
+    const sr = 44100, c = new OfflineAudioContext(1, Math.round(sr * seconds), sr);
+    mixerOf(c, c.destination);
+    if (ONE[name]) ONE[name](c, bus(c, channelOf(name)), .02, opts);
     else if (LOOPS[name]) {
       const g = c.createGain();
       g.gain.setValueAtTime(0.0001, 0);
       g.gain.exponentialRampToValueAtTime(1, .8);
       g.gain.setValueAtTime(1, seconds - .6);
       g.gain.linearRampToValueAtTime(0, seconds - .02);
-      g.connect(m);
+      g.connect(bus(c, name));
       LOOPS[name](c, g);
     } else return Promise.reject(new Error('No sound ' + name));
     return c.startRendering();
   }
 
   window.TableauSound = {
-    play, loop, render,
+    play, loop, render, preview,
     stopAll() { wanted.clear(); if (ctx) stopLoops(.3); },
     get muted() { return muted; },
     set muted(v) { setMuted(v); },
@@ -249,8 +431,32 @@
     get state() { return ctx ? ctx.state : null; },
     get loops() { return [...running.keys()]; },
     get wanted() { return [...wanted]; },
+    // the mix
+    channels: { ...CHANNELS },
+    angels: Object.keys(ANGELS),
+    defaults: JSON.parse(JSON.stringify(DEFAULTS)),
+    maxLevel: MAX_LEVEL,
+    get levels() { return { ...mix.levels }; },
+    get angel() { return mix.angel; },
+    set angel(v) { if (ANGELS[v]) { mix.angel = v; saveMix(); } },
+    setLevel(channel, v) { if (!(channel in CHANNELS)) return; mix.levels[channel] = clampLevel(v); applyMix(); saveMix(); },
+    resetMix() { Object.assign(mix.levels, DEFAULTS.levels); mix.angel = DEFAULTS.angel; applyMix(); saveMix(); },
+    get settings() { return { levels: { ...mix.levels }, angel: mix.angel }; },
+    // the live gain of a channel's node (master: the master gain), or null before the audio starts
+    gainOf(channel) {
+      if (!ctx) return null;
+      const m = mixerOf(ctx);
+      return channel === 'master' ? m.master.gain.value : (m.buses.get(channel) || { gain: { value: mix.levels[channel] } }).gain.value;
+    },
     floors: Object.keys(FLOORS),
     sounds: [...Object.keys(ONE), ...Object.keys(LOOPS)],
     log,
   };
+
+  // the mixer, for tuning the levels: only with ?mixer=1 in the address, never for a visitor otherwise
+  if (new URLSearchParams(location.search).get('mixer') === '1' && SCRIPT) {
+    const s = document.createElement('script');
+    s.src = new URL('mixer.js', SCRIPT.src).href;
+    document.head.append(s);
+  }
 })();

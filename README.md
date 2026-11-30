@@ -44,7 +44,8 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture, walls with windows and doors, and the things of a house |
 | `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, replay |
-| `sound.js` | Small sounds made with Web Audio (footsteps, story blips, a fire, a shimmer), for a scene that asks for them; mute is remembered |
+| `sound.js` | Small sounds made with Web Audio (footsteps, story blips, a fire, the angel's light), for a scene that asks for them; mute is remembered |
+| `mixer.js` | A mixer for tuning the sound levels, loaded only with `?mixer=1` in a scene's address |
 | `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
 | `scripts/next-day.mjs` | Prints the next day to build |
