@@ -54,23 +54,25 @@
       at: { temple: [64, 36], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
         joseph: [116, 272], bethlehem: [50, 322], fold: [70, 280], stable: [150, 322] },
     };
-    // every leg drops (or climbs) the same height; their widths are set so each leg is as long as its days need,
-    // which spaces the lamps evenly along the whole road with every turn halfway between two days
-    const top = 84, bottom = LH - 24, H = bottom - top, S = 12, E = LW - 30, units = [7, 6, 6, 6];
-    const across = k => units.reduce((t, u) => t + Math.sqrt(Math.max(0, (k * u) ** 2 - H * H)), 0);
-    let lo = H / 6, hi = E - S;
-    for (let i = 0; i < 40; i++) { const k = (lo + hi) / 2; if (across(k) < E - S) lo = k; else hi = k; }
-    const [x1, x2, x3] = units.slice(0, 3).reduce((xs, u) => [...xs, xs[xs.length - 1] + Math.sqrt((lo * u) ** 2 - H * H)], [S]).slice(1);
+    // v3 (Caleb's mock-up of 30 Nov): one soft road traced from his drawing, as points (u across, v down) on the band:
+    // from the temple it drops down the left side, rounds a wide valley at the bottom left, climbs in an S to a broad
+    // hump just under the sky, comes down in a long slope to a flat valley at the bottom right, and climbs the right
+    // side to the stable. v .33 is the top of the hump, v .93 the bottom of the left valley.
+    const hump = 66, low = LH - 20, P = (u, v) => [8 + u * (LW - 16), hump + (v - .33) / .6 * (low - hump)];
+    const trace = [[.05, .405], [.047, .547], [.057, .695], [.082, .811], [.136, .9], [.18, .926], [.239, .91], [.28, .858],
+      [.315, .747], [.348, .547], [.386, .389], [.446, .337], [.5, .332], [.535, .353], [.582, .453], [.642, .621],
+      [.707, .747], [.761, .811], [.826, .842], [.88, .847], [.924, .811], [.946, .663], [.962, .516], [.967, .358]];
+    const road = trace.map(([u, v]) => P(u, v)), end = road[road.length - 1], start = road[0];
+    const at = (u, v) => P(u, v).map(Math.round);
     return {
-      LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14], runs: RUNS_WIDE, starHigh: true,
-      road: [[S, top], [x1, bottom], [x2, top], [x3, bottom], [E, top]],
-      // leg 1: the temple over Day 1, the city below the road, Elizabeth's house up in the hills, Nazareth over the first
-      // dip; leg 2 and 3: Zechariah's house under the crest, Joseph's house above the far side; leg 4: Bethlehem's
-      // inn above the road, the shepherds' fold below it, the stable at the end
-      at: { temple: [34, top - 44], jerusalem: [22, top + 40], elizabeth: [Math.round(S + (x1 - S) * .8), top - 16],
-        nazareth: [x1 - 2, bottom - 58], hill: [x2 - 2, top + 30], joseph: [Math.round(x3 - (x3 - x2) * .45), top - 2],
-        bethlehem: [Math.round(x3 + (E - x3) * .3), top - 4], fold: [Math.round(x3 + (E - x3) * .45), bottom - 16],
-        stable: [E - 8, top - 22] },
+      LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14], spline: true, starHigh: true,
+      road,
+      // the temple over Day 1; Jerusalem and Elizabeth's house inside the left descent, Nazareth in the first valley;
+      // Zechariah's house under the hump; Joseph's house above the long descent; Bethlehem's inn and the shepherds'
+      // fold in the right valley and climb; the stable at the end of the road
+      at: { temple: [Math.round(start[0] + 12), Math.round(start[1] - 42)], jerusalem: at(.11, .47), elizabeth: at(.16, .62),
+        nazareth: at(.205, .74), hill: at(.455, .5), joseph: at(.665, .42), bethlehem: at(.78, .58), fold: at(.82, .71),
+        stable: [Math.round(end[0] - 12), Math.round(end[1] - 22)] },
     };
   }
 
@@ -78,15 +80,24 @@
   function build(wide, wantLW, wantLH) {
     const G = layout(wide, wantLW, wantLH), { LW, LH, SKY } = G;
 
-    // the road: rounded only in the last few pixels before each turn
+    // the road. Wide: a Catmull-Rom spline through the traced points. Tall: straight runs, rounded only in the last
+    // few pixels before each turn
     let road = G.road;
     const corners = road.slice(1, -1);
-    road = road.flatMap((a, i) => {
+    if (G.spline) {
+      const p = [road[0], ...road, road[road.length - 1]], out = [];
+      for (let i = 1; i < p.length - 2; i++) for (let t = 0; t < 1; t += .05) {
+        const t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map(k => .5 * (2 * p[i][k] + (p[i + 1][k] - p[i - 1][k]) * t + (2 * p[i - 1][k] - 5 * p[i][k] + 4 * p[i + 1][k] - p[i + 2][k]) * t2 + (3 * p[i][k] - p[i - 1][k] - 3 * p[i + 1][k] + p[i + 2][k]) * t3)));
+      }
+      out.push(road[road.length - 1]);
+      road = out;
+    } else road = road.flatMap((a, i) => {
       const b = road[i + 1];
       if (!b) return [a];
       return [a, [a[0] + (b[0] - a[0]) * .12, a[1] + (b[1] - a[1]) * .12], [a[0] + (b[0] - a[0]) * .88, a[1] + (b[1] - a[1]) * .88]];
     });
-    for (let it = 0; it < 3; it++) { // Chaikin: round the turns
+    for (let it = 0; it < (G.spline ? 0 : 3); it++) { // Chaikin: round the turns
       const out = [road[0]];
       for (let i = 0; i < road.length - 1; i++) {
         const a = road[i], b = road[i + 1];
@@ -104,14 +115,22 @@
       const t = Math.min(1, Math.max(0, (s - along[i - 1]) / (along[i] - along[i - 1] || 1)));
       return [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
     };
-    // the lamps: evenly spaced along each run, so every turn falls halfway between two days
-    const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
-    const ends = [0, ...corners.map(turnAt), LEN];
-    G.runs.forEach((first, r) => {
-      const last = G.runs[r + 1] ? G.runs[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
-      for (let n = first; n <= last; n++) { days[n - 1].s = ends[r] + (n - first + .5) * len / count; days[n - 1].run = r; }
-    });
-    days.forEach(x => { x.at = at(x.s).map(Math.round); });
+    // the lamps. Wide: evenly spaced along the whole road. Tall: evenly spaced along each run, so every turn falls
+    // halfway between two days
+    if (G.spline) days.forEach(x => { x.s = (x.n - .5) * LEN / 25; });
+    else {
+      const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
+      const ends = [0, ...corners.map(turnAt), LEN];
+      G.runs.forEach((first, r) => {
+        const last = G.runs[r + 1] ? G.runs[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
+        for (let n = first; n <= last; n++) days[n - 1].s = ends[r] + (n - first + .5) * len / count;
+      });
+    }
+    // where the road heads at each lamp (for the markers, which stand off to either side of it)
+    const heading = s => { const a = at(Math.max(0, s - 2)), b = at(Math.min(LEN, s + 2)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    // how much the road bends at s (0 straight, 1 a tight turn): the track spreads a little on its bends
+    const bend = s => { const a = heading(s - 4), b = heading(s + 4); return Math.min(1, Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.2); };
+    days.forEach(x => { x.at = at(x.s).map(Math.round); x.dir = heading(x.s); x.spread = G.spline ? 1 + .3 * bend(x.s) : 1; });
     const litTo = lastOpen ? days[lastOpen - 1].s + (lastOpen === 25 ? 99 : 3) : 0;
 
     /* ---------- pixels ---------- */
@@ -177,14 +196,17 @@
     for (let k = 0; k < Math.round(36 * LW / 180); k++) stars.push([Math.floor(hash(k, 1) * LW), Math.floor(hash(k, 2) * (SKY - 14)), hash(k, 3)]);
 
     // the road: lit as far as the newest open day, a faint track after it
+    // wide: the track spreads a little on its bends, and both edges are soft (dithered), lit or not
+    const onRoad = new Uint8Array(N);
     for (let s = 0; s <= LEN; s += .4) {
-      const [x, y] = at(s), lit = s <= litTo;
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 4; dx++) {
-        const e = (dx / 4.3) ** 2 + (dy / 2.2) ** 2, px = Math.round(x + dx), py = Math.round(y + dy);
+      const [x, y] = at(s), lit = s <= litTo, k = G.spline ? 1 + .3 * bend(s) : 1, rx = 4.3 * k, ry = 2.2 * k;
+      for (let dy = -Math.ceil(ry); dy <= ry; dy++) for (let dx = -Math.ceil(rx); dx <= rx; dx++) {
+        const e = (dx / rx) ** 2 + (dy / ry) ** 2, px = Math.round(x + dx), py = Math.round(y + dy);
         if (e > 1) continue;
         const edge = e > .6;
-        if (!lit && edge && bayer(px, py) > .5) continue;
+        if ((!lit || G.spline) && edge && bayer(px, py) > (G.spline ? 1.6 - e : .5)) continue;
         put(px, py, lit ? (edge ? [150, 126, 90] : hash(px, py) > .9 ? [198, 174, 128] : [178, 152, 108]) : (edge ? [104, 98, 82] : [126, 118, 96]));
+        if (px >= 0 && py >= 0 && px < LW && py < LH) onRoad[py * LW + px] = 1;
       }
     }
 
@@ -374,35 +396,50 @@
       // tall: the cap hangs under the lamp just past a turn (clear of the day before) and by the temple
       li.className = !wide && ((x.n > 1 && RUNS_TALL.includes(x.n)) || x.n <= 3) ? 'below' : '';
     });
-    window.__calendar = { LW, LH, placed, wide }; // for the browser check: which picture pixels are buildings
+    // for the browser check: which picture pixels are buildings and road
+    window.__calendar = { LW, LH, placed, onRoad, wide };
     frame(0);
-    return { wide, LW, LH, placed, frame };
+    return { wide, spline: !!G.spline, LW, LH, placed, onRoad, frame };
   }
 
-  // Wide: each cap takes the first spot round its lamp (over it, then under it, then beside it) that keeps its 44px
-  // target clear of the others and the cap itself off every building and inside the picture.
+  // Wide: each day's marker stands off the road beside its lamp, the days taking turns on either side of the road,
+  // with a dotted tick from the road's edge to the marker. Each takes the nearest spot on its side (a little further
+  // out, or slid a little along the road, if it must) that keeps its 44px target clear of the others and the marker
+  // itself off the road, off every building and inside the picture.
   function placeCaps(view) {
     const map = canvas.getBoundingClientRect(), k = map.width / view.LW, chosen = [];
-    const onBuilding = c => {
+    const count = (mask, c) => {
       let n = 0;
       for (let y = Math.floor((c.top - map.top) / k); y <= (c.bottom - map.top) / k; y++)
         for (let x = Math.floor((c.left - map.left) / k); x <= (c.right - map.left) / k; x++)
-          if (x >= 0 && y >= 0 && x < view.LW && y < view.LH && view.placed[y * view.LW + x]) n++;
+          if (x >= 0 && y >= 0 && x < view.LW && y < view.LH && mask[y * view.LW + x]) n++;
       return n;
     };
     const hit = (a, b, m) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m;
+    const set = (li, x, y) => { li.style.setProperty('--x', x + 'px'); li.style.setProperty('--y', y + 'px'); };
     [...list.children].forEach((li, i) => {
-      const sides = ['above', 'below', 'right', 'left'];
+      const day = days[i], side = day.n % 2 ? 1 : -1, [tx, ty] = day.dir, nx = -ty * side, ny = tx * side;
+      li.className = 'free'; set(li, 0, 0);
+      const cap = li.firstChild.firstChild.getBoundingClientRect();
+      const ext = Math.abs(nx) * cap.width / 2 + Math.abs(ny) * cap.height / 2;          // the marker's reach along n
+      const rw = Math.hypot(4.3 * day.spread * nx, 2.2 * day.spread * ny) * k;              // the road's, from its middle
       let best = null;
-      for (const side of sides) {
-        li.className = side;
+      for (const out of [0, 4, 8, 14, 20, 28]) for (const slide of [0, -8, 8, -16, 16]) {
+        const d = rw + ext + 5 + out, x = nx * d + tx * slide, y = ny * d + ty * slide;
+        set(li, x, y);
         const t = li.firstChild.getBoundingClientRect(), c = li.firstChild.firstChild.getBoundingClientRect();
-        let bad = onBuilding(c) * 10 + chosen.filter(o => hit(t, o.t, -2) || hit(c, o.c, 2)).length * 1000;
+        let bad = (count(view.placed, c) + count(view.onRoad, c)) * 10 + chosen.filter(o => hit(t, o.t, -2) || hit(c, o.c, 2)).length * 1000 + out + Math.abs(slide);
         if (c.left < map.left + 2 || c.right > map.right - 2 || c.top < map.top || c.bottom > map.bottom) bad += 500;
-        if (!best || bad < best.bad) best = { side, bad, t, c };
-        if (!bad) break;
+        if (!best || bad < best.bad) best = { bad, t, c, x, y };
+        if (bad === out + Math.abs(slide)) break;
       }
-      li.className = best.side;
+      set(li, best.x, best.y);
+      // the tick: from the road's edge out to the marker's edge
+      const len = Math.hypot(best.x, best.y), ux = best.x / len, uy = best.y / len;
+      const reach = Math.abs(ux) * cap.width / 2 + Math.abs(uy) * cap.height / 2;
+      li.style.setProperty('--tx', ux * rw + 'px'); li.style.setProperty('--ty', uy * rw + 'px');
+      li.style.setProperty('--len', Math.max(0, len - rw - reach - 1) + 'px');
+      li.style.setProperty('--ang', Math.atan2(uy, ux) + 'rad');
       chosen.push(best);
     });
   }

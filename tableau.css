@@ -110,6 +110,13 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
 /* wide (calendar.js draws the road left to right; keep this query the same as WIDE there): the heading top left,
    the Today card beside it, the map as a band across the window under them */
 .right .door, .left .door { top: -20px; align-items: center; }
+/* wide: a marker off to one side of the road (calendar.js sets where), with a dotted tick from the road's edge to it */
+.free .door { left: calc(var(--x) - 22px); top: calc(var(--y) - 20px); align-items: center; }
+.free .door::before {
+  content: ''; position: absolute; left: calc(22px - var(--x) + var(--tx)); top: calc(20px - var(--y) + var(--ty));
+  width: var(--len); border-top: 2px dotted rgba(238, 232, 218, .5); transform-origin: 0 0; transform: rotate(var(--ang)); pointer-events: none;
+}
+.free .door.locked::before { border-top-color: rgba(110, 115, 137, .55); }
 .right .door { left: 4px; justify-content: flex-start; }
 .left .door { left: -48px; justify-content: flex-end; }
 @media (min-width: 900px) and (orientation: landscape) {
