@@ -40,6 +40,20 @@ The ground is a square seen from a fixed isometric camera. Coordinates are `[x, 
 - The two **back edges** (`x = -half` and `y = -half`) are where walls go. The **front edges** dissolve into the page colour; keep tall things away from them.
 - W/up walks up the screen, D/right walks right.
 - `facing` is in degrees: 0 faces +x (down-right), 90 faces +y (down-left), -90 faces -y (up-right), 180 faces -x (up-left).
+- The player stops about three quarters of a tile short of the floor's edge, so a spot you walk to must be at least that far in from a wall on the edge.
+
+### Rooms: a floor that isn't one square
+Set by Caleb on 30 Nov 2026: a scene need not be the same square every day. A house can be one small room, or several rooms with doorways. Give `ground.rooms`, a list of rectangles `[x0, y0, x1, y1]`, instead of `half`; they make one floor together (rooms that touch have no seam between them), an L or any other shape. Its front edges dissolve as the square's do.
+
+```js
+ground: { base: 'stone', color: '#bba88a', rooms: [[-5.5, -3.8, 5.5, 3.8]] },            // a house of 11 by 7.6 tiles
+ground: { base: 'soil', rooms: [[-5, -3.5, 1, 2], [1, -3.5, 6.5, 3.6]] },                // a room and its courtyard: an L
+```
+With `rooms`, the camera frames them by itself, on a desktop and a phone: centred, and zoomed in as far as they fit, up to `view.zoomMax` (2.4). A small room shows larger. `view.zoom` still fixes the zoom; `view.originY` nudges the picture down (or up, if negative); `view.wallHeight` (3) is the height of the back walls it leaves room for.
+
+Inside, put the outer walls on the back edges, full height, and the walls between rooms (and on the near side) low, about 1 tile, so you can see in: a full-height wall hides about four tiles of floor behind it. A door in a wall (below) leaves a gap you can walk through, and a click or tap walks the player round through the doorways.
+
+Day 4 (Elizabeth's house of two rooms) and Days 5–7 (Mary's house and courtyard) are the examples.
 
 ## The description
 ```js
@@ -88,7 +102,16 @@ light: {
 - `strength` (1): how brightly it lights what it reaches. `radius`: how far, in tiles.
 - `show: { w, h, core }`: the light is also seen, as a soft dithered column `w` wide and `h` tall around `at`. `core` is the height in tiles of its bright centre (2 is a grown-up); leave it out for a small bright middle. Put a standing figure of light at `z` ≈ `core / 2` so it stands on the floor.
 
-A light's `at` can be an array the scene keeps and changes, so a light can follow someone (Day 3's pool of light on Zechariah sets it to `t.player` in `update`).
+A light's `at` can be an array the scene keeps and changes, so a light can follow someone (Day 3's pool of light on Zechariah sets it to `t.player` in `update`; Day 5's angel moves along a path; Day 7's lamp light goes where Mary holds it, `t.hand`).
+
+**Daylight through windows.** `sun` (beside `ambient`) lets daylight in through every window in the scene's walls (wall `openings`, below):
+```js
+light: {
+  ambient: [.66, .6, .63],
+  sun: { dir: [1.15, 1.15], color: [1.25, .92, .58], strength: .62, glow: .75, beam: '#ffd8a0' },
+}
+```
+Each window throws a faint dithered shaft down to the floor and a brighter patch, the shape of the window, where it lands; a mat lying on the floor takes the patch too, but a figure standing in the way doesn't. `dir` is how far the light travels across the floor for each tile it falls: `[.45, .65]` for a high midday sun (a short patch near the wall), `[1.15, 1.15]` or more for a low evening sun (a long one). It always travels into the room. `strength` (.6) is how bright the shaft and patch are; `color` and `glow` (.7) are a light the runtime adds where each patch lands, so the things around it are lit too; `beam` is the shaft's colour. A window with an `id` can be faded like any light, `t.light('daylight', .35, 4)` (Day 4 dims the main room's window as Elizabeth withdraws); windows without one are `window-1`, `window-2`… in the order they are placed. Several lights may share an id; `t.light` fades them together.
 
 A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Reset puts every light back to its `on` value.
 
@@ -111,8 +134,8 @@ Any prop can also take `label`, its name as a visitor would say it (`label: 'Tab
 | `animal` | `kind` ('ox' or 'donkey'), `at`, `facing`, `lying`, `color` | |
 | `manger` | `at`, `along` ('x' or 'y'), `length`, `width`, `height` | Wooden manger with hay and the swaddled child |
 | `fire` | `at` | Ring of stones, sticks and a flickering flame; pair it with a light |
-| `lamp` | `at`, `height` (1.3; 0 on the ground) | Clay oil lamp on a post |
-| `wall` | `from`, `to`, `height` (3), `style` ('boards', 'stone' or 'gold'), `color`, `motifs` | A wall along x or y; 'gold' is carved with cherubim, palm trees and open flowers (`motifs: false` for plain gold) |
+| `lamp` | `at`, `height` (1.3; 0 on the ground), `post` (true above .1), `movable`, `taken`, `lit` | Clay oil lamp on a post. `post: false` sets it on a niche or table at that height. `movable: true` lets the scene take it away (`t.prop(id).taken = true`; its label goes too) or put it out (`lit: false`) |
+| `wall` | `from`, `to`, `height` (3), `style` ('boards', 'stone', 'plaster', 'rubble' or 'gold'), `color`, `thick` (.24), `openings`, `wood`, `sky`, `outside`, `motifs` | A wall along x or y. 'plaster' is smooth whitewash with a darker foot (Elizabeth's house); 'rubble' is rough fieldstone in mud mortar (Mary's); 'gold' is carved with cherubim, palm trees and open flowers (`motifs: false` for plain gold). See "Walls with windows and doors" |
 | `stairs` | `from`, `to`, `steps` (4), `height` (1), `landing` (.8), `up` ('-y' or '-x'), `color` | A broad flight of steps rising to a back wall; not walkable |
 | `stones` | `from`, `to` | A low dry-stone wall, like a sheepfold |
 | `rock` | `at`, `r` | |
@@ -120,9 +143,39 @@ Any prop can also take `label`, its name as a visitor would say it (`label: 'Tab
 | `lampstand` | `at`, `along`, `height`, `gold`, `flame` | The golden lampstand, seven lamps |
 | `table` | `at`, `along` | The table of showbread |
 | `curtain` | `from`, `to`, `height`, `base`, `colors` | The veil: blue, purple and scarlet; `base` hangs it above the floor (on top of stairs) |
-| `house`, `door`, `fence`, `tree`, `bush`, `flowers`, `box` | as in life-tableaus | `tree` is an olive-like tree; `box` makes eaves, hay bales, steps |
+| `house`, `door`, `fence`, `tree`, `bush`, `flowers`, `box` | as in life-tableaus | `tree` is an olive-like tree; `box` makes eaves, hay bales, steps, a chest |
+| `jar` | `at`, `height` (1), `r`, `color`, `handles` | A clay storage or water jar |
+| `basket` | `at`, `r` (.32), `height` (.3), `fill` ('wool', 'grain', 'bread', 'flour' or a colour), `spindle` | A round woven basket; `spindle: true` lays a spindle across it |
+| `mat` | `from`, `to`, `color`, `stripe`, `rolled` | A woven mat you walk on (shadows and the sun's patch land on it); `rolled: true` is a mat rolled up against a wall, and solid |
+| `bed` | `from`, `to`, `height` (.4), `head` ('-x' or '-y'), `wood`, `cloth`, `blanket` | A low bed: frame, mattress, blanket and pillow |
+| `loom` | `at`, `along` ('x' or 'y'), `out` (1 or -1), `width` (1.8), `height` (2.4), `cloth`, `band`, `warp` | An upright loom leaning on a wall: posts and beam, the woven cloth, the warp threads and their clay weights. `at` is the middle of its foot at the wall; `out` is the side the room is on |
+| `quern` | `at`, `r` (.3), `turning` | A hand mill; set `t.prop(id).turning = true` to turn its upper stone |
+| `oven` | `at`, `r` (.6), `lit` | A clay bread oven (a tabun) with firewood beside it; `lit` glows in its mouth. Pair it with a light |
+| `lowtable` | `from`, `to`, `height` (.45), `things` | A low table with bowls and a loaf (`things: false` for a bare one) |
+| `ladder` | `at`, `along`, `out`, `height` (3) | A ladder leaning on a wall |
 
-New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` once and are then there for every scene.
+New kinds of thing (a well, a camel) go into `props.js` once and are then there for every scene.
+
+### Walls with windows and doors
+A wall takes `openings`, each `{ kind, at, width, sill, height }`, where `at` is where it starts along the wall (an x for a wall along x, a y for a wall along y):
+
+| Kind | Defaults | What it is |
+|---|---|---|
+| `window` | width .8, sill 1.3, height .9 | An opening with a wooden lintel, a sill and a lattice of bars (`lattice: false` for none). Daylight shows through it (`sky` on the opening or the wall sets its colour), and with a `sun` it lets light in. `id` names its light; `beam: false` leaves the light out |
+| `door` | width 1.2, height 2.1 | A gap you can walk through, with a lintel and a threshold; daylight shows through it unless `fill: false` (a doorway between rooms). `shut: true` fills it with a plank door you can't walk through. `beam: true` lets the sun in through it |
+| `niche` | width .5, sill 1.1, height .5 | A recess half the wall deep, for a lamp (`lamp` with `post: false` and `height` at the sill) |
+
+An opening is never taller than its wall; in a low wall a door is just the gap. `outside` (-1 or 1) says which side of the wall is outdoors, for the sill and the light: by default the far side of a wall on a back edge. Days 4–7 have examples:
+```js
+{ type: 'wall', style: 'plaster', from: [-5.5, -3.8], to: [5.5, -3.8], height: 3, openings: [
+  { kind: 'niche', at: -3.2, width: .5, sill: 1.1, height: .55 },
+  { kind: 'window', id: 'daylight', at: .7, width: 1, sill: 1.25, height: 1 },
+  { kind: 'door', at: 3.1, width: 1.2, shut: true },
+] },
+{ type: 'wall', style: 'plaster', from: [-1.5, -3.8], to: [-1.5, .4], height: 1.1, thick: .2, outside: 1, openings: [
+  { kind: 'door', at: -2.4, width: 1.3, fill: false }, // the doorway into the inner room, in a low partition
+] },
+```
 
 ### Hooks
 **Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walking within `reach` uses it; so do space when you're close, and a click or tap from anywhere (the player walks over). `walkIn: false` turns off the walk-in for a thing you should only use on purpose. A hook shows a small arrow when you come within reach; `arrow: false` leaves it out (for a labelled thing, so the scene's one guide arrow stands alone).
@@ -141,11 +194,12 @@ New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` onc
 |---|---|
 | `t.say(text, seconds = 4)` | A line in the story box under the scene. Lines wait their turn: a new line follows once the one showing has been read, so none is cut short. `Infinity` keeps it (a later line covers it, then it comes back) |
 | `t.light(id, value, seconds)` | Fades a light |
-| `t.pose('kneel')` | Kneels the player until they walk again |
+| `t.pose(name)` | Holds the player in a pose until they walk again: `'kneel'`; `'beckon'`, both arms raised (Day 3's Zechariah); `'work'`, kneeling with both hands at work before her, moving (Day 5's Mary at the hand mill); `null` to stand |
+| `t.carry('lamp')` | The player holds up a lit clay lamp in the right hand until `t.carry(null)`; `t.hand` is `[x, y, z]` of that hand, for a light to follow (Day 7) |
 | `t.face(x, y)` | Turns the player towards a point |
 | `t.hold(seconds)` | Keeps the player still for a moment |
-| `t.walkTo(x, y)` | Walks the player somewhere |
-| `t.player` | `{ x, y, mode }` |
+| `t.walkTo(x, y)` | Walks the player somewhere, round walls through the doorways if the straight way is blocked |
+| `t.player` | `{ x, y, mode, pose }` |
 | `t.prop(id)` | The prop's description (its fields can be changed, e.g. `burning`) |
 | `t.state` | The scene's own memory; reset clears it |
 | `t.time` | Seconds since load |
@@ -153,4 +207,4 @@ New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` onc
 Make the moment fire once (`if (t.state.done) return;`) and from more than one way in (walking in and a tap), so it works with keys and on a phone.
 
 ## Size
-A scene's own files are 3–4 KB; the shared code is about 75 KB uncompressed and loads once. Keep a scene to a few dozen props.
+A scene's own files are 3–9 KB (a house with its furnishings is the larger end); the shared code is about 135 KB uncompressed and loads once. Keep a scene to a few dozen props.

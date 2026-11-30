@@ -3,16 +3,34 @@
 // From Pixel Plays (github.com/calebsylvest/pixel-plays), MIT License, Copyright (c) 2026 Amir Mushich.
 // Changed here to read its view settings from window.TABLEAU.view, to use a taller picture on a portrait
 // screen (so a phone shows the scene large), and to add glowDot and an emissive mask (flames, lamps) that
-// tableau.js leaves out of its lighting. tableau.js draws through these globals.
+// tableau.js leaves out of its lighting, a glow mask for baked things that give light (window panes), and framing
+// for a scene made of rooms (ground.rooms). tableau.js draws through these globals.
 const SCENE = (window.TABLEAU && window.TABLEAU.view) || window.PP_SCENE || {};
 // on a portrait screen the picture is sized so it fills the width at a whole number of device pixels
 const PORTRAIT = innerHeight > innerWidth * 1.1, DPR = window.devicePixelRatio || 1;
 const PM = Math.max(1, Math.floor((innerWidth - 8) * DPR / 280));
 const W = PORTRAIT ? Math.max(280, Math.floor((innerWidth - 8) * DPR / PM)) : 360;
 const H = PORTRAIT ? Math.min(400, Math.max(300, Math.floor((innerHeight - 190) * DPR / PM))) : 280;
-const S = Math.round(10 * (SCENE.zoom || 1)); // pixels per tile; a zoomed scene uses a smaller ground (ground.half)
 const SIN = 0.5, COS = Math.sqrt(3) / 2, R2 = Math.SQRT2;
-const OX = W / 2, OY = H / 2 + (SCENE.originY || 0);
+// A scene with ground.rooms (rectangles of floor, not one square) is framed on those rooms: centred in the
+// picture, and zoomed to fit unless view.zoom is a number (capped at view.zoomMax, 2.4 by default)
+const FRAME = (() => {
+  const rooms = window.TABLEAU && window.TABLEAU.ground && window.TABLEAU.ground.rooms;
+  if (!rooms) return { s: Math.round(10 * (SCENE.zoom || 1)), ox: W / 2, oy: H / 2 + (SCENE.originY || 0) };
+  const wallH = SCENE.wallHeight == null ? 3 : SCENE.wallHeight;
+  let u0 = Infinity, u1 = -Infinity, a0 = Infinity, a1 = -Infinity;
+  for (const [x0, y0, x1, y1] of rooms) for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
+    const u = (x - y) / R2, v = (x + y) / R2;
+    u0 = Math.min(u0, u); u1 = Math.max(u1, u);
+    a0 = Math.min(a0, v * SIN - wallH * COS); a1 = Math.max(a1, v * SIN);
+  }
+  const most = Math.round(10 * (SCENE.zoomMax || 2.4));
+  const s = typeof SCENE.zoom === 'number' ? Math.round(10 * SCENE.zoom)
+    : Math.max(8, Math.min(most, Math.floor(Math.min((W - 40) / (u1 - u0), H * .72 / (a1 - a0)))));
+  return { s, ox: Math.round(W / 2 - s * (u0 + u1) / 2), oy: Math.round(H / 2 - s * (a0 + a1) / 2 + (SCENE.originY || 0)) };
+})();
+const S = FRAME.s; // pixels per tile; a zoomed scene uses a smaller ground (ground.half)
+const OX = FRAME.ox, OY = FRAME.oy;
 const SHADOW_X = SCENE.shadowX == null ? 1.3 : SCENE.shadowX, SHADOW_Y = SCENE.shadowY == null ? -.12 : SCENE.shadowY;
 const canvas = document.getElementById('c');
 canvas.width = W; canvas.height = H;
@@ -26,6 +44,13 @@ const ground = new Uint8Array(W * H);
 const shadowMask = new Uint8Array(W * H);
 const groundZ = new Float32Array(W * H);
 const emissive = new Uint8Array(W * H); // pixels that give light rather than take it; cleared every frame
+const glowMask = new Uint8Array(W * H), glowZ = new Float32Array(W * H); // baked pixels that give light: window panes
+// draw something into the static image that gives light (a window full of daylight): it is left out of the lighting
+function glowing(draw) {
+  const before = zb.slice();
+  draw();
+  for (let i = 0; i < zb.length; i++) if (zb[i] !== before[i]) { glowMask[i] = 1; glowZ[i] = zb[i]; }
+}
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 const COOL = [46, 38, 84], WARM = [255, 232, 180];
 const SHOE = [226, 222, 212], BARK = [92, 74, 60];
@@ -101,7 +126,8 @@ function capsule(a, b, r0, r1, colorOf, mode) {
     sphere(lerp(a[0], b[0], t), lerp(a[1], b[1], t), z, lerp(r0, r1, t), colorOf(z), mode);
   }
 }
-function box(x0, y0, z0, x1, y1, z1, c, seed = 0) {
+// `rough` (1.3) is how strongly the grain shows: lower for smooth plaster
+function box(x0, y0, z0, x1, y1, z1, c, seed = 0, rough = 1.3) {
   const ramp = rampOf(c);
   const paint = (x, y, z, base, grain) => {
     const p = project(x, y, z), ix = p.sx | 0, iy = p.sy | 0;
@@ -109,7 +135,7 @@ function box(x0, y0, z0, x1, y1, z1, c, seed = 0) {
     const i = iy * W + ix;
     if (p.d <= zb[i]) return;
     zb[i] = p.d;
-    pix[i] = ramp[clamp(Math.floor(base + (grain - .5) * 1.3 + (bayerAt(ix, iy) - .5) * .5), 0, 4)];
+    pix[i] = ramp[clamp(Math.floor(base + (grain - .5) * rough + (bayerAt(ix, iy) - .5) * .5), 0, 4)];
   };
   const step = .045, longX = x1 - x0 >= y1 - y0;
   for (let a = x0; a <= x1; a += step) for (let b = y0; b <= y1; b += step) {

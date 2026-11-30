@@ -2,8 +2,9 @@
 // The court before the temple by day: open to the sky on the left, with the wall and the doorway of the holy place
 // behind its steps on the right, lamps on posts, daylight coming down, and the people standing in the court,
 // waiting. You are Zechariah, come out of the doorway. Walk down to the spot before the people: the light gathers on
-// him, he cannot speak to them, he beckons, and remains speechless; a small "…" over him marks it, and the people
-// murmur among themselves. Nothing is shown beyond what the text describes.
+// him, he cannot speak to them, he raises his arms to beckon, and remains speechless; a small "..." over him marks
+// it, the dots coming one by one, and the people murmur among themselves. Nothing is shown beyond what the text
+// describes.
 const VERSES = {
   waited: 'And the people waited for Zacharias, and marvelled that he tarried so long in the temple.', // Luke 1:21
   speechless: 'And when he came out, he could not speak unto them: and they perceived that he had seen a vision in the temple: for he beckoned unto them, and remained speechless.', // Luke 1:22
@@ -79,18 +80,25 @@ window.TABLEAU = {
   update(t) {
     const s = t.state, p = t.player;
     if (s.met && !s.settled) {
-      // he steps onto the spot (a key still held when he arrived only delays it), stops, and turns to the people
+      // he steps onto the spot (a key still held when he arrived only delays it), stops, turns to the people, and
+      // raises his arms to them: "he beckoned unto them" (Luke 1:22)
       if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 3) {
         s.settled = true;
         t.hold(2);
         t.face(CROWD[0], CROWD[1]);
+        t.pose('beckon');
       } else t.walkTo(MEET[0], MEET[1]);
     }
     // the pool of light stays on him
     if (s.met) { SPOT[0] = p.x; SPOT[1] = p.y; }
-    // he remains speechless: a small "…" over him, and the people murmur, while that line shows
+    // he remains speechless: a small "..." over him, and the people murmur, while that line shows. When the line
+    // has been read, the "..." goes and he lowers his arms (walking on lowers them too).
     if (s.met && !s.silent && overlay.lineShowing(VERSES.speechless)) s.silent = t.time;
-    if (s.silent) overlay.show(t, t.time - s.silent);
+    if (s.silent && !s.spoke && !overlay.lineShowing(VERSES.speechless)) {
+      s.spoke = t.time;
+      if (p.pose === 'beckon') t.pose(null);
+    }
+    if (s.silent) overlay.show(t, t.time - s.silent, s.spoke ? s.spoke - s.silent : Infinity);
   },
 };
 
@@ -133,10 +141,12 @@ const overlay = (() => {
     silence = document.createElement('div');
     silence.id = 'silence';
     silence.setAttribute('aria-hidden', 'true');
-    silence.textContent = '…';
+    silence.textContent = '...';
+    // the tag is as wide as "..." from the start, so it stays put while the dots come one by one
     Object.assign(silence.style, {
       position: 'fixed', left: '0', top: '0', zIndex: 2, pointerEvents: 'none', font: '13px/15px ui-monospace, Menlo, monospace',
       padding: '1px 7px 3px', color: '#1c1b19', background: '#eee8da', border: '1px solid #1c1b19', boxShadow: 'inset 0 -2px 0 #b9b1a8', opacity: '0',
+      width: 'calc(3ch + 16px)', textAlign: 'left', whiteSpace: 'pre',
     });
     document.body.append(silence);
   }
@@ -148,14 +158,17 @@ const overlay = (() => {
       if (silence) { silence.style.opacity = '0'; silence.dataset.shown = ''; }
       for (const b of bubbles) { b.style.opacity = '0'; b.dataset.shown = ''; }
     },
-    show(t, age) {
+    show(t, age, hold) {
       if (!silence) makeSilence();
       while (bubbles.length < MURMUR.length) bubbles.push(makeBubble());
       const box = canvas.getBoundingClientRect(), scale = box.width / W;
-      // the "…" over Zechariah: shown from the start of the line, gone by 5 s
-      const a = fade(age, 4);
+      // the "..." over Zechariah: shown from the start of the line until it has been read (4 s at least), the dots
+      // coming one by one, ".", "..", "...", over and over; all three, still, under reduced motion
+      const a = fade(age, Math.max(4, hold));
       silence.style.opacity = String(a);
       silence.dataset.shown = a > 0 ? '1' : '';
+      const dots = '.'.repeat(STILL ? 3 : 1 + Math.floor(age / .45) % 3).padEnd(3);
+      if (silence.textContent !== dots) silence.textContent = dots;
       if (a) {
         const p = project(t.player.x, t.player.y, 2.3);
         const x = box.left + p.sx * scale, y = box.top + p.sy * scale;

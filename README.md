@@ -41,7 +41,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `advent.js` | The date lock and preview rules, shared by the calendar and the scenes |
 | `DAYS.md` | The list of days in story order, with a line on each |
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
-| `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture |
+| `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture, walls with windows and doors, and the things of a house |
 | `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, reset |
 | `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |

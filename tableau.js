@@ -3,7 +3,8 @@
 // It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box and reset.
 // Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
-// player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks.
+// player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks. Later: floors made of
+// rooms (ground.rooms), daylight through windows (light.sun), walking round walls, poses and a carried lamp.
 (() => {
   const AD = window.Advent, SCENE_ID = location.pathname.split('/').filter(Boolean).pop();
   const ENTRY = AD ? AD.byScene(SCENE_ID) : null;
@@ -20,8 +21,48 @@
   /* ---------- ground ---------- */
   const GD = SC.ground || {}, HALF = GD.half || 9.7;
   const patches = (GD.patches || []).map(p => ({ ...p, ...LIB.rect(p.from[0], p.from[1], p.to[0], p.to[1]) }));
-  // a rounded square that dissolves into white at its edge
-  const edgeOf = (x, y) => Math.pow(Math.pow(Math.abs(x) / HALF, 8) + Math.pow(Math.abs(y) / HALF, 8), .125);
+  // a rounded square that dissolves into white at its edge; or, with ground.rooms, the outline of those rectangles,
+  // measured so its edge dissolves and stops the player exactly as the square's does (1 is the edge, 0.9 the last step)
+  const ROOMS = GD.rooms ? GD.rooms.map(r => LIB.rect(r[0], r[1], r[2], r[3])) : null;
+  const edgeOf = ROOMS ? roomEdge(ROOMS) : (x, y) => Math.pow(Math.pow(Math.abs(x) / HALF, 8) + Math.pow(Math.abs(y) / HALF, 8), .125);
+  // how far a point is from the outline of the rooms taken together (rooms that touch make one floor, with no seam
+  // between them): a distance field on a grid of tenth tiles, worked out once, read back smoothly
+  function roomEdge(rooms) {
+    const G = .1, M = 2, x0 = Math.min(...rooms.map(r => r.x0)) - M, y0 = Math.min(...rooms.map(r => r.y0)) - M;
+    const nx = Math.ceil((Math.max(...rooms.map(r => r.x1)) + M - x0) / G) + 1, ny = Math.ceil((Math.max(...rooms.map(r => r.y1)) + M - y0) / G) + 1;
+    const ins = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * G, y = y0 + j * G;
+      ins[j * nx + i] = rooms.some(r => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) ? 1 : 0;
+    }
+    // two chamfer passes: for each cell, the distance to the nearest cell on the other side of the outline
+    const dist = new Float32Array(nx * ny);
+    for (let i = 0; i < nx * ny; i++) dist[i] = 1e9;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = i + di, b = j + dj;
+        if (a >= 0 && b >= 0 && a < nx && b < ny && ins[b * nx + a] !== ins[k]) dist[k] = .5;
+      }
+    }
+    const relax = (i, j, di, dj, w) => {
+      const a = i + di, b = j + dj;
+      if (a < 0 || b < 0 || a >= nx || b >= ny) return;
+      const k = j * nx + i, n = b * nx + a;
+      if (dist[n] + w < dist[k]) dist[k] = dist[n] + w;
+    };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { relax(i, j, -1, 0, 1); relax(i, j, 0, -1, 1); relax(i, j, -1, -1, 1.414); relax(i, j, 1, -1, 1.414); }
+    for (let j = ny - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { relax(i, j, 1, 0, 1); relax(i, j, 0, 1, 1); relax(i, j, 1, 1, 1.414); relax(i, j, -1, 1, 1.414); }
+    const sdf = new Float32Array(nx * ny);
+    for (let k = 0; k < nx * ny; k++) sdf[k] = (ins[k] ? -1 : 1) * dist[k] * G;
+    return (x, y) => {
+      const fx = (x - x0) / G, fy = (y - y0) / G;
+      if (fx < 0 || fy < 0 || fx >= nx - 1 || fy >= ny - 1) return 2;
+      const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, k = j * nx + i;
+      const d = lerp(lerp(sdf[k], sdf[k + 1], u), lerp(sdf[k + nx], sdf[k + nx + 1], u), v);
+      return 1 + d / 7.4;
+    };
+  }
   function groundColor(x, y, ix, iy, i) {
     const rough = edgeOf(x, y) + (noise(x * 1.3, y * 1.3) - .5) * .08;
     if (rough > 1.04) return 0;
@@ -104,7 +145,8 @@
   function bakeStars() {
     const n = SC.stars || 0;
     if (!n) return;
-    const horizon = Math.min(project(HALF, -HALF, 0).sy, project(-HALF, HALF, 0).sy);
+    const corners = ROOMS ? ROOMS.flatMap(r => [[r.x1, r.y0], [r.x0, r.y1]]) : [[HALF, -HALF], [-HALF, HALF]];
+    const horizon = Math.min(...corners.map(([x, y]) => project(x, y, 0).sy));
     for (let ix = 0; ix < W; ix++) {
       let top = horizon;
       for (let iy = 0; iy < top; iy++) if (zb[iy * W + ix] > -1e8) { top = iy - 3; break; }
@@ -130,6 +172,8 @@
     growGrass();
     groundZ.set(zb);
     props.forEach((p, n) => { prevZ.set(zb); p.bake(); markOwner(n + 1); });
+    // a window pane stays lit only where nothing baked later covers it
+    for (let i = 0; i < zb.length; i++) if (glowMask[i]) { if (zb[i] === glowZ[i]) glows.push(i); else glowMask[i] = 0; }
     bakeOcclusion();
     staticShadow.set(shadowMask);
     applyShadows(groundZ);
@@ -161,9 +205,30 @@
   // light: { ambient: [r, g, b], lights: [{ id, at: [x, y, z], color: [r, g, b], radius, on, flicker, sky, show }] }
   // Every lit pixel is multiplied by ambient plus each light that reaches it; flames and stars are left alone.
   const LT = SC.light || null, AMBIENT = LT && LT.ambient || [1, 1, 1];
-  const lights = (LT && LT.lights || []).map(l => ({ ...l, from: l.on ?? 1, to: l.on ?? 1, t0: 0, t1: 0 }));
-  const lightById = new Map(lights.map(l => [l.id, l]));
+  // sun: { dir: [dx, dy], color: [r, g, b], strength, beam: '#rrggbb', sky: '#rrggbb' }: daylight through the
+  // windows (wall openings). Each window gets a light where its patch of sun lands, under the window's `id` (or
+  // 'window-1', 'window-2'… in the order they are placed), so t.light can fade it; and a beam drawn from the opening
+  // to that patch. `dir` is how far the light travels across the floor, in tiles, for each tile it falls.
+  const SUN = LT && LT.sun || null, beams = [], windowLights = [];
+  if (SUN) {
+    let n = 0;
+    for (const p of props) for (const w of p.windows || []) {
+      const id = w.id || 'window-' + ++n;
+      // the light always travels into the room, whichever wall the window is in
+      const dx = w.normal[0] ? Math.abs(SUN.dir[0]) * w.normal[0] : SUN.dir[0], dy = w.normal[1] ? Math.abs(SUN.dir[1]) * w.normal[1] : SUN.dir[1];
+      const floor = w.quad.map(([x, y, z]) => [x + dx * z, y + dy * z, 0]);
+      const cx = floor.reduce((s, q) => s + q[0], 0) / 4, cy = floor.reduce((s, q) => s + q[1], 0) / 4;
+      const size = Math.hypot(floor[2][0] - floor[0][0], floor[2][1] - floor[0][1]);
+      windowLights.push({ id, at: [cx, cy, .3], color: SUN.color || [1.1, .98, .78], radius: size * .7 + 1.4, strength: SUN.glow ?? .7, on: w.on ?? 1 });
+      beams.push({ id, quad: w.quad, floor });
+    }
+  }
+  const lights = [...(LT && LT.lights || []), ...windowLights].map(l => ({ ...l, from: l.on ?? 1, to: l.on ?? 1, t0: 0, t1: 0 }));
+  // several lights can share an id (a window and its patch of sun); t.light fades them together
+  const lightById = new Map();
+  for (const l of lights) { if (!lightById.has(l.id)) lightById.set(l.id, []); lightById.get(l.id).push(l); }
   const valueOf = l => clock >= l.t1 ? l.to : lerp(l.from, l.to, ease(clamp((clock - l.t0) / (l.t1 - l.t0), 0, 1)));
+  const glows = []; // window panes: pixels that give light, found once the props are baked
   // rays: { count, slant, strength, color }: soft shafts of daylight slanting down from the top left, dithered
   const RAYS = LT && LT.rays || null, RAY_COLOR = RAYS ? col(RAYS.color, '#fff3d2') : null;
 
@@ -171,7 +236,7 @@
   const api = {
     state: {},
     get time() { return clock; },
-    get player() { return { x: me.x, y: me.y, mode: me.mode, riding: me.riding ? me.riding.id : null }; },
+    get player() { return { x: me.x, y: me.y, mode: me.mode, pose: me.pose, riding: me.riding ? me.riding.id : null }; },
     // a line in the story box; lines wait their turn, so each is read in full (see "the story box" below)
     say(text, seconds = 4) {
       if (seconds === Infinity) story.keep = text;
@@ -182,13 +247,17 @@
     },
     // fade a light to a value (0 off, 1 as described) over some seconds
     light(id, value, seconds = 1.5) {
-      const l = lightById.get(id);
-      if (!l) throw new Error('No light with id ' + id);
-      l.from = valueOf(l); l.to = value; l.t0 = clock; l.t1 = clock + Math.max(.001, seconds);
+      const ls = lightById.get(id);
+      if (!ls) throw new Error('No light with id ' + id);
+      for (const l of ls) { l.from = valueOf(l); l.to = value; l.t0 = clock; l.t1 = clock + Math.max(.001, seconds); }
     },
-    lightValue: id => valueOf(lightById.get(id)),
-    // 'kneel' or null; walking again stands the player up
+    lightValue: id => valueOf(lightById.get(id)[0]),
+    // 'kneel', 'beckon' (both arms raised), 'work' (kneeling, hands at work before her) or null; walking again
+    // stands the player up
     pose(name) { me.pose = name; },
+    // something held up in the right hand: 'lamp' (a lit clay lamp) or null. t.hand is where the hand is.
+    carry(what) { me.carry = what; },
+    get hand() { return me.hand ? [...me.hand] : [me.x, me.y, 1.3]; },
     // keep the player still for a moment, even with a key held down
     hold(seconds) { me.stillUntil = clock + seconds; me.target = null; me.targetProp = null; },
     face(x, y) { me.yaw = Math.atan2(y - me.y, x - me.x); },
@@ -211,7 +280,7 @@
   for (const p of props) if (p.e.label) {
     const u = uses.get(p);
     labels.push({ text: p.e.label, prop: p, reach: p.e.labelReach ?? (u ? u.reach : LABEL_REACH),
-      dist: () => LIB.distance(p.foot, me.x, me.y), seen: () => true });
+      dist: () => LIB.distance(p.foot, me.x, me.y), seen: () => !p.e.taken }); // a lamp taken from its niche isn't there
   }
   for (const l of lights) if (l.label && l.show) {
     labels.push({ text: l.label, light: l, reach: l.labelReach ?? LABEL_REACH,
@@ -246,7 +315,8 @@
 
   function free(x, y) {
     if (edgeOf(x, y) > .9) return false;
-    for (const p of props) if (p.solid && LIB.distance(p.foot, x, y) < PLAYER_R) return false;
+    // a prop with `feet` (a wall with a doorway) is solid only where those are
+    for (const p of props) if (p.solid) for (const f of p.feet || [p.foot]) if (LIB.distance(f, x, y) < PLAYER_R) return false;
     return true;
   }
   const inReach = p => LIB.distance(p.foot, me.x, me.y) <= uses.get(p).reach;
@@ -271,7 +341,68 @@
   function goTo(x, y, prop) {
     me.target = [x, y];
     me.targetProp = prop;
+    me.path = route(me.x, me.y, x, y);
+    if (me.path) me.target = me.path[me.path.length - 1];
     hasMoved = true;
+  }
+  // A walk in a straight line goes straight. When a wall is in the way (a house of several rooms), find a way round
+  // on a grid of quarter tiles, through the doorways, and keep only the turns.
+  const lineFree = (ax, ay, bx, by) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / .1);
+    for (let k = 1; k <= n; k++) if (!free(lerp(ax, bx, k / n), lerp(ay, by, k / n))) return false;
+    return true;
+  };
+  function route(ax, ay, bx, by) {
+    if (lineFree(ax, ay, bx, by)) return null;
+    const G = .25, ext = ROOMS ? ROOMS.reduce((m, r) => [Math.min(m[0], r.x0), Math.min(m[1], r.y0), Math.max(m[2], r.x1), Math.max(m[3], r.y1)], [Infinity, Infinity, -Infinity, -Infinity]) : [-HALF, -HALF, HALF, HALF];
+    const nx = Math.ceil((ext[2] - ext[0]) / G) + 1, ny = Math.ceil((ext[3] - ext[1]) / G) + 1;
+    const cell = (x, y) => [clamp(Math.round((x - ext[0]) / G), 0, nx - 1), clamp(Math.round((y - ext[1]) / G), 0, ny - 1)];
+    const pos = (i, j) => [ext[0] + i * G, ext[1] + j * G];
+    const ok = new Uint8Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) ok[j * nx + i] = free(...pos(i, j)) ? 1 : 0;
+    const [si, sj] = cell(ax, ay);
+    let [ti, tj] = cell(bx, by);
+    if (!ok[tj * nx + ti]) { // aiming at something solid: go to the nearest open cell to it instead
+      const [oi, oj] = [ti, tj];
+      let best = Infinity;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (ok[j * nx + i]) {
+        const d = Math.hypot(i - oi, j - oj);
+        if (d < best) { best = d; ti = i; tj = j; }
+      }
+      [bx, by] = pos(ti, tj);
+    }
+    const cost = new Float32Array(nx * ny).fill(Infinity), from = new Int32Array(nx * ny).fill(-1), done = new Uint8Array(nx * ny);
+    const start = sj * nx + si, goal = tj * nx + ti, open = [start];
+    cost[start] = 0;
+    while (open.length) {
+      let k = 0;
+      for (let n = 1; n < open.length; n++) if (cost[open[n]] + Math.hypot(open[n] % nx - ti, (open[n] / nx | 0) - tj) < cost[open[k]] + Math.hypot(open[k] % nx - ti, (open[k] / nx | 0) - tj)) k = n;
+      const c = open.splice(k, 1)[0];
+      if (c === goal) break;
+      if (done[c]) continue;
+      done[c] = 1;
+      const ci = c % nx, cj = c / nx | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const i = ci + di, j = cj + dj;
+        if ((!di && !dj) || i < 0 || j < 0 || i >= nx || j >= ny) continue;
+        const n = j * nx + i;
+        if (!ok[n] || (di && dj && (!ok[cj * nx + i] || !ok[j * nx + ci]))) continue; // no cutting corners
+        const g = cost[c] + (di && dj ? 1.414 : 1);
+        if (g < cost[n]) { cost[n] = g; from[n] = c; open.push(n); }
+      }
+    }
+    if (from[goal] < 0 && goal !== start) return null; // no way there: walk as far as the straight line goes
+    const cells = [];
+    for (let c = goal; c !== start && c >= 0; c = from[c]) cells.unshift(pos(c % nx, c / nx | 0));
+    // keep only the corners: skip every point the one before can see past
+    const path = [];
+    let at = [ax, ay];
+    for (let k = 0; k < cells.length; k++) {
+      const next = k + 1 < cells.length ? cells[k + 1] : [bx, by];
+      if (!lineFree(at[0], at[1], next[0], next[1])) { path.push(cells[k]); at = cells[k]; }
+    }
+    path.push([bx, by]); // the end: where it was aimed, or the nearest open place to it
+    return path;
   }
   function hopTo(to, then) {
     me.mode = 'hop';
@@ -301,6 +432,7 @@
     Object.assign(me, {
       x: START[0], y: START[1], z: 0, yaw: START_YAW, walk: 0, moving: false, mode: 'walk',
       target: null, targetProp: null, hop: null, riding: null, leave: null, hold: false, pose: null, stillUntil: 0,
+      carry: null, hand: null, path: null,
     });
     keyHold = false;
     hasMoved = false;
@@ -335,11 +467,13 @@
       [dx, dy] = dir;
       me.target = null;
       me.targetProp = null;
+      me.path = null;
       hasMoved = true;
     } else if (me.target) {
       if (me.targetProp && inReach(me.targetProp)) return useProp(me.targetProp);
-      const tx = me.target[0] - me.x, ty = me.target[1] - me.y, d = Math.hypot(tx, ty);
-      if (d < .05) { me.target = null; me.targetProp = null; }
+      const turn = me.path && me.path.length ? me.path[0] : null, goal = turn || me.target;
+      const tx = goal[0] - me.x, ty = goal[1] - me.y, d = Math.hypot(tx, ty);
+      if (d < .05) { if (turn) me.path.shift(); else { me.target = null; me.targetProp = null; } }
       else { dx = tx / d; dy = ty / d; speed = Math.min(speed, d / dt); }
     }
     me.moving = false;
@@ -348,7 +482,7 @@
     if (free(nx, ny)) { me.x = nx; me.y = ny; }
     else if (Math.abs(dx) > .2 && free(nx, me.y)) me.x = nx; // slide along whatever is in the way
     else if (Math.abs(dy) > .2 && free(me.x, ny)) me.y = ny;
-    else { me.target = null; me.targetProp = null; return; }
+    else { me.target = null; me.targetProp = null; me.path = null; return; }
     me.moving = true;
     me.pose = null;
     me.yaw = Math.atan2(dy, dx);
@@ -429,16 +563,31 @@
     }
     if (me.z - surfaceAt(me.x, me.y) < .25) stamp(me.x + .1, me.y, me.z, .3, 2); // contact under the feet
   }
+  const LAMP_CLAY = col('#a8724c');
   function drawPlayer() {
     let pose, yaw = me.yaw;
     if (ROBE) {
-      const s = me.moving ? Math.sin(me.walk) : 0, kneel = me.pose === 'kneel' ? 1 : 0;
+      const s = me.moving ? Math.sin(me.walk) : 0, kneel = me.pose === 'kneel' || me.pose === 'work' ? 1 : 0;
       pose = {
         z: me.z + (me.moving ? Math.abs(Math.cos(me.walk)) * .03 : 0), scale: PS.scale || 1, kneel, stance: s * .12,
         staff: !!PS.staff && !kneel, armR: PS.staff && !kneel ? .45 : kneel ? .5 : .1 - s * .25, bendR: PS.staff && !kneel ? .9 : kneel ? 1.1 : .15,
         armL: kneel ? .5 : .1 + s * .25, bendL: kneel ? 1.1 : .15, inward: kneel ? 1 : 0,
       };
-      LIB.robed(me.x, me.y, Math.round(yaw / (Math.PI / 8)) * (Math.PI / 8), pose, KID, dynamicAdd);
+      if (me.pose === 'beckon') Object.assign(pose, { staff: false, armR: 2.5, bendR: .35, armL: 2.5, bendL: .35, inward: -.6 });
+      if (me.pose === 'work') {
+        // both hands on the work before her, pushing and drawing back in turn, in steps
+        const w = STILL ? 0 : Math.sin(Math.floor(clock * 8) / 8 * 5);
+        Object.assign(pose, { armR: 1.15 + w * .3, bendR: .55, armL: 1.15 - w * .3, bendL: .55, inward: .8 });
+      }
+      if (me.carry && !kneel) Object.assign(pose, { staff: false, armR: 1.55, bendR: .45 });
+      const hand = LIB.robed(me.x, me.y, Math.round(yaw / (Math.PI / 8)) * (Math.PI / 8), pose, KID, dynamicAdd);
+      me.hand = hand;
+      if (me.carry === 'lamp') {
+        sphere(hand[0], hand[1], hand[2] + .08, .11, LAMP_CLAY, 'solid');
+        const j = hash(Math.floor(clock * 6), 3);
+        glowDot(hand[0], hand[1], hand[2] + .24 + j * .03, .07, [255, 196, 104]);
+        glowDot(hand[0], hand[1], hand[2] + .31 + j * .04, .04, [255, 236, 186]);
+      }
       return;
     }
     if (me.mode === 'ride') {
@@ -518,6 +667,51 @@
       }
     }
   }
+  // daylight through a window: a faint dithered shaft from the opening down to the floor, and a brighter patch
+  // where it lands, the shape of the opening. Both fade with the window's light (t.light(windowId, …)).
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = [];
+    for (const p of pts) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of pts.reverse()) { while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  }
+  function inside(poly, x, y) {
+    let pos = false, neg = false;
+    for (let k = 0; k < poly.length; k++) {
+      const a = poly[k], b = poly[(k + 1) % poly.length], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+      if (c > 0) pos = true; else if (c < 0) neg = true;
+      if (pos && neg) return false;
+    }
+    return true;
+  }
+  function sunBeams() {
+    if (!beams.length) return;
+    const tint = col(SUN.beam, '#fff0c8'), k = SUN.strength ?? .6;
+    for (const b of beams) {
+      const v = valueOf(lightById.get(b.id)[0]) * k;
+      if (v <= .01) continue;
+      const scr = q => { const p = project(...q); return [p.sx, p.sy]; };
+      const shaft = hull([...b.quad.map(scr), ...b.floor.map(scr)]), patch = hull(b.floor.map(scr));
+      const xs = shaft.map(p => p[0]), ys = shaft.map(p => p[1]);
+      const drift = STILL ? 0 : Math.floor(clock * 2);
+      for (let iy = Math.max(0, Math.floor(Math.min(...ys))); iy < Math.min(H, Math.ceil(Math.max(...ys))); iy++) {
+        for (let ix = Math.max(0, Math.floor(Math.min(...xs))); ix < Math.min(W, Math.ceil(Math.max(...xs))); ix++) {
+          const i = iy * W + ix, px = ix + .5, py = iy + .5;
+          if (emissive[i] || zb[i] < -1e8 || !inside(shaft, px, py)) continue;
+          let m;
+          // the patch lands on the floor and anything lying low on it (a mat), not on what stands in the way
+          if (ground[i] && zb[i] - groundZ[i] < .2 && inside(patch, px, py)) m = .42 * v;
+          else if (bayerAt(ix, iy) < .3 * v) m = .2;
+          else if (hash(ix, iy + drift * 17) > 1 - .004 * v) m = .5; // a mote of dust, now and then
+          else continue;
+          const c = pix[i];
+          pix[i] = rgb(lerp(c & 255, tint[0], m), lerp(c >> 8 & 255, tint[1], m), lerp(c >> 16 & 255, tint[2], m));
+        }
+      }
+    }
+  }
   // daylight coming down from above: a few slanting shafts that lighten what they cross, strongest at the top
   // and gone by the foot of the picture. Pixel by pixel through the dither, so they read as light, not as paint.
   function rays() {
@@ -565,7 +759,9 @@
     applyShadows(frameZ);
     shadeEdges();
     twinkle();
+    for (const i of glows) if (zb[i] === glowZ[i]) emissive[i] = 1; // window panes, unless something stands before them
     grade();
+    sunBeams();
     rays();
     drawTarget();
     // the guide arrow stands over the scene's one interaction from load until it's done
@@ -825,9 +1021,10 @@
     }
     if (p && uses.has(p)) {
       if (inReach(p)) return useProp(p);
-      // walk up to it, then use it
+      // walk up to it, then use it: to half a tile short of it, or onto it if it is something you walk on (a mat)
       const [qx, qy] = LIB.nearest(p.foot, me.x, me.y), d = Math.hypot(me.x - qx, me.y - qy) || 1;
-      return goTo(qx + (me.x - qx) / d * .5, qy + (me.y - qy) / d * .5, p);
+      const short = p.solid ? .5 : -.1;
+      return goTo(qx + (me.x - qx) / d * short, qy + (me.y - qy) / d * short, p);
     }
     // a tap on the empty sky above the place goes to the scene, if it wants it
     const ix = sx | 0, iy = sy | 0;
@@ -861,7 +1058,7 @@
   requestAnimationFrame(frame);
   // for tests and for poking at a scene from the console
   window.__tableau = {
-    me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); },
+    me, api, props: byId, entry: ENTRY, step(dt) { update(dt); draw(); }, free, route,
     get hintShown() { return startHintGone == null || clock - startHintGone < HINT_FADE; },
     get guideShown() { return !!guide && !isDone(guide.hook); },
     get arrows() { return arrows; },          // arrows drawn in the last frame

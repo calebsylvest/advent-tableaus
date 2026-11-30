@@ -296,16 +296,220 @@ window.TableauProps = (() => {
     /* a clay oil lamp, on a post (height) or on the ground (height 0) */
     lamp(e) {
       const [x, y] = e.at, h = e.height == null ? 1.3 : e.height, stand = col(e.stand, '#6e5440'), clay = col(e.clay, '#a8724c');
+      // post: false sets it on whatever is at that height (a niche, a table); movable: true draws it every frame, so
+      // a scene can take it away (`taken`) or put it out (`lit: false`)
+      const post = e.post ?? h > .1;
       return {
-        foot: circle(x, y, .25), solid: true, top: [x, y, h + .9],
+        foot: circle(x, y, .25), solid: e.solid ?? post, top: [x, y, h + .9],
         bake() {
-          if (h > .1) { box(x - .1, y - .1, 0, x + .1, y + .1, h, stand, x * 3 + y); shadowOf(rect(x - .1, y - .1, x + .1, y + .1), 0, h); }
-          sphere(x, y, h + .06, .12, clay, 'solid');
+          if (post) { box(x - .1, y - .1, 0, x + .1, y + .1, h, stand, x * 3 + y); shadowOf(rect(x - .1, y - .1, x + .1, y + .1), 0, h); }
+          if (!e.movable) sphere(x, y, h + .06, .12, clay, 'solid');
         },
         paint(t) {
+          if (e.taken) return;
+          if (e.movable) sphere(x, y, h + .06, .12, clay, 'solid');
+          if (e.lit === false) return;
           const j = hash(Math.floor(t * 6), x);
           glowDot(x + .1, y - .02, h + .22 + j * .03, .07, [255, 196, 104]);
           glowDot(x + .1, y - .02, h + .3 + j * .04, .04, [255, 236, 186]);
+        },
+      };
+    },
+
+    /* ---------- a house: furniture and things of a first-century home ---------- */
+
+    /* a clay storage jar: a round belly, a narrow neck and a lip */
+    jar(e) {
+      const [x, y] = e.at, h = e.height || 1, r = e.r || h * .3, c = col(e.color, '#b07a50'), dark = shade(c, .78), C = k => () => k;
+      return {
+        foot: circle(x, y, r * .9), solid: true, top: [x, y, h + .6],
+        bake() {
+          capsule([x, y, r * .5], [x, y, h * .55], r * .6, r, C(c));
+          capsule([x, y, h * .55], [x, y, h * .82], r, r * .42, C(c));
+          capsule([x, y, h * .82], [x, y, h * .97], r * .36, r * .42, C(dark), 'solid');
+          if (e.handles) for (const s of [1, -1]) sphere(x + s * r * .66, y - s * r * .66, h * .7, r * .16, shade(c, .9), 'solid');
+          for (let z = .2; z < h; z += .25) castShadow(x, y, z, r * .8);
+        },
+      };
+    },
+
+    /* a round woven basket, empty or holding wool, grain or bread (`fill`) */
+    basket(e) {
+      const [x, y] = e.at, r = e.r || .32, h = e.height || .3, c = col(e.color, '#b8965c'), alt = shade(c, .82);
+      const fill = e.fill ? col({ wool: '#ece4d4', grain: '#d6b46a', bread: '#c08a52', flour: '#efe8d8' }[e.fill] || e.fill) : null;
+      return {
+        foot: circle(x, y, r), solid: true, top: [x, y, h + .7],
+        bake() {
+          for (let z = .06, row = 0; z < h; z += .07, row++) for (let k = 0; k < 14; k++) {
+            const a = (k + row * .5) / 14 * 6.283, rr = r * (.82 + z / h * .18);
+            sphere(x + Math.cos(a) * rr, y + Math.sin(a) * rr, z, .075, (k + row) % 2 ? c : alt, 'solid');
+          }
+          if (fill) for (let k = 0; k < 7; k++) {
+            const a = k * 2.4, d = k ? r * .45 : 0;
+            sphere(x + Math.cos(a) * d, y + Math.sin(a) * d, h - .06, r * .42, fill, e.fill === 'wool' ? 'rough' : undefined);
+          }
+          if (e.spindle) capsule([x - r * .2, y + r * .1, h - .05], [x + r * .5, y - r * .7, h + .45], .025, .02, () => col('#8a6a48'), 'solid');
+          castShadow(x, y, h * .5, r);
+        },
+      };
+    },
+
+    /* a woven mat on the floor: walk on it. `rolled: true` rolls it up against a wall */
+    mat(e) {
+      const f = rect(e.from[0], e.from[1], e.to[0], e.to[1]), c = col(e.color, '#b89a62'), s = col(e.stripe, '#8e6a44');
+      const alongX = f.x1 - f.x0 >= f.y1 - f.y0;
+      if (e.rolled) {
+        const r = Math.min(f.x1 - f.x0, f.y1 - f.y0) / 2, [mx, my] = mid(f);
+        const a = alongX ? [f.x0 + r, my, r] : [mx, f.y0 + r, r], b = alongX ? [f.x1 - r, my, r] : [mx, f.y1 - r, r];
+        return {
+          foot: f, solid: true, top: [mx, my, 2 * r + .6],
+          bake() { capsule(a, b, r, r, z => (Math.floor(z * 14) % 2 ? c : s), 'solid'); for (let k = 0; k <= 4; k++) castShadow(lerp(a[0], b[0], k / 4), lerp(a[1], b[1], k / 4), r, r); },
+        };
+      }
+      return {
+        foot: f, solid: false, top: [...mid(f), .8],
+        bake() {
+          let n = 0;
+          for (let a = alongX ? f.x0 : f.y0; a < (alongX ? f.x1 : f.y1) - .01; a += .22, n++) {
+            const a1 = Math.min(a + .22, alongX ? f.x1 : f.y1), cc = n % 4 === 1 ? s : c;
+            if (alongX) box(a, f.y0, 0, a1, f.y1, .04, cc, n); else box(f.x0, a, 0, f.x1, a1, .04, cc, n);
+          }
+        },
+      };
+    },
+
+    /* a low bed: a wooden frame on short legs, a mattress, a blanket and a pillow at the `head` end ('-x' or '-y') */
+    bed(e) {
+      const f = rect(e.from[0], e.from[1], e.to[0], e.to[1]), h = e.height || .4, wood = col(e.wood, '#7a5a3e');
+      const cloth = col(e.cloth, '#e6dccb'), blanket = col(e.blanket, '#8a5a48'), headX = (e.head || '-x') === '-x';
+      return {
+        foot: f, solid: true, top: [...mid(f), h + .8],
+        bake() {
+          for (const [px, py] of [[f.x0, f.y0], [f.x1, f.y0], [f.x0, f.y1], [f.x1, f.y1]]) {
+            const qx = px + (px > f.x0 ? -.1 : .1), qy = py + (py > f.y0 ? -.1 : .1);
+            box(qx - .06, qy - .06, 0, qx + .06, qy + .06, h - .1, wood, px + py);
+          }
+          box(f.x0, f.y0, h - .14, f.x1, f.y1, h, wood, 2);
+          box(f.x0 + .06, f.y0 + .06, h, f.x1 - .06, f.y1 - .06, h + .14, cloth, 3);
+          if (headX) {
+            box(f.x0 + .7, f.y0 + .04, h + .1, f.x1 - .04, f.y1 - .04, h + .2, blanket, 4);
+            capsule([f.x0 + .3, f.y0 + .3, h + .22], [f.x0 + .3, f.y1 - .3, h + .22], .13, .13, () => cloth, 'solid');
+          } else {
+            box(f.x0 + .04, f.y0 + .7, h + .1, f.x1 - .04, f.y1 - .04, h + .2, blanket, 4);
+            capsule([f.x0 + .3, f.y0 + .3, h + .22], [f.x1 - .3, f.y0 + .3, h + .22], .13, .13, () => cloth, 'solid');
+          }
+          shadowOf(f, .1, h);
+        },
+      };
+    },
+
+    /* an upright loom leaning on a wall: two posts and a beam, the woven cloth hanging from the beam, the warp
+       threads below it, a row of clay weights pulling them straight. `along` the wall ('x' or 'y'); `at` is the
+       middle of its foot on the floor, `out` (1 or -1) the side of the wall the room is on */
+    loom(e) {
+      const [x, y] = e.at, alongX = (e.along || 'x') === 'x', w = e.width || 1.8, h = e.height || 2.4, lean = .45;
+      const out = e.out || 1, wood = col(e.wood, '#7a5a3e'), cloth = col(e.cloth, '#b8a07a'), band = col(e.band, '#7a4a44');
+      const warp = col(e.warp, '#e8dfca'), weight = col(e.weight, '#9a8470');
+      // a along the loom, d out from the wall, z up; the frame leans back against the wall
+      const Q = (a, z, d = lean * (1 - z / h)) => alongX ? [x + a, y + out * d, z] : [x + out * d, y + a, z];
+      const f = alongX ? rect(x - w / 2 - .1, y, x + w / 2 + .1, y + out * (lean + .15)) : rect(x, y - w / 2 - .1, x + out * (lean + .15), y + w / 2 + .1);
+      return {
+        foot: f, solid: true, top: [x, y, h + .7],
+        bake() {
+          for (const s of [-1, 1]) capsule(Q(s * w / 2, 0), Q(s * w / 2, h), .07, .06, () => wood, 'solid');
+          capsule(Q(-w / 2 - .12, h - .08), Q(w / 2 + .12, h - .08), .08, .08, () => wood, 'solid');
+          // the cloth so far: woven from the top beam down, with a coloured band
+          const top = h - .2, cz = h - .95;
+          for (let z = cz; z <= top; z += .035) for (let a = -w / 2 + .1; a <= w / 2 - .1; a += .035) {
+            const k = (Math.abs(z - (top - .25)) < .07 ? band : cloth);
+            plot(...Q(a, z, lean * (1 - z / h) + .01), rampOf(k)[clamp(Math.floor(2.6 + (hash(a * 30, z * 30) - .5) * 1.2), 0, 4)]);
+          }
+          // warp threads, then the weights they hang from, and the shed rod across them
+          for (let a = -w / 2 + .14; a <= w / 2 - .14; a += .09) {
+            capsule(Q(a, cz), Q(a, .5), .012, .012, () => warp, 'solid');
+          }
+          for (let a = -w / 2 + .2; a <= w / 2 - .2; a += .2) sphere(...Q(a, .42, lean * (1 - .42 / h) + .02), .07, weight, 'solid');
+          capsule(Q(-w / 2, 1.2), Q(w / 2, 1.2), .03, .03, () => wood, 'solid');
+          for (let z = .3; z < h; z += .4) castShadow(...Q(0, z), .3);
+        },
+      };
+    },
+
+    /* a hand mill: a broad lower stone and an upper stone with a peg to turn it; `turning` turns it, and a little
+       flour lies beside it */
+    quern(e) {
+      const [x, y] = e.at, r = e.r || .3, stone = col(e.color, '#8e8a82'), upper = shade(stone, 1.08), wood = col('#6e5038');
+      return {
+        foot: circle(x, y, r + .05), solid: true, top: [x, y, .9],
+        bake() {
+          capsule([x, y, .06], [x, y, .14], r + .07, r + .07, () => stone, 'solid');
+          sphere(x + r + .12, y + .1, .03, .12, col('#e8e0d0'), 'solid'); // flour
+          castShadow(x, y, .15, r + .05);
+        },
+        paint(t) {
+          capsule([x, y, .24], [x, y, .3], r, r, () => upper, 'solid');
+          const a = e.turning ? Math.floor(t * 10) / 10 * 4 : .7;
+          capsule([x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6, .34], [x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6, .5], .04, .035, () => wood, 'solid');
+        },
+      };
+    },
+
+    /* a clay oven (a tabun): a low dome with an opening at the front, embers glowing in it when `lit` */
+    oven(e) {
+      const [x, y] = e.at, r = e.r || .6, clay = col(e.color, '#a8744e'), dark = col('#3a2a22'), wood = col('#6a4c36');
+      const fx = r * .62, fy = r * .62; // the opening faces the viewer
+      return {
+        foot: circle(x, y, r), solid: true, top: [x, y, r + 1],
+        bake() {
+          capsule([x, y, .05], [x, y, r * .5], r, r * .8, () => clay, 'rough');
+          sphere(x, y, r * .78, r * .5, clay, 'rough');
+          sphere(x + fx, y + fy, r * .28, r * .26, dark, 'solid');
+          capsule([x + r + .1, y - r * .6, .06], [x + r + .5, y - r * .3, .06], .05, .05, () => wood, 'rough'); // firewood
+          capsule([x + r + .15, y - r * .4, .14], [x + r + .55, y - r * .7, .12], .05, .05, () => wood, 'rough');
+          for (let z = .2; z < r; z += .2) castShadow(x, y, z, r * .8);
+        },
+        paint(t) {
+          if (!e.lit) return;
+          const f = Math.floor(t * 5);
+          glowDot(x + fx * 1.08, y + fy * 1.08, r * .22, r * .14, hash(f, 2) > .5 ? [214, 96, 44] : [236, 128, 56]);
+        },
+      };
+    },
+
+    /* a low table, with bowls and a loaf on it unless `things: false` */
+    lowtable(e) {
+      const f = rect(e.from[0], e.from[1], e.to[0], e.to[1]), h = e.height || .45, wood = col(e.wood, '#8a6a48');
+      const clay = col('#b4825a'), bread = col('#c49660');
+      return {
+        foot: f, solid: true, top: [...mid(f), h + .8],
+        bake() {
+          for (const [px, py] of [[f.x0, f.y0], [f.x1, f.y0], [f.x0, f.y1], [f.x1, f.y1]]) {
+            const qx = px + (px > f.x0 ? -.12 : .12), qy = py + (py > f.y0 ? -.12 : .12);
+            box(qx - .06, qy - .06, 0, qx + .06, qy + .06, h - .08, wood, px * 2 + py);
+          }
+          box(f.x0, f.y0, h - .08, f.x1, f.y1, h, wood, 5);
+          if (e.things !== false) {
+            const [mx, my] = mid(f);
+            capsule([mx - .25, my - .1, h + .03], [mx - .25, my - .1, h + .1], .17, .2, () => clay, 'solid');
+            capsule([mx + .25, my + .15, h + .03], [mx + .25, my + .15, h + .08], .13, .15, () => shade(clay, .9), 'solid');
+            sphere(mx + .1, my - .25, h + .08, .14, bread, 'solid');
+          }
+          shadowOf(f, .1, h);
+        },
+      };
+    },
+
+    /* a wooden ladder leaning on a wall, up to the roof: `at` its foot, `along` the wall, `out` the room's side */
+    ladder(e) {
+      const [x, y] = e.at, alongX = (e.along || 'x') === 'x', h = e.height || 3, out = e.out || 1, wood = col(e.wood, '#7a5a3e'), lean = .8;
+      const Q = (a, z) => alongX ? [x + a, y + out * lean * (1 - z / h), z] : [x + out * lean * (1 - z / h), y + a, z];
+      const f = alongX ? rect(x - .35, y, x + .35, y + out * (lean + .1)) : rect(x, y - .35, x + out * (lean + .1), y + .35);
+      return {
+        foot: f, solid: true, top: [x, y, h + .5],
+        bake() {
+          for (const s of [-.25, .25]) capsule(Q(s, 0), Q(s, h + .2), .04, .04, () => wood, 'solid');
+          for (let z = .35; z < h; z += .38) capsule(Q(-.25, z), Q(.25, z), .03, .03, () => wood, 'solid');
+          for (let z = .3; z < h; z += .5) castShadow(...Q(0, z), .15);
         },
       };
     },
@@ -344,14 +548,61 @@ window.TableauProps = (() => {
        and cherubim (the temple, 1 Kings 6:29–30) */
     wall(e) {
       const [ax, ay] = e.from, [bx, by] = e.to, h = e.height || 3;
-      const c = col(e.color, e.style === 'stone' ? '#bdb29c' : e.style === 'gold' ? '#b08a3e' : '#7d6248');
+      const c = col(e.color, { stone: '#bdb29c', gold: '#b08a3e', plaster: '#e4d8c0', rubble: '#a99a82' }[e.style] || '#7d6248');
       const alongX = Math.abs(bx - ax) >= Math.abs(by - ay), lo = alongX ? Math.min(ax, bx) : Math.min(ay, by), hi = alongX ? Math.max(ax, bx) : Math.max(ay, by);
       const line = alongX ? ay : ax, t = e.thick || .24;
-      const span = (a0, a1, z0, z1, cc, seed, out = 0) => alongX ? box(a0, line - t / 2 - out, z0, a1, line + t / 2 + out, z1, cc, seed)
-        : box(line - t / 2 - out, a0, z0, line + t / 2 + out, a1, z1, cc, seed);
+      // which side is outdoors: the far side for a wall on a back edge, unless `outside` says (-1 or 1)
+      const outside = e.outside || (line <= 0 ? -1 : 1);
+      const rough = e.style === 'plaster' ? .4 : 1.3;
+      const span = (a0, a1, z0, z1, cc, seed, out = 0) => alongX ? box(a0, line - t / 2 - out, z0, a1, line + t / 2 + out, z1, cc, seed, rough)
+        : box(line - t / 2 - out, a0, z0, line + t / 2 + out, a1, z1, cc, seed, rough);
+      // a slab from depth d0 to d1 across the wall (0 is the outdoor face, t the room's)
+      const layer = (a0, a1, d0, d1, z0, z1, cc, seed) => {
+        const p = line + outside * (t / 2 - d0), q = line + outside * (t / 2 - d1);
+        if (alongX) box(a0, Math.min(p, q), z0, a1, Math.max(p, q), z1, cc, seed); else box(Math.min(p, q), a0, z0, Math.max(p, q), a1, z1, cc, seed);
+      };
       const f = alongX ? rect(lo, line - t / 2, hi, line + t / 2) : rect(line - t / 2, lo, line + t / 2, hi);
+      // openings: { kind: 'window' | 'door' | 'niche', at (where it starts along the wall), width, sill, height }
+      const holes = (e.openings || []).map(o => {
+        const kind = o.kind || (o.sill === 0 ? 'door' : 'window'), sill = o.sill ?? { door: 0, niche: 1.1, window: 1.3 }[kind];
+        const width = o.width || { door: 1.2, niche: .5, window: .8 }[kind], height = o.height || { door: 2.1, niche: .5, window: .9 }[kind];
+        return { ...o, kind, a0: o.at, a1: o.at + width, z0: sill, z1: Math.min(h, sill + height) }; // no higher than the wall
+      });
+      // the parts of a block of wall that are not openings
+      const pieces = (a0, a1, z0, z1) => {
+        let out = [[a0, a1, z0, z1]];
+        for (const o of holes) {
+          const next = [];
+          for (const [b0, b1, c0, c1] of out) {
+            if (o.a1 <= b0 || o.a0 >= b1 || o.z1 <= c0 || o.z0 >= c1) { next.push([b0, b1, c0, c1]); continue; }
+            if (o.a0 > b0) next.push([b0, o.a0, c0, c1]);
+            if (o.a1 < b1) next.push([o.a1, b1, c0, c1]);
+            const m0 = Math.max(b0, o.a0), m1 = Math.min(b1, o.a1);
+            if (o.z0 > c0) next.push([m0, m1, c0, o.z0]);
+            if (o.z1 < c1) next.push([m0, m1, o.z1, c1]);
+          }
+          out = next;
+        }
+        return out.filter(([b0, b1, c0, c1]) => b1 - b0 > .01 && c1 - c0 > .01);
+      };
+      const block = (a0, a1, z0, z1, cc, seed, out = 0) => { for (const [b0, b1, c0, c1] of pieces(a0, a1, z0, z1)) span(b0, b1, c0, c1, cc, seed, out); };
+      const P = (a, z, d) => { const o = line + outside * (t / 2 - d); return alongX ? [a, o, z] : [o, a, z]; };
+      const wood = col(e.wood, '#6e5038'), sky = col(e.sky, '#f6e9c8');
+      // windows (and doors with `beam: true`) let daylight in: tableau.js reads these when the scene has a sun
+      const windows = holes.filter(o => o.kind === 'window' ? o.beam !== false : o.kind === 'door' && o.beam).map(o => ({
+        id: o.id, on: o.on, quad: [P(o.a0, o.z0, t), P(o.a1, o.z0, t), P(o.a1, o.z1, t), P(o.a0, o.z1, t)],
+        normal: alongX ? [0, -outside] : [-outside, 0],
+      }));
+      // what you walk around: the wall in pieces, with a gap at each open doorway
+      const gaps = holes.filter(o => o.kind === 'door' && !o.shut).sort((p, q) => p.a0 - q.a0);
+      const feet = [];
+      let from = lo;
+      for (const o of [...gaps, { a0: hi, a1: hi }]) {
+        if (o.a0 > from + .01) feet.push(alongX ? rect(from, line - t / 2, o.a0, line + t / 2) : rect(line - t / 2, from, line + t / 2, o.a0));
+        from = Math.max(from, o.a1);
+      }
       return {
-        foot: f, solid: true, top: [...mid(f), h + .6],
+        foot: f, feet, solid: true, top: [...mid(f), h + .6], windows,
         bake() {
           if (e.style === 'gold') {
             span(lo, hi, 0, h, c, line);
@@ -359,12 +610,57 @@ window.TableauProps = (() => {
           } else if (e.style === 'stone') {
             for (let z = 0, row = 0; z < h - .01; z += .5, row++) {
               for (let a = lo - (row % 2) * .55; a < hi; a += 1.1) {
-                span(Math.max(lo, a + .02), Math.min(hi, a + 1.08), z + .02, Math.min(h, z + .5), shade(c, .9 + hash(a, z) * .18), a + z);
+                block(Math.max(lo, a + .02), Math.min(hi, a + 1.08), z + .02, Math.min(h, z + .5), shade(c, .9 + hash(a, z) * .18), a + z);
               }
             }
+          } else if (e.style === 'plaster') {
+            // smooth lime plaster, a little uneven, with a darker band along the foot where it meets the floor
+            block(lo, hi, 0, h, c, line * 3);
+            block(lo, hi, 0, .28, shade(c, .8), 4, .015);
+          } else if (e.style === 'rubble') {
+            // rough fieldstones of every size in a mud mortar, the courses a little uneven
+            block(lo, hi, 0, h, shade(c, .72), 2);
+            for (let z = 0, row = 0; z < h - .05; row++) {
+              const ch = .26 + hash(row, 3) * .14;
+              for (let a = lo + hash(row, 9) * .3 - .3; a < hi; ) {
+                const len = .3 + hash(a * 7, row) * .5;
+                block(Math.max(lo, a + .03), Math.min(hi, a + len - .03), z + .03, Math.min(h, z + ch - .02),
+                  shade(c, .84 + hash(a, row + 5) * .3), a + row, .01 + hash(row, a) * .025);
+                a += len;
+              }
+              z += ch;
+            }
           } else {
-            for (let a = lo; a < hi - .05; a += .5) span(a, Math.min(hi, a + .47), 0, h - .02 - hash(a, 2) * .08, shade(c, .84 + hash(a, 1) * .26), a * 3);
-            span(lo, hi, h - .4, h - .2, shade(c, .8), 9, .04);
+            for (let a = lo; a < hi - .05; a += .5) block(a, Math.min(hi, a + .47), 0, h - .02 - hash(a, 2) * .08, shade(c, .84 + hash(a, 1) * .26), a * 3);
+            block(lo, hi, h - .4, h - .2, shade(c, .8), 9, .04);
+          }
+          for (const o of holes) {
+            const w = o.a1 - o.a0, sh = o.z1 - o.z0;
+            if (o.kind === 'niche') {
+              // a recess in the wall: a darker back, half the wall deep
+              layer(o.a0, o.a1, 0, t * .5, o.z0, o.z1, shade(c, .62), 7);
+              continue;
+            }
+            if (o.shut) {
+              // a door that is shut: upright planks filling the doorway
+              for (let a = o.a0, n = 0; a < o.a1 - .01; a += .3, n++) layer(a, Math.min(o.a1, a + .29), t * .3, t * .7, 0, o.z1, shade(wood, .92 + hash(n, 4) * .2), n);
+              layer(o.a0, o.a1, t * .3, t * .76, o.z1 * .25, o.z1 * .25 + .1, shade(wood, .8), 12);
+              layer(o.a0, o.a1, t * .3, t * .76, o.z1 * .75, o.z1 * .75 + .1, shade(wood, .8), 13);
+            }
+            // what shows through: daylight (it gives light, so the night or the room's shade doesn't darken it)
+            else if (o.fill !== false) glowing(() => layer(o.a0, o.a1, 0, .02, o.z0, o.z1, o.sky ? col(o.sky) : sky, 5));
+            if (o.z1 < h - .1) layer(o.a0 - .14, o.a1 + .14, -.02, t + .04, o.z1, o.z1 + .16, wood, 6); // a wooden lintel
+            if (o.kind === 'window') {
+              layer(o.a0 - .06, o.a1 + .06, t * .2, t + .06, o.z0 - .06, o.z0, shade(c, .9), 8); // the sill
+              // a lattice of wooden bars, as small houses had before glass
+              if (o.lattice !== false) for (let k = 1; k < Math.round(w / .26); k++) {
+                const a = o.a0 + k * w / Math.round(w / .26);
+                layer(a - .03, a + .03, t * .35, t * .55, o.z0, o.z1, wood, 9);
+              }
+              if (o.lattice !== false && sh > .7) layer(o.a0, o.a1, t * .35, t * .55, o.z0 + sh / 2 - .03, o.z0 + sh / 2 + .03, wood, 10);
+            } else if (o.threshold !== false) {
+              layer(o.a0, o.a1, -.04, t + .06, 0, .06, shade(c, .78), 11);
+            }
           }
           shadowOf(f, 0, h);
         },
@@ -620,6 +916,7 @@ window.TableauProps = (() => {
       add([x, y, top], c1, .04 * k, .04 * k, () => pal.staff);
       add(c1, c2, .04 * k, .04 * k, () => pal.staff);
     }
+    return hand; // the right hand, where a carried lamp goes
   }
 
   return { types, col, shade, rect, circle, distance, nearest, robed };
