@@ -4,7 +4,7 @@ An advent calendar of small interactive pixel scenes from the Christmas story, o
 
 **Play it:** https://calebsylvest.github.io/advent-tableaus/
 
-New scenes are added through December, so some doors say "coming" until their scene is built.
+The calendar is a road at night from the temple in Jerusalem to the stable in Bethlehem, with a lamp for each day. An open day lights its lamp and the road up to it; the places along the way light their windows as their days open. New scenes are added through December, so an open day without its scene yet says "coming".
 
 ## Run it locally
 Requires [Node.js](https://nodejs.org/); there is nothing to install.
@@ -18,7 +18,7 @@ node serve.mjs
 Then open http://127.0.0.1:5310/ (set `PORT` to change it). Any static file server works, served from the root or from a subfolder: every path in the site is relative.
 
 ## The date lock and preview
-Door N opens on N December (`year` in `days.js`) at midnight in the viewer's time zone. Before then it shows "opens 1 Dec", and its scene page sends you back to the calendar.
+Door N opens on N December (`year` in `days.js`) at midnight in the viewer's time zone. Before then its lamp is dark and its number says "Opens 1 Dec", and its scene page sends you back to the calendar.
 
 - **Preview** (every door open): add `?preview=1`, e.g. http://127.0.0.1:5310/?preview=1, or set `preview: true` in `days.js`. Off by default.
 - **Pretend it's another day** (to check the lock): add `?today=2026-12-01`.
@@ -35,14 +35,15 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 ## Files
 | File | What |
 |---|---|
-| `index.html` | The calendar: 25 doors |
+| `index.html` | The calendar page |
+| `calendar.js` | The calendar's picture (the road, the places, the lamps, drawn in code) and its 25 day links |
 | `days.js` | The 25 days: title, reference, and the scene folder once built (`scene: null` until then) |
 | `advent.js` | The date lock and preview rules, shared by the calendar and the scenes |
 | `DAYS.md` | The list of days in story order, with a line on each |
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture |
 | `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, reset |
-| `tableau.css` | Page style for the calendar and the scenes |
+| `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
 | `scripts/next-day.mjs` | Prints the next day to build |
 | `SCENES.md` | How to add a day |

@@ -52,30 +52,54 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
   #story { width: 100%; font-size: 14px; }
 }
 
-/* ---------- the calendar ---------- */
-.calendar { max-width: 640px; margin: 0 auto; padding: max(36px, env(safe-area-inset-top)) 16px 40px; }
-.calendar h1 { font: inherit; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-.calendar > p { color: var(--muted); margin: 0 0 20px; }
-.note { color: var(--gold); margin: 0 0 16px; }
-.note a { color: inherit; }
-.doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.door {
-  aspect-ratio: 3 / 4; display: flex; flex-direction: column; justify-content: space-between; padding: 8px;
-  border: 1px solid var(--line); border-radius: 3px; background: var(--door); color: var(--muted); text-decoration: none; min-width: 0;
+/* ---------- the calendar: a road at night with a lamp for each day (calendar.js draws it) ---------- */
+.calendar {
+  max-width: 980px; margin: 0 auto; display: grid; gap: 20px; justify-items: center;
+  padding: max(32px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
 }
-.door .n { font-size: 20px; line-height: 1; color: var(--ink); opacity: .55; }
-.door small { font: inherit; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
-a.door { border-color: var(--gold); color: var(--ink); background: #241f22; }
-a.door .n { color: var(--gold); opacity: 1; }
-a.door:hover, a.door:focus-visible { background: var(--gold); color: var(--paper); outline: none; }
-a.door:hover .n, a.door:focus-visible .n { color: var(--paper); }
-.door.coming { border-style: dashed; }
-.door.locked { background: transparent; }
-.credits { color: var(--muted); margin-top: 28px; font-size: 11px; }
+.intro { width: 100%; max-width: 540px; }
+.calendar h1 { font: inherit; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.intro > p { color: var(--muted); margin: 0 0 14px; }
+.note { color: var(--gold) !important; }
+.note a { color: inherit; }
+/* the newest open day, with a way in */
+.today:empty { display: none; }
+p.today { display: grid; gap: 4px; margin: 18px 0; padding: 12px 14px; border: 1px solid var(--line); border-left: 2px solid var(--gold); color: var(--ink); }
+.today small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.today b { font-size: 14px; font-weight: 400; }
+.today a.enter { justify-self: start; margin-top: 6px; color: var(--paper); background: var(--gold); text-decoration: none; padding: 5px 10px 6px; box-shadow: inset 0 -2px 0 #a8873f; }
+.today a.enter::after { content: ' →'; }
+.today a.enter:hover, .today a.enter:focus-visible { background: #f0d18a; outline: none; }
+.credits { font-size: 11px; color: var(--muted); margin: 0; width: 100%; max-width: 540px; }
 .credits a { color: inherit; }
-@media (max-width: 480px) {
-  .doors { gap: 6px; }
-  .door { padding: 6px; }
-  .door .n { font-size: 17px; }
-  .door small { font-size: 9.5px; }
+.journey { position: relative; width: 100%; max-width: 540px; }
+.journey canvas { width: 100%; height: auto; cursor: default; touch-action: manipulation; }
+/* a day: a 44px target centred just above its lamp, holding a small key cap with the number */
+.doors { list-style: none; margin: 0; padding: 0; }
+.doors li { position: absolute; width: 0; height: 0; }
+.door {
+  position: absolute; left: -22px; top: -40px; width: 44px; height: 40px; display: flex; justify-content: center; align-items: flex-start;
+  text-decoration: none; outline: none; -webkit-tap-highlight-color: transparent;
+}
+.below .door { top: 6px; } /* just past a turn: the cap sits right under its lamp */
+.door .n {
+  min-width: 20px; padding: 1px 4px 2px; text-align: center; font-size: 11px; line-height: 14px;
+  color: #1c1b19; background: #eee8da; border: 1px solid #1c1b19; box-shadow: inset 0 -2px 0 #b9b1a8;
+}
+a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
+.door.coming .n { background: #2a2a3a; color: var(--ink); border-color: #6c6a7c; box-shadow: none; }
+.door.locked .n { background: rgba(18, 23, 38, .72); color: #6e7389; border-color: #333a52; box-shadow: none; }
+.door.today .n { background: var(--gold); box-shadow: inset 0 -2px 0 #a8873f, 0 0 0 3px rgba(226, 189, 106, .25); animation: today 2.4s ease-in-out infinite; }
+.door:focus-visible .n { outline: 2px solid var(--gold); outline-offset: 2px; }
+@keyframes today { 50% { box-shadow: inset 0 -2px 0 #a8873f, 0 0 0 6px rgba(226, 189, 106, .08); } }
+@media (prefers-reduced-motion: reduce) { .door.today .n { animation: none; } a.door:hover .n { transform: none; } }
+.tag {
+  position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; font-size: 11px; line-height: 15px;
+  padding: 1px 6px 2px; color: #1c1b19; background: #eee8da; border: 1px solid #1c1b19; box-shadow: inset 0 -2px 0 #b9b1a8;
+}
+.tag[hidden] { display: none; }
+@media (min-width: 860px) {
+  .calendar { grid-template-columns: minmax(240px, 300px) 540px; align-items: start; gap: 48px; justify-content: center; }
+  .intro { position: sticky; top: 40px; }
+  .credits { grid-column: 2; }
 }
