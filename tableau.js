@@ -306,7 +306,9 @@
     const hover = pointerAt && labelAt(pointerAt[0], pointerAt[1]);
     if (hover) return hover;
     if (tapLabel && clock < tapUntil && tapLabel.seen()) return tapLabel;
-    if (me.mode !== 'walk') return null;
+    // names of things you stand near show only once you have started walking, so none shows on load (Caleb, 30 Nov
+    // 2026: Day 4 starts beside the chest and showed "Chest" at once); hover and tap still name things from the start
+    if (me.mode !== 'walk' || !hasMoved) return null;
     let best = null, bestD = Infinity;
     for (const b of labels) {
       if (!b.seen()) continue;

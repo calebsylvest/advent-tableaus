@@ -95,8 +95,9 @@ window.TABLEAU = {
         t.pose('kneel');
       } else t.walkTo(MAT[0], MAT[1]);
     }
-    // as he gives the name, it shows in light above him, and the light brightens
-    if (s.knelt && !s.named && showing(VERSES.jesus)) { s.named = t.time; t.light('angel', 1.25, 1.5); }
+    // as he gives the name, it shows in light above him, and the light brightens: once the page with the name is on
+    // screen, not before (Caleb, 30 Nov 2026)
+    if (s.knelt && !s.named && showing(VERSES.jesus) && onPage('JESUS')) { s.named = t.time; t.light('angel', 1.25, 1.5); }
     if (s.named && !s.namedEnd && !showing(VERSES.jesus)) s.namedEnd = t.time;
     if (s.named) {
       nameInLight.show(t, t.time - s.named, s.namedEnd ? s.namedEnd - s.named : Infinity);
@@ -108,6 +109,8 @@ window.TABLEAU = {
 };
 
 const showing = text => { const n = document.querySelector('#story .sr'); return !!n && n.textContent === text; };
+// the page of the story box on screen holds this text (a long line pages, and the name is on its last page)
+const onPage = text => { const n = document.querySelector('#story p'); return !!n && n.textContent.includes(text); };
 
 function kneel(t) {
   if (t.state.knelt) return;

@@ -56,9 +56,10 @@ const MARY_HOUSE = {
 };
 // ---- end of the house ----
 
-// the way the light comes: in at the gateway, across the courtyard, in at the door, and to her
+// the way the light comes: in at the gateway, across the courtyard, in at the door, and to stand inside it, to the
+// right of her and further back, so from the viewer's side he never stands in front of her (Caleb, 30 Nov 2026)
 const KNEEL = [QUERN[0] - .75, QUERN[1]];
-const WAY = [[3.1, -3.2], [3.1, -.7], [1.5, -.7], [.5, -.7], [.25, .35]];
+const WAY = [[3.1, -3.2], [3.1, -.7], [1.5, -.7], [.5, -.7], [.45, -1.9]];
 const ANGEL = [WAY[0][0], WAY[0][1], 1.1];
 
 window.TABLEAU = {
