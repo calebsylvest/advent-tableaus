@@ -1,6 +1,6 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
-// It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box and reset.
+// It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box, replay and, for a scene that has it, sound (sound.js).
 // Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
 // player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks. Later: floors made of
@@ -17,6 +17,15 @@
   const COARSE = matchMedia('(pointer: coarse)').matches;
   const owner = new Uint8Array(W * H), prevZ = new Float32Array(W * H), frameZ = new Float32Array(W * H);
   const KIND_STONE = 1, KIND_SOIL = 2, KIND_FLAT = 4;
+  // sound (sound.js), for a scene that asks for it: footsteps, a blip as a page of the story comes in, a click when
+  // you turn one, a tick when a name tag shows; the scene adds its own moments with t.sound and t.loop
+  const SOUND = SC.sound && window.TableauSound || null, SFX = SC.sound || {};
+  let soundAt = {};
+  const sfx = (name, gap, opts) => { // at most one `name` every `gap` seconds
+    if (!SOUND || clock - (soundAt[name] ?? -1e9) < gap) return;
+    soundAt[name] = clock;
+    SOUND.play(name, opts);
+  };
 
   /* ---------- ground ---------- */
   const GD = SC.ground || {}, HALF = GD.half || 9.7;
@@ -270,6 +279,10 @@
       hopTo(p.ride.seat, () => { me.mode = 'ride'; me.riding = p; p.ride.start(); });
     },
     walkTo(x, y) { goTo(x, y, null); },
+    // a sound for a moment (sound.js: 'whoosh', 'shimmer', ...) and a loop on or off ('fire'); silent in a scene
+    // without `sound`, before the first key, click or tap, and while muted
+    sound(name, opts) { if (SOUND) SOUND.play(name, opts); },
+    loop(name, on = true) { if (SOUND) SOUND.loop(name, on); },
   };
 
   /* ---------- labels ---------- */
@@ -451,6 +464,9 @@
     for (const k in api.state) delete api.state[k];
     for (const z of zones) z.inside = false;
     for (const u of uses.values()) u.inside = false;
+    // the scene's loops stop; its ambience (a loop, kept barely there) carries on from the first key, click or tap
+    if (SOUND) { SOUND.stopAll(); if (SFX.ambience) SOUND.loop(SFX.ambience); }
+    soundAt = {};
     if (SC.start) SC.start(api);
   }
 
@@ -492,7 +508,10 @@
     me.moving = true;
     me.pose = null;
     me.yaw = Math.atan2(dy, dx);
+    const stride = Math.floor(me.walk / (2 * Math.PI));
     me.walk += dt * 10;
+    // a soft footstep every other step (a stride is two), on the scene's floor
+    if (Math.floor(me.walk / (2 * Math.PI)) !== stride) sfx('step', .2, { floor: SFX.floor || 'stone' });
   }
   function update(dt) {
     clock += dt;
@@ -802,7 +821,7 @@
       if (shownLabel) { labelNode.hidden = true; shownLabel = null; }
       return;
     }
-    if (b !== shownLabel) { labelNode.textContent = b.text; labelNode.hidden = false; shownLabel = b; }
+    if (b !== shownLabel) { labelNode.textContent = b.text; labelNode.hidden = false; shownLabel = b; sfx('tick', .15); }
     let x, y;
     if (b.prop) {
       const p = project(...b.prop.top);
@@ -856,8 +875,9 @@
     keyCap(cx + 7, top + 13, 11, 'D', gone);
   }
 
-  /* ---------- the page: back arrow and reset, the story box under the scene, the day and title ---------- */
-  // Laid out as Caleb drew it for Day 1 (29 Nov 2026): a back arrow top left, reset top right, the scene raised,
+  /* ---------- the page: back arrow and replay, the story box under the scene, the day and title ---------- */
+  // Laid out as Caleb drew it for Day 1 (29 Nov 2026): a back arrow top left, replay top right (it read "reset"
+  // until Caleb renamed it, 30 Nov 2026; a scene with sound has its speaker beside it), the scene raised,
   // the story centred under it in a box two lines high, and "DAY 1 · LUKE 1:8–13" over the title, bottom left.
   const title = ENTRY ? ENTRY.title : SC.caption || SC.title || '';
   document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent tableaus';
@@ -866,8 +886,25 @@
   nav.id = 'chrome';
   nav.innerHTML = '<a class="back" aria-label="Back to the calendar" title="Calendar">'
     + '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
-    + '</a><button type="button" id="reset">reset</button>';
+    + '</a><span class="tools"><button type="button" id="reset" aria-label="Replay the scene">replay</button></span>';
   nav.firstChild.href = '../../' + (AD ? AD.search : ''); // keeps ?preview=1 on the way back
+  // a scene with sound gets a speaker beside "replay": a toggle, remembered (sound.js keeps it)
+  if (SOUND) {
+    const px = rs => rs.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+    const speaker = px([[1, 4, 2, 4], [3, 3, 1, 6], [4, 2, 1, 8], [5, 1, 1, 10]]);
+    const waves = px([[7, 4, 1, 1], [8, 5, 1, 2], [7, 7, 1, 1], [9, 2, 1, 1], [10, 3, 1, 6], [9, 9, 1, 1]]);
+    const cross = px([[7, 3, 1, 1], [8, 4, 1, 1], [9, 5, 1, 1], [10, 6, 1, 1], [11, 7, 1, 1], [11, 3, 1, 1], [10, 4, 1, 1], [8, 6, 1, 1], [7, 7, 1, 1]]);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'sound';
+    button.setAttribute('aria-label', 'Sound');
+    button.innerHTML = `<svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${speaker}<g class="on">${waves}</g><g class="off">${cross}</g></svg>`;
+    const show = m => { button.setAttribute('aria-pressed', String(!m)); button.title = m ? 'Sound off' : 'Sound on'; };
+    show(SOUND.muted);
+    SOUND.onMute(show);
+    button.addEventListener('click', () => { SOUND.muted = !SOUND.muted; });
+    nav.lastChild.prepend(button);
+  }
   const storyBox = document.createElement('div');
   storyBox.id = 'story';
   storyBox.innerHTML = '<p aria-hidden="true"></p><span class="more" aria-hidden="true">▼</span><span class="sr" role="status" aria-live="polite"></span>';
@@ -934,13 +971,15 @@
   function turnPage() {
     const it = story.item;
     if (!canTurn()) return false;
+    sfx('click', .08);
+    soundAt.blip = clock; // the click stands for the page coming in: no blip on top of it
     if (it.page < it.pages.length - 1) { it.page++; it.pageAt = clock; }
     else { story.item = null; storyStep(); }
     renderStory();
     return true;
   }
   storyBox.addEventListener('click', () => { turnPage(); canvas.focus({ preventScroll: true }); });
-  let shownStory = null, shownHint = null;
+  let shownStory = null, shownHint = null, blipped = null;
   function renderStory() {
     const it = story.item, more = canTurn(), hint = it ? '' : hintText();
     const key = it ? 'p' + it.text + '|' + it.page + '|' + more : 'h' + hint;
@@ -953,6 +992,10 @@
     if (!it && hint !== shownHint) liveNode.textContent = hint;
     shownHint = it ? null : hint;
     if (turned) { storyText.classList.remove('turn'); void storyText.offsetWidth; storyText.classList.add('turn'); }
+    // a quiet blip as each page comes in (once a page, not again when the window resizes)
+    const pageKey = it ? it.text + '|' + it.page : null;
+    if (pageKey && pageKey !== blipped) sfx('blip', .35);
+    blipped = pageKey;
   }
   function repaginate() {
     const it = story.item;

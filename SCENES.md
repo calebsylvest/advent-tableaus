@@ -26,12 +26,13 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 ## How every scene behaves
 Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtime (`tableau.js`) does all of this; a scene only marks its hooks.
 
-1. **How to walk, at the start.** W/A/S/D key caps sit under the player when the scene loads; on a touch screen a "tap to walk" cap shows instead. Both fade out on the first move: a key, a click or a tap. Reset brings them back. Nothing to write in the scene.
+1. **How to walk, at the start.** W/A/S/D key caps sit under the player when the scene loads; on a touch screen a "tap to walk" cap shows instead. Both fade out on the first move: a key, a click or a tap. Replay brings them back. Nothing to write in the scene.
 2. **The guide arrow.** The scene's one interaction (the altar, the middle of the field, the manger) has the yellow arrow over it from the moment the scene loads, and the arrow goes once it has been triggered. Mark that hook `guide: true` and give it `done: t => !!t.state.<flag>`. There is one guide per scene.
 3. **Walk in, no click.** Walking into a hook triggers it: a zone hook when you enter its zone, a prop hook when you come within its `reach`. No key or click is needed. Space, clicking and tapping still work as extras, so a phone can tap from anywhere. Once a hook's `done` is true it stops showing its arrow and prompt and stops firing. A zone guide's arrow points at the zone's centre (its tip is that exact pixel), so keep the zone small (radius under 1) when the spot matters, or walk the player onto the centre with `t.walkTo` when it fires, as Day 3 does.
 4. **Labels name things.** Set by Caleb on 29 Nov 2026. A prop with `label` (and a seen light with `label`) shows its name in a small tag just above it while the mouse is over it, while the player stands near it (once they have started walking: no label shows on load, Caleb, 30 Nov 2026), or for a moment after a tap. Labels never draw the yellow arrow and never fire anything: a hook still fires on walk-in, and its label can show at the same time. Label the few things a visitor would ask about; leave out walls, posts and floor.
-5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and reset at the top right; the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box, wrapped so no word sits alone on the last line: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
+5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and "replay" at the top right (it starts the scene over, as R does; it read "reset" until Caleb renamed it on 30 Nov 2026); the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. A scene with sound (7, below) has a speaker beside "replay". On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box, wrapped so no word sits alone on the last line: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
 6. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
+7. **Sound** (trying it on Day 1 first: Caleb, 30 Nov 2026, "yes, try it on Day 1"). Small sounds made in code with Web Audio (`sound.js`), no audio files and no music. A scene turns it on with `sound: { floor, ambience }` and adds `<script src="../../sound.js"></script>` before `tableau.js` in its `index.html`. The runtime then plays a soft footstep every other step on the scene's `floor` (`'stone'`, `'gold'`, `'wood'` or `'earth'`), a quiet blip as each page of the story comes in, a tiny click when you turn a page (▼), and a faint tick when a name tag shows; `ambience` is a loop kept barely there (`'lamp'`: a faint crackle). The scene plays its own moments with `t.sound(name)` (`'whoosh'`, a fire catching; `'shimmer'`, a light appearing) and `t.loop(name, on)` (`'fire'`, a low crackle while something burns). Nothing plays on load: the sound starts with the first key, click or tap. The speaker at the top right mutes it, and the browser remembers that. Muting, or hiding the tab, stops every loop; replay stops the scene's loops. Keep sounds rare and soft.
 
 ## The grid
 The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.
@@ -63,6 +64,7 @@ window.TABLEAU = {
   view: { zoom: 1.3, originY: 30, shadowX: .7, shadowY: -.45 }, // zoom 1.3 with ground.half 7.4 for a room
   page: { bg: '#131521', ink: '#ece4d2', muted: '#958f9e' },     // page and caption colours
   stars: 4,                             // stars per thousand sky pixels; 0 indoors
+  sound: { floor: 'gold', ambience: 'lamp' }, // optional: sound (see "How every scene behaves", 7)
 
   ground: { base: 'flat', color: '#8f7552', half: 7.4, patches: [ … ] },
   light: { ambient: [.42, .38, .55], lights: [ … ] },
@@ -72,7 +74,7 @@ window.TABLEAU = {
 
   hint: (t, touch) => '…',  // optional: the line in the story box once you've started walking, when no verse is showing
   tapSky: t => {},          // optional: a tap on the sky above the place
-  start(t) {},              // optional: runs at load and on every reset
+  start(t) {},              // optional: runs at load and on every replay
   update(t, dt) {},         // optional: runs every frame
 };
 ```
@@ -113,7 +115,7 @@ light: {
 ```
 Each window throws a faint dithered shaft down to the floor and a brighter patch, the shape of the window, where it lands; a mat lying on the floor takes the patch too, but a figure standing in the way doesn't. `dir` is how far the light travels across the floor for each tile it falls: `[.45, .65]` for a high midday sun (a short patch near the wall), `[1.15, 1.15]` or more for a low evening sun (a long one). It always travels into the room. `strength` (.6) is how bright the shaft and patch are; `color` and `glow` (.7) are a light the runtime adds where each patch lands, so the things around it are lit too; `beam` is the shaft's colour. A window with an `id` can be faded like any light, `t.light('daylight', .35, 4)` (Day 4 dims the main room's window as Elizabeth withdraws); windows without one are `window-1`, `window-2`… in the order they are placed. Several lights may share an id; `t.light` fades them together.
 
-A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Reset puts every light back to its `on` value.
+A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Replay puts every light back to its `on` value.
 
 ### Player
 `style: 'robe'` draws a robed figure; `staff: true` gives it a shepherd's staff. Colours: `robe`, `belt`, `mantle` (the head cloth), `skin`, `feet`, `staff`.
@@ -196,16 +198,18 @@ An opening is never taller than its wall; in a low wall a door is just the gap. 
 | `t.light(id, value, seconds)` | Fades a light |
 | `t.pose(name)` | Holds the player in a pose until they walk again: `'kneel'`; `'beckon'`, both arms raised (Day 3's Zechariah); `'work'`, kneeling with both hands at work before her, moving (Day 5's Mary at the hand mill); `null` to stand |
 | `t.carry('lamp')` | The player holds up a lit clay lamp in the right hand until `t.carry(null)`; `t.hand` is `[x, y, z]` of that hand, for a light to follow (Day 7) |
-| `t.quiet(on)` | Hides the name tags (labels) while the scene shows a bubble of its own over the figures, so the two never overlap: Day 3's "..." and murmurs, Day 6's name in light, Day 7's "?". Reset turns it off |
+| `t.quiet(on)` | Hides the name tags (labels) while the scene shows a bubble of its own over the figures, so the two never overlap: Day 3's "..." and murmurs, Day 6's name in light, Day 7's "?". Replay turns it off |
+| `t.sound(name)` | Plays a sound for a moment: `'whoosh'` (a fire catching), `'shimmer'` (a light appearing). Silent in a scene without `sound`, before the first key, click or tap, and while muted |
+| `t.loop(name, on = true)` | Starts or stops a loop: `'fire'`, a low soft crackle while something burns. Replay stops it |
 | `t.face(x, y)` | Turns the player towards a point |
 | `t.hold(seconds)` | Keeps the player still for a moment |
 | `t.walkTo(x, y)` | Walks the player somewhere, round walls through the doorways if the straight way is blocked |
 | `t.player` | `{ x, y, mode, pose }` |
 | `t.prop(id)` | The prop's description (its fields can be changed, e.g. `burning`) |
-| `t.state` | The scene's own memory; reset clears it |
+| `t.state` | The scene's own memory; replay clears it |
 | `t.time` | Seconds since load |
 
 Make the moment fire once (`if (t.state.done) return;`) and from more than one way in (walking in and a tap), so it works with keys and on a phone.
 
 ## Size
-A scene's own files are 3–9 KB (a house with its furnishings is the larger end); the shared code is about 135 KB uncompressed and loads once. Keep a scene to a few dozen props.
+A scene's own files are 3–9 KB (a house with its furnishings is the larger end); the shared code is about 140 KB uncompressed and loads once, and `sound.js` adds 12 KB for a scene with sound. Keep a scene to a few dozen props.

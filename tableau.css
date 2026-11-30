@@ -39,6 +39,10 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 }
 #chrome a, #chrome button { font: inherit; color: var(--muted); background: none; border: 0; padding: 10px; cursor: pointer; text-decoration: none; }
 #chrome a.back { display: grid; padding: 8px; }
+#chrome .tools { display: flex; align-items: center; }
+/* the speaker (a scene with sound): waves while sound is on, a cross while it is off */
+#chrome button#sound { display: grid; padding: 10px; }
+#sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
 #chrome a:hover, #chrome a:focus-visible, #chrome button:hover, #chrome button:focus-visible { color: var(--ink); }
 /* an object's name: a small key-cap tag over it, like the WASD caps */
 #label {

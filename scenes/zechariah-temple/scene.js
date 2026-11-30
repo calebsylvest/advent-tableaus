@@ -23,6 +23,10 @@ window.TABLEAU = {
   // a floor of gold slabs (1 Kings 6:30)
   ground: { base: 'stone', color: '#b39250', half: 7.4 },
 
+  // soft footsteps on the gold floor, and the lampstand's lamps barely heard across the room (sound.js; Caleb,
+  // 30 Nov 2026: "yes, try it on Day 1")
+  sound: { floor: 'gold', ambience: 'lamp' },
+
   light: {
     // dim, so the gold glows only where a light falls and the fire's red and the angel's white still read
     ambient: [.42, .37, .44],
@@ -81,6 +85,7 @@ window.TABLEAU = {
     if (!s.appeared && t.time - s.burned > 4.5) {
       s.appeared = t.time;
       t.light('angel', 1, 3);
+      t.sound('shimmer');
       t.say(VERSES.appeared, 7.5);
     }
     if (s.appeared && !s.spoke && t.time - s.appeared > 7.5) {
@@ -95,6 +100,8 @@ function burn(t) {
   t.state.burned = t.time;
   t.prop('altar').burning = true;
   t.light('coals', 1, 1.2);
+  t.sound('whoosh'); // the incense catching, then a low crackle while it burns
+  t.loop('fire');
   t.hold(1.5);
   t.face(ALTAR[0], ALTAR[1]);
   t.say(VERSES.lot, 4.5);

@@ -1,6 +1,6 @@
 # Advent tableaus
 
-An advent calendar of small interactive pixel scenes from the Christmas story, one for each day from 1 to 25 December. Each scene is an isometric place you walk into, with one quiet moment: a light, and a verse in the caption. No build step, no dependencies, no image assets.
+An advent calendar of small interactive pixel scenes from the Christmas story, one for each day from 1 to 25 December. Each scene is an isometric place you walk into, with one quiet moment: a light, and a verse in the caption. No build step, no dependencies, no image or audio assets.
 
 **Play it:** https://calebsylvest.github.io/advent-tableaus/
 
@@ -30,7 +30,8 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 - **Use things:** walk up to something with an arrow over it, or press space beside it, or click or tap it from anywhere and you walk over.
 - **See what things are:** hover over something, walk up to it, or tap it, and its name shows above it.
 - **Read on:** when the story box under the scene shows ▼, click or tap the box, or press space, for the rest of the verse.
-- **Reset:** the reset button or R. The arrow at the top left goes back to the calendar.
+- **Replay:** the replay button or R starts the scene over. The arrow at the top left goes back to the calendar.
+- **Sound:** Day 1 has small sounds, made in code (footsteps, the story, the fire, the angel's light). They start with your first key, click or tap; the speaker at the top right mutes them, and the browser remembers.
 
 ## Files
 | File | What |
@@ -42,7 +43,8 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `DAYS.md` | The list of days in story order, with a line on each |
 | `engine.js` | Pixel renderer from Pixel Plays via life-tableaus |
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture, walls with windows and doors, and the things of a house |
-| `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, reset |
+| `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, replay |
+| `sound.js` | Small sounds made with Web Audio (footsteps, story blips, a fire, a shimmer), for a scene that asks for them; mute is remembered |
 | `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
 | `scripts/next-day.mjs` | Prints the next day to build |
