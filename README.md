@@ -49,10 +49,13 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `tableau.css` | Page style for the scenes and the calendar |
 | `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
 | `scripts/next-day.mjs` | Prints the next day to build |
-| `SCENES.md` | How to add a day |
+| `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
 | `serve.mjs` | A tiny local static server |
 
 The site deploys to GitHub Pages straight from `main` (the repo root); `.nojekyll` makes Pages serve the files as they are.
+
+## Building a scene
+Read [SCENES.md](SCENES.md) before building or editing a scene. It holds the rules every scene follows, a card for each day (what is built, and what each unbuilt day should be), and the technical format. `node scripts/next-day.mjs` prints the next day to build and the link to its card.
 
 ## Scripture
 Quotations are from the King James Version, which is in the public domain; each scene shows its day's reference under the picture. The scenes show only what the text describes.

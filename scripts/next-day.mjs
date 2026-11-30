@@ -2,7 +2,8 @@
 // Built means days.js has an entry for the day with a scene folder that exists and holds an index.html.
 // The planned title and reference come from that day's days.js entry, or from its line in DAYS.md.
 // Run from anywhere:  node scripts/next-day.mjs (paths are relative to this script, not the current folder)
-// Prints "Day N · title · reference" and exits 0, or prints "all built" and exits 1.
+// Prints "Day N · title · reference" and, on a second line, the link to that day's card in SCENES.md
+// ("Card: SCENES.md#day-N", with its line number) when the card is there; exits 0. Or prints "all built" and exits 1.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -27,6 +28,11 @@ for (let n = 1; n <= 25; n++) {
   if (built(entry)) continue;
   const plan = entry || planned.get(n) || {};
   console.log(['Day ' + n, plan.title || '(no title planned)', plan.ref || '(no reference planned)'].join(' · '));
+  // the day's card in SCENES.md: its anchor is <a id="day-N"></a>
+  if (existsSync(join(root, 'SCENES.md'))) {
+    const at = readFileSync(join(root, 'SCENES.md'), 'utf8').split('\n').findIndex(l => l.includes('id="day-' + n + '"'));
+    if (at >= 0) console.log('Card: SCENES.md#day-' + n + ' (line ' + (at + 1) + ')');
+  }
   process.exit(0);
 }
 console.log('all built');

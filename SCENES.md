@@ -1,4 +1,423 @@
-# Adding a day
+# Scenes
+
+**Read this before building or editing any scene.** This file is the recipe for every day of the calendar, and the one place an agent (or anyone) looks before making or changing a scene. It has three parts, in the order you need them: [Part 1](#part-1-the-rules-for-every-scene) is the rules every scene follows, gathered from what Caleb has asked for (a rule with a date is his own); [Part 2](#part-2-the-days) is a card for each of the 25 days, describing what is built and proposing what each unbuilt day should be; and [Part 3](#part-3-the-technical-format) is the technical format (the scene description, props, labels, lights, rooms, hooks). `node scripts/next-day.mjs` prints the next day to build and the link to its card. Caleb edits the cards: change a card before its day is built and the build follows it.
+
+---
+
+## Part 1: the rules for every scene
+
+### Text
+- [ ] King James Version only, quoted word for word from the public-domain text. Check each line against a KJV before it goes in. No other translation, no paraphrase.
+- [ ] No verse citations inside the story text. The reference shows only in the bottom-left meta ("DAY 4 · LUKE 1:24–25"). Keep each line's verse as a comment beside it in `scene.js` (Caleb, 30 Nov 2026).
+- [ ] Keep to the Gospel text (Luke 1–2, Matthew 1–2) and stay respectful. Show what the verses describe and nothing more: no invented events, no comedy, nothing cartoonish. A long verse may be shortened with "…" (Day 2 does), never reworded.
+- [ ] Quote only verses within the day's reference. The story box pages a long line by itself.
+- [ ] No single word alone on a story line. The runtime wraps lines to avoid it; check it at phone width.
+- [ ] Figures are small, robed and faceless. A heavenly visitor is light, never a drawn figure.
+
+### Layout (the shared runtime does this; nothing to write in a scene)
+- [ ] Back arrow top left, back to the calendar.
+- [ ] "replay" and the speaker (mute) top right. Until the sound rollout reaches `main` the button reads "reset" and there is no speaker.
+- [ ] The scene raised, the story centred under it in a paged box two lines high. ▼ shows when there is more; click or tap the box, or press space, to turn the page.
+- [ ] Bottom left: "DAY N · REF" in capitals, the title under it, both from the day's line in `days.js`.
+- [ ] On a phone the story box runs the full width under the scene.
+
+### Controls
+- [ ] The WASD key caps (centred letters) under the player on load, or "tap to walk" on a touch screen, until the first move. Replay brings them back.
+- [ ] Walking in triggers things; no click is needed. Space, click and tap still work, so a phone can tap from anywhere.
+- [ ] **The yellow guide arrow is on the main interaction only.** One per scene: `guide: true` with a `done` check. Every other hook has `arrow: false`.
+- [ ] The arrow's tip sits exactly on the trigger spot, and the trigger zone there is small (radius under 1, or a prop hook with a small `reach`). If the moment needs the player on an exact spot, `t.walkTo` them onto it when it fires (Days 3–7).
+- [ ] The moment fires once (`if (t.state.x) return;`) and from more than one way in (walking in, and a tap).
+
+### Labels (name tags)
+- [ ] Hover, or walking near, shows a prop's name in a small pixel tag. A label never has an arrow and never fires anything.
+- [ ] No label on load: walk-in labels start after the first move (Caleb, 30 Nov 2026).
+- [ ] Hide the name tags (`t.quiet(true)`) while the scene's own bubble or light-text shows: a "…", a "?", a murmur, a name in light.
+- [ ] Don't label crowds ("The people" was removed). Label the few things a visitor would ask about; never walls, posts or floor.
+- [ ] A character's label shows only once they appear (a light's label shows only while it is lit).
+
+### Space
+- [ ] A scene need not be one big square. Size and shape the place to fit it with `ground.rooms`: a small room, a house of several rooms, a courtyard, a field, a winding path (Caleb, 30 Nov 2026).
+- [ ] Furnish it with first-century detail that fits the place: jars, baskets, mats, a loom, a hand mill, an oven, lamps in niches. Give rooms windows and light.
+- [ ] Each home is distinct. Elizabeth's is a plastered Judean house of two rooms with a stone floor; Mary's is a fieldstone Nazareth house with an earth floor and a courtyard. A new home gets its own look.
+- [ ] The same place on a later day is the same place: copy its block (`ELIZABETH_HOUSE`, `MARY_HOUSE`) into the new scene so each day stands on its own, and frame it differently.
+- [ ] Outdoors: no back wall where it makes no sense; daytime where the text implies it.
+- [ ] Inside: full-height outer walls on the back edges; low walls (about 1 tile) between rooms and on the near side, so you can see in.
+
+### Light
+- [ ] Start dim enough that the key light (fire, angel, lamp, window) reads. Gold glows only where light falls.
+- [ ] An angel is a human-height glow (`show: { w: .9, h: 2.4, core: 2.1 }` at z ≈ 1.1) that casts light on what is near it.
+- [ ] Day 1's temple is the style reference: mostly gold inside, centred stairs up to the purple, blue and scarlet veil, one seven-branched lampstand, the table of showbread, the altar of incense.
+- [ ] Tune a light with `strength` and `radius`, not its colour.
+
+### Interaction
+- [ ] Not "walk to a spot" every day. Vary it: working at a task (Day 5 grinds), kneeling (Days 4 and 6), lifting a lamp (Day 7), setting something down, a dialogue beat, writing, tending a fire, putting out a lamp.
+- [ ] Whatever moves (the player led by `t.walkTo`, an angel's light along a path) moves on a smooth curve (Day 5's `curve` and `along`), never in right-angle turns.
+- [ ] At the key moment no figure or light covers another. Check it in a screenshot.
+- [ ] What the runtime can move: the player, and lights (by changing their `at`). Other people (`person` props) and animals are drawn once at load: they can't move, turn or change pose, and they are there from the start. Plan around that, or the day needs a runtime change (see Process).
+- [ ] Honour reduced motion in a scene's own overlays (shown then gone, without the fades), as Days 2, 3, 6 and 7 do.
+
+### Timing
+- [ ] A visual reveal happens with the story page that names it, not before (Caleb, 30 Nov 2026). Day 6's name JESUS shows when the page with the name is on screen; Day 7's great light comes with the angel's answer. Check the page in the story box (`#story p`), not only the line.
+
+### Sound
+Small sounds made in code with Web Audio (`sound.js`): no audio files, no music. Caleb tried it on Day 1 ("yes, try it on Day 1", 30 Nov 2026), and its rollout to every scene is under way; until it reaches `main`, this lands with it, and Part 3 gets the API.
+- [ ] Footsteps for the floor: `sound: { floor }`, one of `'stone'`, `'gold'`, `'wood'`, `'earth'` (earth also does for grass and straw).
+- [ ] The page blip, the page-turn click and the label tick: the runtime plays these.
+- [ ] A gentle sound for the main moment: `t.sound('whoosh')` for a fire catching, `t.loop('fire')` while it burns, `ambience: 'lamp'` for a lamp in the room, `t.sound('shimmer')` for a holy light that isn't an angel.
+- [ ] `t.sound('angel')` ("bloom") wherever an angel appears, as its light comes.
+- [ ] Caleb's levels are the defaults: whoosh 0.4, fire crackle 0.1, everything else 1. A scene doesn't change them.
+- [ ] Nothing plays before the first key, click or tap. Mute is remembered.
+- [ ] A new kind of sound is a change to `sound.js`, the shared runtime: Caleb hears it first.
+
+### Never
+- [ ] Outside assets: images, fonts or audio files. Everything is drawn or made in code.
+- [ ] Music.
+- [ ] A translation that isn't public domain.
+- [ ] Changes to the date lock (`advent.js`, and `year` and `preview` in `days.js`) or to another day's scene, unless that is the task.
+- [ ] `docs/`, `screenshots/` or `DAYS.md` in a commit. DAYS.md is Caleb's working list.
+
+### Process
+1. **Next day:** `node scripts/next-day.mjs` prints it and the link to its card below.
+2. **Read** the day's card, Part 1, Part 3, and the scene the card says to copy.
+3. **Build in your own worktree**, on its own branch, never in the main checkout.
+4. **Test** with Playwright in Chrome for Testing, at desktop and phone widths, from a gitignored folder or outside the repo:
+   - the WASD hint (or "tap to walk") shows on load and goes on the first move;
+   - the arrow sits on the trigger spot (its tip on the spot's pixel) and goes once it is done;
+   - the interaction fires by walking in and by a tap, once;
+   - labels: none on load, then on hover and walking near, hidden while the scene's own bubbles show;
+   - the story pages with ▼, and no word sits alone on a line;
+   - reveals come with their page;
+   - sound events in `TableauSound.log` (footsteps, blip, the main moment, nothing before a gesture), once sound is on `main`;
+   - no console errors; replay puts it all back.
+5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar opens the day with `?preview=1`.
+6. **Screenshots** go in `screenshots/` (gitignored). Look at them: the moment, nothing covered, at phone width.
+7. **Commit** with the noreply author and committer (`4457883+calebsylvest@users.noreply.github.com`). Stage the scene folder and `days.js` only.
+8. **Leak scan** the commit before any push: no home-folder paths (`/Users/`), user names, personal email addresses, or private project or people names.
+9. **Push or hold:**
+   - **A new day's scene** (its folder and its `days.js` line, nothing else) may go to `main` under Caleb's standing approval ("Yes push", 29 Nov 2026): after the checks and the leak scan, fast-forward only, never force.
+   - **Anything else** (an edit to a live scene, `tableau.js`, `props.js`, `sound.js`, `engine.js`, the calendar, this file) stays on a local branch for Caleb to look at first. If a new day needs a new prop, pose or sound, build that on a branch for Caleb and build the scene without it, or hold the scene too.
+
+---
+
+## Part 2: the days
+
+Each card gives the setting and the shape of the space, the time and light, the characters, the props and labels, the main interaction (the one with the arrow) and how it ends, the main sound, and continuity. Built days describe what exists; planned days are a proposal to build from. Coordinates are a starting point, not a rule: frame it so it reads.
+
+**Places across the month:** the temple (Days 1–3) · Elizabeth's house in the hill country (Day 4, then 9–15) · Mary's house in Nazareth (Days 5–8, 18, 20) · Joseph's house in Nazareth (Days 16–17) · the village square of Nazareth (Day 19) · Bethlehem (Days 21–22) · the field (Days 23–24) · the stable (Days 22 and 25).
+
+<a id="day-1"></a>
+### Day 1 · Zechariah in the temple · Luke 1:8–13
+**Built and live** · `scenes/zechariah-temple` · the style reference
+- **Space:** the holy place, a square room (`half: 7.4`), gold floor, gold walls carved with cherubim, palms and flowers on the two back edges.
+- **Time and light:** night, dim (`ambient [.42, .37, .44]`): the lampstand's light, then the altar's red coals, then the angel.
+- **Characters:** Zechariah (player) in white linen. The angel as light at the altar's right side once it appears, labelled "Angel of the Lord".
+- **Props and labels:** centred stairs up to the veil ("The veil"), the golden altar ("Altar of incense"), one seven-branched lampstand ("Lampstand (menorah)"), the table of showbread ("Table of showbread").
+- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and 4.5 s later the angel's light comes. Lines 1:9, 1:11, 1:13. The veil has a look hook with no arrow.
+- **Sound (on the sound branch):** gold floor, lamp ambience, a whoosh and the fire loop at the altar, bloom for the angel.
+- **Continuity:** Day 2 is the same room.
+
+<a id="day-2"></a>
+### Day 2 · Zechariah's question · Luke 1:14–20
+**Built and live** · `scenes/zechariah-question`
+- **Space:** Day 1's holy place, copied.
+- **Time and light:** night; the incense already burning; the angel already there.
+- **Characters:** Zechariah (player) at the altar; Gabriel as light ("Gabriel").
+- **Main interaction:** walk towards the light (a zone at the angel, radius 1.5, the arrow above the light at `guideAt`). The angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20), and a small "…" over Zechariah marks his silence.
+- **Gaps against Part 1:** the trigger zone is large (1.5) and the arrow hangs over the light rather than on the trigger spot; not yet reworked like Days 3–7.
+- **Continuity:** Day 3 is outside the same temple.
+
+<a id="day-3"></a>
+### Day 3 · The people waiting outside · Luke 1:21–23
+**Built and live** · `scenes/people-waiting`
+- **Space:** the stone court before the temple, open on the left; the temple wall and its dark doorway behind three steps ("The temple").
+- **Time and light:** day: near-white ambient and slanting `rays`, two small lamps on posts, and a pool of light that gathers on Zechariah.
+- **Characters:** Zechariah (player) at the foot of the steps; eight people waiting, unlabelled.
+- **Main interaction:** walk down to the spot before the people (zone radius .7, the arrow on it). He steps onto it, turns to them and raises his arms (`beckon`); a "..." over him comes dot by dot while the people murmur in small bubbles; then he lowers his arms. Lines 1:21 (on load), 1:22, 1:23.
+- **Continuity:** the temple of Days 1–2, from outside.
+
+<a id="day-4"></a>
+### Day 4 · Elizabeth hides herself · Luke 1:24–25
+**Built and live** · `scenes/elizabeth-hides` · `ELIZABETH_HOUSE` is defined here
+- **Space:** Elizabeth's house in the hill country, two rooms in 11 × 7.6 tiles: a stone-floored main room and, through a doorway in a low partition, a small inner room with an earth floor. Whitewashed plaster walls.
+- **Time and light:** late afternoon: a low warm sun through a lattice window and a high small window; a lamp on a stand; a lamp in the inner room's niche.
+- **Characters:** Elizabeth (player), older, in a dark red-brown robe and a pale head cloth.
+- **Props and labels:** Loom, Basket of wool, Low table, Oil lamp, Chest, Storage jars, Basket of grain, Bed, Lamp in the niche; a shut wooden door.
+- **Main interaction:** go through into the inner room and onto the mat (prop hook, reach .05): she kneels facing the niche, the main room's daylight fades, the niche lamp warms. Lines 1:24, 1:25.
+- **Continuity:** the house for Days 9–15.
+
+<a id="day-5"></a>
+### Day 5 · Gabriel comes to Nazareth · Luke 1:26–29
+**Built and live** · `scenes/gabriel-nazareth` · `MARY_HOUSE` is defined here
+- **Space:** Mary's house in Nazareth: one room of rough fieldstone with an earth floor, and its courtyard (an L of two rooms), with a gateway in the courtyard wall.
+- **Time and light:** morning: sun slanting in at the small window, open sky over the courtyard, the clay oven lit.
+- **Characters:** Mary (player), in a pale robe and a blue head cloth. Gabriel as light, named only once lit.
+- **Props and labels:** Hand mill, Basket of grain, Storage jars, Sleeping mats, Oil lamp (in a niche); outside, Clay oven, Olive tree, Water jar, a basket of bread.
+- **Main interaction:** go in to the hand mill (reach .9): she kneels and grinds (`work`, the stone turns). The light gathers in the gateway and comes across the courtyard in one smooth curve to stop before the house; she rises and turns to him. Lines 1:26 (on load), 1:27, 1:28, 1:29.
+- **Continuity:** Mary's house for Days 6–8, 18 and 20.
+
+<a id="day-6"></a>
+### Day 6 · The name Jesus · Luke 1:30–33
+**Built and live** · `scenes/name-jesus`
+- **Space:** Mary's room, and a step of the courtyard.
+- **Time and light:** midday, the sun steep through the window; Gabriel standing in that light by the back wall.
+- **Main interaction:** go to the mat before him (reach .05) and kneel. When the page with the name is on screen, JESUS shows in small letters of light above him; the light grows warmer with "the throne of his father David". Lines 1:30 (on load), 1:31, 1:32, 1:33.
+
+<a id="day-7"></a>
+### Day 7 · Mary's question · Luke 1:34–37
+**Built and live** · `scenes/marys-question`
+- **Space:** Mary's room only.
+- **Time and light:** towards evening: the window pale, the lamp burning in its niche; Gabriel standing in the room.
+- **Main interaction:** take up the lamp from the niche (reach 1): she lifts it (`t.carry('lamp')`, its light follows her hand) and turns to him, with a "?" over her while her question is read. With the angel's answer, a light far greater than her lamp fills the room. Lines 1:34, 1:35, 1:36, 1:37.
+- **Continuity:** Day 8 starts where this ends: evening, Mary holding the lamp.
+
+<a id="day-8"></a>
+### Day 8 · The handmaid of the Lord · Luke 1:38
+**Planned** · new folder `scenes/handmaid` · copy `scenes/gabriel-nazareth` (it has the room and the courtyard)
+- **Text** (one verse, as two lines):
+  - "And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word." (1:38)
+  - "And the angel departed from her." (1:38)
+- **Space:** Mary's house as on Day 5, room and courtyard both (`rooms: [MARY_HOUSE.room, MARY_HOUSE.courtyard]`), because the angel leaves the way he came: out through the doorway, across the courtyard, out at the gateway.
+- **Time and light:** evening going into night, after Day 7. A cool dusk ambient (about `[.4, .4, .56]`); the window deep blue-violet (`sky: '#7c74a0'`) with a weak evening `sun`; the oven's embers low (strength about .4); a few stars over the courtyard (`stars: 3`). Gabriel's light standing in the room by the back wall as on Day 7 (`[-.9, -2.5]`). No overshadowing light: that was Day 7.
+- **Characters:** Mary (player), holding the lit lamp from load: in `start(t)`, `t.prop('lamp').taken = true` and `t.carry('lamp')`, the lamp's light following `t.hand` as on Day 7. She starts in the middle of the room (about `[-2.3, .5]`), facing him. Gabriel as light ("Gabriel", labelReach 1.6).
+- **Props and labels:** Day 5's inside and outside props as there (Hand mill, Basket of grain, Storage jars, Sleeping mats, Clay oven, Olive tree, Water jar). The niche's lamp is in her hand, so "Oil lamp" shows only once she has set it back.
+- **Main interaction (the arrow): she sets the lamp back in its niche, then answers.** A zone of radius .6 on the spot before the niche (Day 7's `REACH`, `[-4.2, -.95]`), its centre under the arrow's tip. On enter: `t.walkTo` onto the spot; she faces the niche and holds a moment; `t.carry(null)`, the lamp is back (`taken = false`) and its light returns to the niche. She turns to Gabriel (`t.face`), and both lines are said.
+- **Ending:** when "And the angel departed from her." is on screen, not before, his light moves out along one smooth curve: from where he stands, out through the doorway (`x 1, y -1.3..-.1`), across the courtyard past the oven, to the gateway (`x 2.5..3.7` in the wall at `y -3.5`), over about 8 s, eased, with Day 5's `curve` and `along`. At the gateway it fades out over 2 s (`t.light('angel', 0, 2)`) and its label goes with it. The room is left lit by her lamp in the niche. The curve keeps clear of the hand mill and of Mary.
+- **Hint:** "set the lamp back in its place" (touch: "…, or tap the niche").
+- **Sound:** `floor: 'earth'`, `ambience: 'lamp'`. No sound as he departs: the quiet after is the moment (a departing sound would be new in `sound.js`, for Caleb first).
+- **Runtime needed:** none.
+- **Check:** the arrow on the spot before the niche; the lamp back in the niche and its light there; the departure starts with its page and its path is smooth; neither covers the other as she answers; the "Gabriel" label gone once his light is out.
+
+<a id="day-9"></a>
+### Day 9 · Into the hill country · Luke 1:39–40
+**Planned** · new folder `scenes/hill-country` · take the plaster and wood colours from `scenes/elizabeth-hides`
+- **Text:**
+  - "And Mary arose in those days, and went into the hill country with haste, into a city of Juda;" (1:39), on load
+  - "And entered into the house of Zacharias, and saluted Elisabeth." (1:40)
+- **Space:** no room: the last stretch of a path up through the hill country to the door of Zechariah's house. Shape the floor as the path itself with `ground.rooms`: three or four overlapping rectangles that step up from the front right to the back left, a little wider at the top where the house stands. Pale earth (`base: 'soil'`, a limestone-dust colour) with a worn path of `stone` patches up the middle, and small terraces either side held by low dry-stone walls (`stones`). No back wall but the house.
+- **The house:** Elizabeth's house of Day 4 from outside: a whitewashed plaster wall (`PLASTER '#e8dcc4'`, `WOOD '#6a4c36'`) on the back edge at the top of the path, about 6 tiles long, with a dark open doorway (a dark box with wooden posts and a lintel, as Day 3's temple door) and a lattice window whose `sky` is a dark warm colour, the room within. A water jar by the door. The doorway is labelled "House of Zacharias".
+- **Time and light:** day (the text gives no hour, and haste reads as travelling by day). Near-white ambient with Day 3's slanting `rays`. One warm light just inside the doorway, off at first (`id: 'within'`).
+- **Characters:** Mary (player), dressed as on Days 5–7, at the foot of the path (front right). No one else in sight: Elizabeth is within.
+- **Props and labels:** two olive trees on the terraces ("Olive tree"), rocks, a bush or two, the terrace walls (unlabelled), the water jar ("Water jar").
+- **Main interaction (the arrow): she greets the house at its door.** A zone of radius .6 on the threshold before the doorway, its centre under the arrow's tip. On enter: `t.walkTo` onto it; she faces the doorway and holds; a small speech bubble with a "~" over her (Day 3's murmur bubble, drawn in this scene) while 1:40 is read, with `t.quiet(true)`; the light within comes up warm across the threshold and onto her (`t.light('within', 1, 2.5)`).
+- **Ending:** the bubble fades once the line has been read; she stands in the warm light of the doorway; 1:40 stays (`Infinity`).
+- **Hint:** "go up to the house" (touch: "…, or tap its door").
+- **Sound:** `floor: 'earth'`; no ambience; no moment sound (a greeting is quiet).
+- **Runtime needed:** none.
+- **Check:** the path reads as a way up, not a square; the walk up is smooth, with no right-angle corner where the rectangles meet; the arrow on the threshold; the bubble clear of the doorway's label.
+- **Continuity:** Day 10 is inside the same house, at the same moment.
+
+<a id="day-10"></a>
+### Day 10 · Elizabeth's greeting · Luke 1:41–45
+**Planned** · new folder `scenes/elizabeths-greeting` · copy `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
+- **Text** (five lines, each in full):
+  - "And it came to pass, that, when Elisabeth heard the salutation of Mary, the babe leaped in her womb; and Elisabeth was filled with the Holy Ghost:" (1:41)
+  - "And she spake out with a loud voice, and said, Blessed art thou among women, and blessed is the fruit of thy womb." (1:42)
+  - "And whence is this to me, that the mother of my Lord should come to me?" (1:43)
+  - "For, lo, as soon as the voice of thy salutation sounded in mine ears, the babe leaped in my womb for joy." (1:44)
+  - "And blessed is she that believed: for there shall be a performance of those things which were told her from the Lord." (1:45)
+- **Space:** Elizabeth's house of Day 4, the same two rooms, framed as there. One change: the outer door stands open (no `shut`) with daylight in it, because Mary has just come in.
+- **Time and light:** morning: the `sun` higher than Day 4's (about `dir [.8, .9]`, a cooler white); the window and the open door bright; the niche lamp out. A warm-white light that follows Elizabeth (as Day 3's pool of light on Zechariah), off at first (`id: 'filled'`).
+- **Characters:** Elizabeth (player) at the loom, dressed as on Day 4. Mary (a `person` in Day 5's colours, `pose: 'stand'`) just inside the open door, facing into the room, labelled "Mary".
+- **Props and labels:** Day 4's, as there.
+- **Main interaction (the arrow): she goes to meet Mary.** A zone of radius .6 about 1.2 tiles before Mary on the room side, its centre under the arrow's tip. On enter: `t.walkTo` onto it; she faces Mary and holds; lines 1:41 to 1:45 are said in turn.
+- **Reveals with their pages:** when 1:41's page with "filled with the Holy Ghost" is on screen, the light on Elizabeth comes up (`t.light('filled', 1, 2)`). When 1:42 shows ("spake out with a loud voice"), she raises her arms (`t.pose('beckon')`), and lowers them when 1:43 shows. Elizabeth and Mary stand clear of each other on screen: Mary to the right, Elizabeth a step to her left and nearer.
+- **Ending:** 1:45 stays (`Infinity`); the light on her eases to a glow.
+- **Hint:** "go to meet Mary at the door".
+- **Sound:** `floor: 'stone'`; `t.sound('shimmer')` as the light fills her (not the angel's bloom: there is no angel here).
+- **Runtime needed:** none.
+- **Check:** the door open with daylight; the light and the raised arms come with their pages; nobody covered.
+- **Continuity:** follows Day 9's greeting at the door. Mary stays in this house through Day 12.
+
+<a id="day-11"></a>
+### Day 11 · Mary's song · Luke 1:46–55
+**Planned** · new folder `scenes/marys-song` · take the plaster colours and the house's footprint from `scenes/elizabeth-hides`
+- **Text** (ten verses as six lines; check each against the KJV):
+  - "And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour." (1:46–47)
+  - "For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed." (1:48)
+  - "For he that is mighty hath done to me great things; and holy is his name. And his mercy is on them that fear him from generation to generation." (1:49–50)
+  - "He hath shewed strength with his arm; he hath scattered the proud in the imagination of their hearts." (1:51)
+  - "He hath put down the mighty from their seats, and exalted them of low degree. He hath filled the hungry with good things; and the rich he hath sent empty away." (1:52–53)
+  - "He hath holpen his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever." (1:54–55)
+- **Space:** the flat roof of Elizabeth's house, the same footprint as Day 4 (`[-5.5, -3.8, 5.5, 3.8]`), plastered and beaten flat (`base: 'flat'`, a pale clay colour). A low parapet all round (plaster `wall`s about .8 high, the back ones low too, so the sky shows over them). The ladder's top at the front corner (a dark hatch and the ladder's rails, built from `box`es). On the roof: figs drying on a mat (a `mat` and a `basket` filled with a fig colour), a water jar, a lamp on the parapet.
+- **Time and light:** evening, the sun just down. A dusk ambient (about `[.5, .46, .6]`); a low warm afterglow from beyond the back-left parapet (`id: 'afterglow'`, orange-rose, wide, `sky: true` so it warms the sky); `stars: 3`; the lamp on the parapet lit, small.
+- **Characters:** Mary (player) by the ladder's top. Elizabeth (a `person` in Day 4's colours, `pose: 'kneel'`) on a mat, facing the back-left parapet, labelled "Elizabeth".
+- **Props and labels:** "Figs drying", "Water jar", "Oil lamp"; not the parapet.
+- **Main interaction (the arrow): she goes to the parapet and lifts her hands.** A zone of radius .6 at the back-left parapet, a little to Elizabeth's left, its centre under the arrow's tip. On enter: `t.walkTo` onto it; she faces out over the parapet to the afterglow and raises her arms (`t.pose('beckon')`); the six lines are said in turn.
+- **Reveals with their pages:** with each new page the afterglow steps down (`t.light('afterglow', …)`, from 1 to about .2 over the six lines) and the lamp warms a step, so the song goes from dusk into night as she speaks it. On the last line she lowers her arms.
+- **Ending:** the last line stays; night on the roof, the lamp the only warm light.
+- **Hint:** "go to the edge of the roof".
+- **Sound:** `floor: 'stone'` (a plastered roof), `ambience: 'lamp'`; no moment sound: her words are the moment, and there is no music.
+- **Runtime needed:** none. (The `ladder` prop leans on a wall, which the roof doesn't have, so the ladder's top is built from boxes.)
+- **Check:** Mary and Elizabeth clear of each other with her arms raised; the light steps with the pages; the long lines page cleanly at phone width.
+
+<a id="day-12"></a>
+### Day 12 · Three months together · Luke 1:56
+**Planned** · new folder `scenes/three-months` · copy `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
+- **Text** (one verse, as two lines so the reveal can follow it):
+  - "And Mary abode with her about three months," (1:56)
+  - "and returned to her own house." (1:56)
+- **Space:** Elizabeth's house of Day 4, both rooms, the outer door open as on Day 10.
+- **Time and light:** morning to start, as Day 10. During the first line the days pass (below). It ends on a clear early morning, the door bright.
+- **Characters:** Mary (player) in the main room. Elizabeth (a `person`, `pose: 'stand'`) at the loom, facing it, labelled "Elizabeth".
+- **Props and labels:** Day 4's, the basket of wool with its spindle by the loom.
+- **Main interaction (the arrow): she sits down to spin beside Elizabeth.** The basket of wool as a prop hook with a small reach (about .5), the arrow on it. On fire: `t.walkTo` the spot beside it, a little to Elizabeth's left; she faces the basket and works (`t.pose('work')`); the first line is said.
+- **Reveal, the days pass:** while "And Mary abode with her about three months," is on screen, the light goes from day to night and back three times, slowly (about 3 s each): the window's daylight down and the niche lamp up, then back. Under reduced motion there is no cycling: one slow fade to evening and back.
+- **Ending:** when "and returned to her own house." shows, Mary rises (`t.pose(null)`) and turns to the open door, and the light in the doorway brightens (a light just outside it). She can walk out to it; nothing else fires.
+- **Hint:** "sit and spin with Elizabeth" (touch: "…, or tap the basket of wool").
+- **Sound:** `floor: 'stone'`, `ambience: 'lamp'`; no moment sound (spinning would be a new sound in `sound.js`).
+- **Runtime needed:** none.
+- **Check:** three clear days, not a flicker, and nothing flashes; the door's light comes with the second line.
+- **Continuity:** her leaving ends Mary's stay; Days 13–15 are in this house without her.
+
+<a id="day-13"></a>
+### Day 13 · John is born · Luke 1:57–58
+**Planned** · copy `ELIZABETH_HOUSE`
+- **Text:** "Now Elisabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had shewed great mercy upon her; and they rejoiced with her." (1:58)
+- **Space:** Elizabeth's house, with the inner room at its heart: the bed, and the child swaddled beside her.
+- **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
+- **Characters:** a neighbour (player), come from the next house. Elizabeth (`person`, `pose: 'kneel'`) by the bed with the child; a few neighbours and cousins standing in the main room, unlabelled.
+- **Main interaction:** the neighbour carries a lit lamp in (`t.carry('lamp')` from load) and sets it on the low table (a small zone before the table): the room warms with one more light, and the lines.
+- **Sound:** stone floor, lamp ambience.
+- **Runtime needed:** a swaddled child outside a manger (a small `child` prop, made from the manger's child). That is a `props.js` change: build it on a branch for Caleb before the day.
+
+<a id="day-14"></a>
+### Day 14 · "His name is John" · Luke 1:59–66
+**Planned** · copy `ELIZABETH_HOUSE`
+- **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning.
+- **Space:** Elizabeth's house, the main room, the door open, neighbours inside.
+- **Time and light:** the eighth day, by day.
+- **Characters:** Zechariah (player), silent since Day 2. Elizabeth (`person`) with the child; neighbours, unlabelled.
+- **Main interaction:** writing. He goes to the low table where the writing tablet lies (a small wooden board built from a `box`, labelled "Writing table"), kneels and writes (`t.pose('work')`). When the page with "His name is John." is on screen, HIS NAME IS JOHN shows on the tablet in small pixel letters (as Day 6's name in light, but dark on wood).
+- **Ending:** "his mouth was opened immediately": he rises and raises his arms (`beckon`), praising God. Days 2–3's "…" is gone for good.
+- **Sound:** stone floor.
+- **Runtime needed:** none.
+
+<a id="day-15"></a>
+### Day 15 · Zechariah's song · Luke 1:67–80
+**Planned** · copy `ELIZABETH_HOUSE`, from outside
+- **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…".
+- **Space:** the courtyard before Elizabeth's house, facing east over the hills.
+- **Time and light:** the end of the night: dark, one lamp. When "the dayspring from on high hath visited us" (1:78) is on screen, dawn comes: a light low in the east (`sky: true`) rises over the courtyard.
+- **Characters:** Zechariah (player) with a lit lamp (`t.carry('lamp')`). Elizabeth (`person`) with the child in the doorway.
+- **Main interaction:** setting the lamp down. He walks out to the courtyard wall facing east and sets the lamp on it (`t.carry(null)`, and a `movable` lamp there shows); the song begins; the dawn comes with its page and outshines the lamp.
+- **Ending:** 1:80 stays: the child grows and is in the deserts.
+- **Sound:** earth floor; `t.sound('shimmer')` softly as the dawn comes.
+- **Runtime needed:** none, unless Elizabeth holds the child (Day 13's `child` prop).
+
+<a id="day-16"></a>
+### Day 16 · Joseph considers · Matthew 1:18–19
+**Planned** · a new place: Joseph's house in Nazareth
+- **Text:** 1:18, 1:19.
+- **Space:** Joseph's house and workshop: a fieldstone room like Mary's but larger and rougher, and beside it an open-fronted work area under a roof of beams (no front wall), with a plank floor (`deck`). A workbench built from `box`es, beams and boards stacked against the wall, a pale patch of shavings, a ladder, a lamp on a post. Distinct from Mary's house: timber everywhere.
+- **Time and light:** night: one lamp at the bench, the rest dark.
+- **Characters:** Joseph (player), in a working man's robe, browner and plainer than the priests'.
+- **Main interaction:** working at a task. He goes to the bench and works (`t.pose('work')`) while 1:18 is read; when 1:19 shows ("was minded to put her away privily"), he stops (`t.pose(null)`) and stands still (`t.hold`), and the lamp burns lower.
+- **Sound:** `floor: 'wood'`; lamp ambience.
+- **Runtime needed:** none.
+- **Continuity:** the same house on Day 17.
+
+<a id="day-17"></a>
+### Day 17 · Joseph's dream · Matthew 1:20–21
+**Planned** · copy Day 16's house
+- **Text:** 1:20, 1:21. The name JESUS comes with its page, as on Day 6.
+- **Space:** Joseph's room: his sleeping mat, a lamp in a niche.
+- **Time and light:** late night.
+- **Characters:** Joseph (player). The angel of the Lord as light, in the dream.
+- **Main interaction:** putting out the lamp. He goes to the lamp in its niche and puts it out (`lit: false`, its light fading to nothing), then kneels on his mat. In the dark the angel's light comes beside him (`t.sound('angel')`), and the lines.
+- **Sound:** earth floor; bloom for the angel.
+- **Runtime needed:** none (a lying-down pose would be new; kneeling on the mat does).
+
+<a id="day-18"></a>
+### Day 18 · Emmanuel · Matthew 1:22–25
+**Planned** · a lane in Nazareth between Joseph's house and Mary's
+- **Text:** 1:22–23, 1:24, 1:25 (as written, respectfully).
+- **Space:** a short lane between houses: Joseph's door at one end, and at the other Mary's courtyard wall and gateway (Day 5's, from outside).
+- **Time and light:** morning after the dream, clear daylight.
+- **Characters:** Joseph (player) at his own door. Mary (`person`) in her gateway.
+- **Main interaction:** Joseph walks the lane, which curves, to Mary's gateway and stops before her. When the page with "God with us" is on screen, GOD WITH US shows for a moment in light over the gateway (as Day 6).
+- **Sound:** earth floor.
+- **Runtime needed:** none.
+
+<a id="day-19"></a>
+### Day 19 · The decree of Caesar Augustus · Luke 2:1–3
+**Planned** · the village square of Nazareth
+- **Text:** 2:1, 2:2, 2:3.
+- **Space:** a small open square between houses: a public notice board on posts (built from `box`es) with the decree, the walls of houses round two sides, a few people, unlabelled.
+- **Time and light:** day.
+- **Characters:** Joseph (player).
+- **Main interaction:** a dialogue beat: he goes up to the notice and reads it; when 2:3 shows ("every one into his own city"), he turns south, to the road out of the square.
+- **Sound:** stone floor.
+- **Runtime needed:** none.
+
+<a id="day-20"></a>
+### Day 20 · Leaving Nazareth · Luke 2:4–5
+**Planned** · copy `MARY_HOUSE`'s courtyard and gateway
+- **Text:** 2:4, 2:5.
+- **Space:** the courtyard and gateway of Mary's house, and the start of the road beyond.
+- **Time and light:** early morning, the oven cold.
+- **Characters:** Joseph (player). Mary (`person`) by the gateway, "great with child" (no more shown than a robe).
+- **Main interaction:** making ready: Joseph lifts the bundles (a zone at the bundles by the house), then goes out through the gateway onto the road.
+- **Taste, for Caleb:** a donkey is the custom but isn't in the text (Day 25's stable has one). Leave it out unless Caleb says so.
+- **Sound:** earth floor.
+- **Runtime needed:** none.
+
+<a id="day-21"></a>
+### Day 21 · Arriving in Bethlehem · Luke 2:6
+**Planned** · a new place: Bethlehem
+- **Text:** 2:6.
+- **Space:** the gate of a small hill town and the street inside it, crowded with travellers come for the taxing (unlabelled).
+- **Time and light:** evening: lamps in doorways and windows, the first stars.
+- **Characters:** Joseph (player); Mary (`person`) waiting by the gate.
+- **Main interaction:** a walk with a turn: Joseph goes up the street looking for lodging, past lit doorways full of people; the arrow is at the far end of the street, where Day 22's house stands.
+- **Sound:** stone floor.
+- **Runtime needed:** none.
+
+<a id="day-22"></a>
+### Day 22 · No room in the inn · Luke 2:7
+**Planned** · a house in Bethlehem: its guest room, and its lower room where the animals are kept
+- **Text:** 2:7, ending on "because there was no room for them in the inn."
+- **Space:** a house of two levels shown as two rooms: the guest room (the inn), crowded and lamplit; and the lower room with mangers and straw, the stable of Day 25.
+- **Time and light:** night.
+- **Characters:** Joseph (player); the guests, unlabelled.
+- **Main interaction:** a dialogue beat at the guest room's door: there is no room; then the lamp in the lower room is lit and its light comes up.
+- **Sound:** stone floor; lamp ambience.
+- **Continuity:** build the lower room to match Day 25's stable.
+
+<a id="day-23"></a>
+### Day 23 · Keeping watch by night · Luke 2:8
+**Planned** · copy `scenes/shepherds-field`
+- **Text:** 2:8.
+- **Space:** Day 24's field, the same place, before the glory.
+- **Time and light:** night: the fire low, starlight.
+- **Characters:** a shepherd (player, with a staff); Day 24's two shepherds and the sheep.
+- **Main interaction:** tending the fire. The shepherd kneels at the fire and feeds it (`t.pose('work')`); it catches (`t.sound('whoosh')`, `t.loop('fire')`) and its light grows out to the sheep. Then the quiet watch.
+- **Sound:** `floor: 'earth'`; the whoosh and the fire loop.
+- **Runtime needed:** none.
+
+<a id="day-24"></a>
+### Day 24 · The shepherds · Luke 2:8–14
+**Built and live** · `scenes/shepherds-field` (built before most of Part 1)
+- **Space:** a hillside field, a full square of grass, a low stone fold along the back.
+- **Time and light:** night, a fire.
+- **Characters:** a shepherd (player, with a staff); two shepherds by the fire; eight sheep. No labels.
+- **Main interaction:** walk to the middle of the field (zone radius 2), or tap the sky: the glory light, and a soft column high in the sky. Lines 2:9, 2:14.
+- **Gaps against Part 1:** a large trigger zone (radius 2); the fire's hook shows its own small arrow (no `arrow: false`); the angel is a column high in the sky, not a human-height glow; no labels; a square floor.
+- **Continuity:** Day 23 is this field before the glory.
+
+<a id="day-25"></a>
+### Day 25 · The manger · Luke 2:7, 16
+**Built and live** · `scenes/the-manger` (built before most of Part 1)
+- **Space:** a plain stable, a square room with board walls on the back edges, straw.
+- **Time and light:** night, one lamp.
+- **Characters:** a shepherd (player); Mary (praying), Joseph (with a staff), the child in the manger; an ox, a donkey, sheep. No labels.
+- **Main interaction:** walk to the manger (reach 1.3, and a second zone of radius 2.1): the shepherd kneels and the light warms. Lines 2:16, 2:7.
+- **Gaps against Part 1:** no labels; a large second trigger zone; a square floor.
+- **Continuity:** the lower room of Day 22's house.
+
+---
+
+# Part 3: the technical format
+How a scene is made: the folder, the description, the grid, props, labels, lights, rooms and hooks.
 
 Each day is self-contained: one folder under `scenes/` and one line in `days.js`. Any day can be swapped or moved without touching the others.
 
@@ -6,10 +425,10 @@ Each day is self-contained: one folder under `scenes/` and one line in `days.js`
 ```bash
 node scripts/next-day.mjs
 ```
-It prints the lowest day, 1 to 25, that isn't built yet, with its planned title and reference (`Day 2 · Zechariah’s question · Luke 1:14–20`), and exits 0. When all 25 are built it prints `all built` and exits 1. A day counts as built when its `days.js` line names a scene folder that exists and holds an `index.html`. Planned days have `scene: null`; titles and references come from `days.js`, or from `DAYS.md` if `days.js` has no line for that day.
+It prints the lowest day, 1 to 25, that isn't built yet, with its planned title and reference (`Day 2 · Zechariah’s question · Luke 1:14–20`), then the link to that day's card in Part 2 (`SCENES.md#day-2`), and exits 0. When all 25 are built it prints `all built` and exits 1. A day counts as built when its `days.js` line names a scene folder that exists and holds an `index.html`. Planned days have `scene: null`; titles and references come from `days.js`, or from `DAYS.md` if `days.js` has no line for that day.
 
 ## Steps
-1. Copy a scene folder (`scenes/the-manger/` is a good start) to `scenes/<new-id>/`. Keep its `index.html` as it is.
+1. Copy the scene folder the day's card names (Part 2) to `scenes/<new-id>/`, or the nearest built day if it names none (Days 3–7 follow the newest rules; Days 24 and 25 are older). Keep its `index.html` as it is.
 2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
 3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line.
 4. Mark its one interaction `guide: true` with a `done` check (see "How every scene behaves").
