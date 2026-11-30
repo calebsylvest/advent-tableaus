@@ -9,9 +9,9 @@ const VERSES = {
   appeared: 'And there appeared unto him an angel of the Lord standing on the right side of the altar of incense. (Luke 1:11, KJV)',
   fear: 'Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John. (Luke 1:13, KJV)',
 };
-// the stairs fill the back corner below the veil; the altar stands in front of them
-const STAIRS = { x0: -7.25, x1: -2.1, front: -4.85, top: 1.4 };
-const ALTAR = [-4.65, -3.5], LAMPSTAND = [-5.6, .3];
+// the stairs and the veil at their top are centred on the back wall; the altar stands on the same axis in front
+const STAIRS = { x0: -2.6, x1: 2.6, front: -4.85, top: 1.4 }, VEIL = 2.05; // the veil spans -VEIL..VEIL
+const ALTAR = [0, -3.2], LAMPSTAND = [-5.6, .3];
 const GOLD = '#c29a42';
 
 window.TABLEAU = {
@@ -32,7 +32,7 @@ window.TABLEAU = {
       { id: 'coals', at: [ALTAR[0], ALTAR[1], 1.6], color: [1, .34, .16], radius: 5.4, strength: 1.3, flicker: .14, on: 0 },
       // on the right side of the altar (Luke 1:11), beside the foot of the stairs and clear of Zechariah; the bright
       // core is about a man's height (core: 2.1 tiles) and its light reaches well across the floor and walls
-      { id: 'angel', at: [-1.6, -3.8, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 } },
+      { id: 'angel', at: [3, -3.5, 1.1], color: [1.1, 1, .74], radius: 8.5, strength: 1.1, on: 0, show: { w: .9, h: 2.4, core: 2.1 } },
     ],
   },
 
@@ -43,15 +43,15 @@ window.TABLEAU = {
 
   props: [
     { type: 'wall', style: 'gold', color: GOLD, from: [-7.4, -7.4], to: [-7.4, 7.2], height: 3.4 },
-    { type: 'wall', style: 'gold', color: GOLD, from: [-7.4, -7.4], to: [-6.7, -7.4], height: 3.4, motifs: false },
-    { type: 'wall', style: 'gold', color: GOLD, from: [-2.6, -7.4], to: [7.2, -7.4], height: 3.4 },
+    { type: 'wall', style: 'gold', color: GOLD, from: [-7.4, -7.4], to: [-VEIL, -7.4], height: 3.4 },
+    { type: 'wall', style: 'gold', color: GOLD, from: [VEIL, -7.4], to: [7.2, -7.4], height: 3.4 },
     { type: 'stairs', id: 'stairs', from: [STAIRS.x0, -7.28], to: [STAIRS.x1, STAIRS.front], steps: 4, height: STAIRS.top, color: GOLD },
     // the veil hangs above the top of the stairs: purple, with blue and scarlet in it (Exodus 26:31)
-    { type: 'curtain', id: 'veil', from: [-6.7, -7.3], to: [-2.6, -7.3], base: STAIRS.top, height: 3.4,
+    { type: 'curtain', id: 'veil', from: [-VEIL, -7.3], to: [VEIL, -7.3], base: STAIRS.top, height: 3.4,
       colors: ['#6a359e', '#6a359e', '#3a58a0', '#6a359e', '#6a359e', '#9a3038'] },
     // gold posts either side of the veil
-    { type: 'box', from: [-7.0, -7.4, 0], to: [-6.7, -7.05, 3.4], color: '#c49a48' },
-    { type: 'box', from: [-2.6, -7.4, 0], to: [-2.3, -7.05, 3.4], color: '#c49a48' },
+    { type: 'box', from: [-VEIL - .3, -7.4, 0], to: [-VEIL, -7.05, 3.4], color: '#c49a48' },
+    { type: 'box', from: [VEIL, -7.4, 0], to: [VEIL + .3, -7.05, 3.4], color: '#c49a48' },
     { type: 'altar', id: 'altar', at: ALTAR },
     // one lampstand, seven lamps (Exodus 25:31–37), brighter than the walls so it stands out from them
     { type: 'lampstand', id: 'lampstand', at: LAMPSTAND, along: 'y', gold: '#e6bc58', height: 1.9, flame: .075 },
