@@ -2,12 +2,15 @@
 // with a lamp for each day. An open day lights its lamp and the road up to it; the places along the way light
 // their windows once one of their days is open, and stay dark shapes until then. Drawn here in code, like the
 // scenes: a small 2:1 isometric picture lit by the night and its lamps, scaled up in whole pixels.
+// Two ways to draw it: on phones and narrow or portrait screens the road zigzags down a tall picture; on wide
+// landscape screens (WIDE below) it winds left to right across a band as wide as the window, temple at the left,
+// stable and star at the right. The wide band's width in picture pixels follows the window, so it fills it.
 // The days are plain links in an <ol> laid over the picture, so keyboard, touch and screen readers use them as a
 // list. Load after days.js and advent.js.
 (() => {
   'use strict';
-  const LW = 180, LH = 378;                               // the picture, in its own pixels
   const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const WIDE = matchMedia('(min-width: 900px) and (orientation: landscape)'); // same query as tableau.css
 
   /* ---------- the days ---------- */
   const days = [];
@@ -17,50 +20,11 @@
   }
   const lastOpen = days.filter(x => x.open).length;      // days open, counted from Day 1
   const todayN = Advent.preview ? 0 : lastOpen;          // the newest day is today's (none in preview)
-
-  /* ---------- the road: a zigzag down the page along the isometric grid, rounded at the turns ---------- */
-  // five runs, five days each; the places sit in the wedges between the runs
-  let road = [[20, 52], [158, 113], [22, 173], [158, 233], [22, 293], [136, 346]];
-  const corners = road.slice(1, -1);
-  road = road.flatMap((a, i) => { // keep the runs straight: only the last few pixels before each turn get rounded
-    const b = road[i + 1];
-    if (!b) return [a];
-    return [a, [a[0] + (b[0] - a[0]) * .12, a[1] + (b[1] - a[1]) * .12], [a[0] + (b[0] - a[0]) * .88, a[1] + (b[1] - a[1]) * .88]];
-  });
-  for (let it = 0; it < 3; it++) { // Chaikin: round the turns
-    const out = [road[0]];
-    for (let i = 0; i < road.length - 1; i++) {
-      const a = road[i], b = road[i + 1];
-      out.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]);
-    }
-    out.push(road[road.length - 1]);
-    road = out;
-  }
-  const along = [0]; // distance along the road at each point
-  for (let i = 1; i < road.length; i++) along.push(along[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
-  const LEN = along[along.length - 1];
-  const at = s => {
-    let i = 1;
-    while (i < along.length - 1 && along[i] < s) i++;
-    const t = Math.min(1, Math.max(0, (s - along[i - 1]) / (along[i] - along[i - 1] || 1)));
-    return [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
-  };
-  // the lamps: each run of the road holds the days of one part of the story, evenly spaced, so every turn falls
-  // halfway between two days: 1–4 Jerusalem and the hill country, 5–9 Nazareth, 10–15 the hill country,
-  // 16–20 Nazareth, 21–25 Bethlehem
+  // each run of the road holds the days of one part of the story: 1–4 Jerusalem and the hill country,
+  // 5–9 Nazareth, 10–15 the hill country, 16–20 Nazareth, 21–25 Bethlehem
   const RUN_FIRST = [1, 5, 10, 16, 21];
-  const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
-  const ends = [0, ...corners.map(turnAt), LEN];
-  RUN_FIRST.forEach((first, r) => {
-    const last = RUN_FIRST[r + 1] ? RUN_FIRST[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
-    for (let n = first; n <= last; n++) days[n - 1].s = ends[r] + (n - first + .5) * len / count;
-  });
-  days.forEach(x => { x.at = at(x.s).map(Math.round); });
-  const litTo = lastOpen ? days[lastOpen - 1].s + (lastOpen === 25 ? 99 : 3) : 0;
 
-  /* ---------- pixels ---------- */
-  const N = LW * LH, base = new Uint32Array(N), emit = new Uint8Array(N), solid = new Uint8Array(N);
-  const placed = new Uint8Array(N); let inPlace = false; // the pixels of buildings, for the browser check
+  /* ---------- shared pixel helpers ---------- */
   const rgb = (r, g, b) => (255 << 24 | Math.min(255, Math.max(0, b | 0)) << 16 | Math.min(255, Math.max(0, g | 0)) << 8 | Math.min(255, Math.max(0, r | 0))) >>> 0;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   const bayer = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
@@ -70,267 +34,371 @@
     const ix = Math.floor(x), iy = Math.floor(y), fx = ease(x - ix), fy = ease(y - iy);
     return lerp(lerp(hash(ix, iy), hash(ix + 1, iy), fx), lerp(hash(ix, iy + 1), hash(ix + 1, iy + 1), fx), fy);
   };
-  const put = (x, y, c, glow) => {
-    x = Math.round(x); y = Math.round(y);
-    if (x < 0 || y < 0 || x >= LW || y >= LH) return;
-    const i = y * LW + x;
-    base[i] = rgb(c[0], c[1], c[2]); emit[i] = glow ? 1 : 0; solid[i] = 1;
-    if (inPlace) placed[i] = 1;
-  };
   const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
-  // an isometric box: (ax, ay) is its back corner on the ground; w runs down-right, d down-left, h up
-  const P = (ax, ay, u, v, z) => [ax + (u - v), ay + (u + v) / 2 - z];
-  function box(ax, ay, w, d, h, c, seed = 0) {
-    const grain = (a, b) => (hash(a + seed * 7.3, b + seed) - .5) * .1;
-    for (let u = 0; u <= w; u += .5) for (let z = 0; z <= h; z += .5) put(...P(ax, ay, u, d, z), shade(c, .8 + grain(u, z)));
-    for (let v = 0; v <= d; v += .5) for (let z = 0; z <= h; z += .5) put(...P(ax, ay, w, v, z), shade(c, .58 + grain(v, z)));
-    for (let u = 0; u <= w; u += .5) for (let v = 0; v <= d; v += .5) put(...P(ax, ay, u, v, h), shade(c, 1.04 + grain(u, v)));
-    for (let z = 0; z <= h; z += .5) put(...P(ax, ay, w, d, z), shade(c, .92));
-    for (let u = 0; u <= w; u += .5) put(...P(ax, ay, u, d, h), shade(c, 1.22));
-    for (let v = 0; v <= d; v += .5) put(...P(ax, ay, w, v, h), shade(c, 1.1));
-  }
-  // a window or door on a box's front-left face (along w) or front-right face (along d)
-  function opening(ax, ay, w, d, face, a, z, ww, hh, lit) {
-    for (let i = 0; i < ww; i += .5) for (let j = 0; j < hh; j += .5) {
-      put(...(face === 'L' ? P(ax, ay, a + i, d, z + j) : P(ax, ay, w, a + i, z + j)), lit ? [255, 198, 108] : [30, 26, 34], lit);
-    }
-  }
-  function house(ax, ay, w, d, h, lit, c = [150, 126, 96], seed = 0) {
-    box(ax, ay, w, d, h, c, seed);
-    box(ax, ay, w, .5, h + 1.5, shade(c, 1.04), seed + 1);   // a parapet along the back of the flat roof
-    opening(ax, ay, w, d, 'L', w * .28, 0, 2, 4.5, false);   // the door
-    opening(ax, ay, w, d, 'R', d * .4, h * .42, 1.5, 2, lit);
-    if (w > 10) opening(ax, ay, w, d, 'L', w * .66, h * .42, 1.5, 2, lit);
-  }
-  function tree(x, y, s = 1) {
-    for (let j = 0; j < 3 * s + 1; j++) put(x, y - j, [74, 58, 46]);
-    const cy = y - 3 * s - 3, r = 3 * s;
-    for (let yy = -Math.ceil(r); yy <= r; yy++) for (let xx = -Math.ceil(r) - 1; xx <= r + 1; xx++) {
-      const n = (xx / (r + 1)) ** 2 + (yy / r) ** 2 + (hash(x + xx, y + yy) - .5) * .5;
-      if (n > 1) continue;
-      const l = -.5 * xx / r - .6 * yy / r + (bayer(x + xx, cy + yy) - .5) * .7;
-      put(x + xx, cy + yy, l > .45 ? [146, 162, 112] : l > -.2 ? [100, 126, 78] : [58, 84, 62]);
-    }
-  }
-  function sheep(x, y) { put(x, y, [226, 220, 204]); put(x + 1, y, [226, 220, 204]); put(x + 2, y - 1, [70, 60, 56]); put(x, y + 1, [130, 122, 112]); put(x + 1, y + 1, [130, 122, 112]); }
-  const flames = [], stars = [], lights = [];
-  const light = (x, y, r, c, s = 1, flicker = 0) => lights.push({ x, y, r, c, s, flicker });
-
-  /* ---------- the land ---------- */
-  const SKY = 30;
-  for (let y = SKY; y < LH; y++) for (let x = 0; x < LW; x++) {
-    const n = noise(x / 26, y / 15) * .7 + noise(x / 7, y / 5) * .3, m = noise(x / 40 + 9, y / 40);
-    let c = n + (bayer(x, y) - .5) * .22 > .56 ? [104, 100, 76] : n + (bayer(x, y) - .5) * .22 > .36 ? [88, 88, 68] : [74, 76, 64];
-    if (m > .62) c = shade(c, .86); // darker hollows
-    put(x, y, c);
-  }
-  for (let x = 0; x < LW; x++) { // far hills against the sky
-    const top = SKY - 4 - Math.round(noise(x / 22, 3) * 12 + noise(x / 6, 7) * 3);
-    for (let y = top; y < SKY + 2; y++) put(x, y, y === top ? [74, 74, 90] : [54, 54, 70]);
-  }
-  for (let k = 0; k < 36; k++) stars.push([Math.floor(hash(k, 1) * LW), Math.floor(hash(k, 2) * (SKY - 14)), hash(k, 3)]);
-
-  // the road: lit as far as the newest open day, a faint track after it
-  for (let s = 0; s <= LEN; s += .4) {
-    const [x, y] = at(s), lit = s <= litTo;
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 4; dx++) {
-      const e = (dx / 4.3) ** 2 + (dy / 2.2) ** 2, px = Math.round(x + dx), py = Math.round(y + dy);
-      if (e > 1) continue;
-      const edge = e > .6;
-      if (!lit && edge && bayer(px, py) > .5) continue;
-      put(px, py, lit ? (edge ? [150, 126, 90] : hash(px, py) > .9 ? [198, 174, 128] : [178, 152, 108]) : (edge ? [104, 98, 82] : [126, 118, 96]));
-    }
-  }
-
-  /* ---------- places, each where its days are on the road ----------
-     Run 1 (days 1–4): the temple in Jerusalem, a few houses of the city, Elizabeth's house in the hill country.
-     Run 2 (5–9): Nazareth, below the road as it comes back. Run 3 (10–15): Zechariah's house in the hill country.
-     Run 4 (16–20): Nazareth again, Joseph's house. Run 5 (21–25): Bethlehem, the shepherds' field, the stable.
-     A place keeps clear of the road above it, and of the number caps that stand over the lamps of the road below. */
-  const open = (...ns) => ns.some(n => days[n - 1].open);
-  const places = [], keepClear = [];
-  const place = (cx, cy, r, draw) => { places.push({ y: cy, draw, place: true }); keepClear.push([cx, cy, r]); };
-  const WARM = [1.2, .9, .55];
-
-  { // Days 1–3: the temple in Jerusalem: its platform, the court wall, the gold sanctuary and its tall porch
-    const lit = open(1, 2, 3), x = 64, y = 36;
-    place(x + 8, y + 14, 30, () => {
-      box(x - 2, y - 1, 42, 25, 1.5, [116, 108, 94], 0);     // the outer step
-      box(x, y, 38, 22, 3, [134, 124, 106], 1);
-      box(x + 2, y + 1, 34, 1.5, 6, [150, 140, 120], 2);
-      box(x + 19, y + 5, 12, 12, 13, [194, 158, 84], 3);
-      box(x + 15, y + 4, 4, 14, 18, [210, 176, 98], 4);
-      opening(x + 15, y + 4, 4, 14, 'R', 6, 3, 2.5, 6, lit);
-      if (lit) light(x + 12, y + 26, 30, [1.25, .95, .55], 1.05);
-    });
-  }
-  { // Days 1–3 too: a few houses of Jerusalem, across the road from the temple
-    const lit = open(1, 2, 3), x = 42, y = 94;
-    place(x + 4, y + 4, 18, () => {
-      house(x, y, 10, 9, 8, lit, [148, 124, 96], 23);
-      house(x + 14, y + 6, 12, 9, 9, lit, [138, 116, 90], 24);
-      if (lit) light(x + 8, y + 18, 20, WARM, .8);
-    });
-  }
-  { // Day 4: Zechariah and Elizabeth's house in the hill country, where she hid herself
-    const lit = open(4), x = 130, y = 64;
-    place(x, y + 4, 14, () => {
-      house(x, y, 12, 10, 9, lit, [146, 122, 94], 5);
-      tree(x + 20, y + 4, .9);
-      if (lit) light(x + 2, y + 16, 20, WARM);
-    });
-  }
-  { // Days 5–8: Nazareth, Mary's house, just past the turn where Gabriel comes
-    const lit = open(5, 6, 7, 8), x = 118, y = 152;
-    place(x + 4, y + 6, 22, () => {
-      house(x, y, 12, 9, 9, open(5, 6, 7, 8), [140, 118, 92], 7);
-      house(x + 14, y + 8, 10, 9, 8, open(6, 7, 8), [154, 130, 98], 6);
-      house(x - 14, y + 10, 9, 8, 7, open(7, 8), [150, 124, 96], 8);
-      tree(x + 30, y + 22, .9);
-      if (lit) light(x + 2, y + 22, 28, WARM);
-    });
-  }
-  { // Days 9–15: the hill country again: Mary with Elizabeth, and John is born
-    const lit = open(9, 10, 11, 12, 13, 14, 15), x = 58, y = 214;
-    place(x + 4, y + 6, 22, () => {
-      house(x, y, 14, 11, 10, lit, [146, 122, 94], 10);
-      house(x + 16, y + 6, 8, 8, 7, open(13, 14, 15), [138, 116, 92], 11);
-      box(x - 16, y + 8, 12, 1.5, 3, [128, 116, 100], 9);     // the courtyard wall
-      tree(x - 20, y + 4, 1.1);
-      if (lit) light(x + 4, y + 22, 28, WARM);
-    });
-  }
-  { // Days 16–20: Nazareth again: Joseph's house; the decree; leaving
-    const lit = open(16, 17, 18, 19, 20), x = 116, y = 272;
-    place(x + 6, y + 6, 20, () => {
-      house(x, y, 12, 10, 9, lit, [150, 126, 96], 12);
-      house(x + 14, y + 6, 9, 8, 8, open(19, 20), [142, 120, 94], 13);
-      if (lit) light(x + 4, y + 20, 24, WARM);
-    });
-  }
-  { // Days 21–22: Bethlehem, the town and its inn, under the road where it arrives
-    const lit = open(21, 22), x = 50, y = 322;
-    place(x + 4, y + 8, 22, () => {
-      house(x, y, 16, 12, 11, open(22), [156, 132, 100], 19); // the inn
-      house(x + 20, y + 6, 9, 8, 8, lit, [140, 118, 92], 20);
-      house(x - 14, y + 10, 10, 9, 8, lit, [146, 122, 94], 18);
-      if (lit) light(x + 4, y + 22, 28, WARM);
-    });
-  }
-  { // Days 23–24: the shepherds' field above the road: a fold of stones, sheep, a fire
-    const lit = open(23, 24), x = 70, y = 280;
-    place(x + 12, y + 6, 18, () => {
-      for (let a = 0; a < Math.PI * 2; a += .1) {
-        if (Math.sin(a) > .92) continue;                          // the way in
-        const sx = x + 12 + Math.cos(a) * 13, sy = y + 6 + Math.sin(a) * 6.5;
-        put(sx, sy, [116, 110, 98]); put(sx, sy - 1, [142, 136, 122]);
-      }
-      for (const [dx, dy] of [[5, 4], [10, 7], [15, 3], [17, 8], [8, 9], [20, 5]]) sheep(x + dx, y + dy);
-      if (lit) {
-        const fx = x + 28, fy = y + 8;  // the fire, beside the fold
-        flames.push([fx, fy]);
-        for (const [dx, dy] of [[-2, 1], [2, 1], [0, 2], [-1, 2], [1, 2]]) put(fx + dx, fy + dy, [100, 94, 86]);
-        light(fx, fy - 1, 22, [1.4, .82, .42], 1, .2);
-      }
-    });
-  }
-  { // Day 25: the stable at the end of the road; on the day, a star over it
-    const lit = open(25), x = 150, y = 322;
-    place(x + 2, y + 8, 16, () => {
-      box(x, y, 14, 10, 8, [96, 76, 56], 21);
-      box(x - 1, y - 1, 16, 12, 1.5, [134, 110, 70], 22);      // its straw roof
-      opening(x, y, 14, 10, 'L', 4, 0, 6, 6, lit);
-      if (lit) { light(x - 2, y + 18, 32, WARM, 1.2); stars.push([x + 6, y - 26, 'bethlehem']); }
-    });
-  }
-
-  // olive trees across the open ground, off the road and away from the places
-  const nearRoad = (x, y, r) => road.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.8) < r);
-  const trees = [];
-  for (let k = 0; k < 400 && trees.length < 30; k++) {
-    const x = 10 + Math.floor(hash(k, 11) * (LW - 20)), y = SKY + 14 + Math.floor(hash(k, 12) * (LH - SKY - 44));
-    if (nearRoad(x, y, 13) || keepClear.some(([cx, cy, r]) => Math.hypot(cx - x, (cy - y) * 1.4) < r + 6)) continue;
-    if (trees.some(t => Math.hypot(t[0] - x, t[1] - y) < 13)) continue;
-    trees.push([x, y]);
-  }
-  const scenery = [...trees.map(([x, y]) => ({ y, draw: () => tree(x, y, .7 + hash(x, y) * .4) })), ...places];
-  scenery.sort((a, b) => a.y - b.y).forEach(p => { inPlace = !!p.place; p.draw(); inPlace = false; });
-
-  // each day's lamp: a small stone with a flame on it once the day is open
-  for (const x of days) {
-    const [mx, my] = x.at;
-    for (let dx = -1; dx <= 1; dx++) { put(mx + dx, my + 3, [92, 86, 80]); put(mx + dx, my + 4, [64, 60, 60]); }
-    if (x.open) light(mx, my + 2, x.n === todayN ? 16 : 10, [1.3, .92, .5], x.n === todayN ? 1.3 : .75, x.n === todayN ? .14 : 0);
-  }
-
-  // edges: the land thins out into the page, like the front edges of a scene
-  for (let y = SKY - 16; y < LH; y++) for (let x = 0; x < LW; x++) {
-    const f = Math.min(1, Math.min(x, LW - 1 - x) / 14, (LH - 1 - y) / 26);
-    if (f < 1 && f + (hash(x, y) - .5) * .5 < bayer(x, y)) solid[y * LW + x] = 0;
-  }
-
-  /* ---------- light and the frame ---------- */
-  const AMB = [.38, .4, .62];
   const canvas = document.getElementById('map'), ctx = canvas.getContext('2d');
-  canvas.width = LW; canvas.height = LH;
-  const image = ctx.createImageData(LW, LH), out = new Uint32Array(image.data.buffer);
+  const list = document.getElementById('doors'), tag = document.getElementById('tag'), wrap = document.getElementById('journey');
   const hex = (getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#121726').replace('#', '');
   const BG = rgb(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16));
-  const px = (x, y, c) => { if (x >= 0 && y >= 0 && x < LW && y < LH) out[y * LW + x] = c; };
 
-  function frame(t) {
-    const L = lights.map(l => ({ ...l, s: l.s * (1 - (STILL ? 0 : l.flicker * (Math.sin(t * 9.1 + l.x) * .25 + Math.sin(t * 13.7) * .25 + .5))) }));
-    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+  /* ---------- the two layouts ---------- */
+  // Tall: five runs down the page along the isometric grid. Wide: five runs up and down across the band, the
+  // places in the wedges between them; LW × LH is the band's size in picture pixels, set by fit() below.
+  function layout(wide, LW, LH) {
+    if (!wide) return {
+      LW: 180, LH: 378, SKY: 30, fade: [14, 26], trees: 30, treeY: [44, 348],
+      road: [[20, 52], [158, 113], [22, 173], [158, 233], [22, 293], [136, 346]],
+      at: { temple: [64, 36], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
+        joseph: [116, 272], bethlehem: [50, 322], fold: [70, 280], stable: [150, 322] },
+    };
+    // drawn for a band 176 high; a taller one moves the lower half down by dy (and the middle by half that)
+    const dy = LH - 176, S = 70, E = LW - 46, w = (E - S) / 5, top = 50, bottom = 152 + dy;
+    const P1 = S + w, V1 = S + 2 * w, P2 = S + 3 * w, V2 = S + 4 * w;
+    return {
+      LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14],
+      road: [[S, 146 + dy], [P1, top], [V1, bottom], [P2, top], [V2, bottom], [E, 76 + dy / 2]],
+      // the temple at the far left, the city under it, Elizabeth's house above it; then each part of the story in
+      // the wedge under a crest or over a dip of the road; the stable at the far right, the field below it
+      at: { temple: [34, 70 + dy / 2], jerusalem: [20, 130 + dy], elizabeth: [64, 34], nazareth: [P1 - 2, 118 + dy],
+        hill: [V1 - 2, 54], joseph: [P2 - 6, 120 + dy], bethlehem: [V2 - 4, 52], fold: [Math.round(V2 + (E - V2) * .5 + 8), 138 + dy],
+        stable: [E + 8, 58 + dy / 2] },
+    };
+  }
+
+  /* ---------- drawing one layout: returns how to light it, frame by frame ---------- */
+  function build(wide, wantLW, wantLH) {
+    const G = layout(wide, wantLW, wantLH), { LW, LH, SKY } = G;
+
+    // the road: rounded only in the last few pixels before each turn
+    let road = G.road;
+    const corners = road.slice(1, -1);
+    road = road.flatMap((a, i) => {
+      const b = road[i + 1];
+      if (!b) return [a];
+      return [a, [a[0] + (b[0] - a[0]) * .12, a[1] + (b[1] - a[1]) * .12], [a[0] + (b[0] - a[0]) * .88, a[1] + (b[1] - a[1]) * .88]];
+    });
+    for (let it = 0; it < 3; it++) { // Chaikin: round the turns
+      const out = [road[0]];
+      for (let i = 0; i < road.length - 1; i++) {
+        const a = road[i], b = road[i + 1];
+        out.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]);
+      }
+      out.push(road[road.length - 1]);
+      road = out;
+    }
+    const along = [0];
+    for (let i = 1; i < road.length; i++) along.push(along[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
+    const LEN = along[along.length - 1];
+    const at = s => {
+      let i = 1;
+      while (i < along.length - 1 && along[i] < s) i++;
+      const t = Math.min(1, Math.max(0, (s - along[i - 1]) / (along[i] - along[i - 1] || 1)));
+      return [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
+    };
+    // the lamps: evenly spaced along each run, so every turn falls halfway between two days
+    const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
+    const ends = [0, ...corners.map(turnAt), LEN];
+    RUN_FIRST.forEach((first, r) => {
+      const last = RUN_FIRST[r + 1] ? RUN_FIRST[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
+      for (let n = first; n <= last; n++) { days[n - 1].s = ends[r] + (n - first + .5) * len / count; days[n - 1].run = r; }
+    });
+    days.forEach(x => { x.at = at(x.s).map(Math.round); });
+    const litTo = lastOpen ? days[lastOpen - 1].s + (lastOpen === 25 ? 99 : 3) : 0;
+
+    /* ---------- pixels ---------- */
+    const N = LW * LH, base = new Uint32Array(N), emit = new Uint8Array(N), solid = new Uint8Array(N);
+    const placed = new Uint8Array(N); let inPlace = false; // the pixels of buildings, for the caps and the browser check
+    const put = (x, y, c, glow) => {
+      x = Math.round(x); y = Math.round(y);
+      if (x < 0 || y < 0 || x >= LW || y >= LH) return;
       const i = y * LW + x;
-      if (!solid[i]) { out[i] = BG; continue; }
-      const c = base[i];
-      if (emit[i]) { out[i] = c; continue; }
-      let r = AMB[0], g = AMB[1], b = AMB[2];
-      for (const l of L) {
-        const dx = x - l.x, dy = (y - l.y) * 1.8, dd = dx * dx + dy * dy;
-        if (dd >= l.r * l.r) continue;
-        const k = (1 - Math.sqrt(dd) / l.r) ** 2 * l.s;
-        r += l.c[0] * k; g += l.c[1] * k; b += l.c[2] * k;
-      }
-      const bb = bayer(x, y) * .9, q = v => Math.floor(v * 7 + bb) / 7;
-      out[i] = rgb((c & 255) * q(r), (c >> 8 & 255) * q(g), (c >> 16 & 255) * q(b));
+      base[i] = rgb(c[0], c[1], c[2]); emit[i] = glow ? 1 : 0; solid[i] = 1;
+      if (inPlace) placed[i] = 1;
+    };
+
+    // an isometric box: (ax, ay) is its back corner on the ground; w runs down-right, d down-left, h up
+    const P = (ax, ay, u, v, z) => [ax + (u - v), ay + (u + v) / 2 - z];
+    function box(ax, ay, w, d, h, c, seed = 0) {
+      const grain = (a, b) => (hash(a + seed * 7.3, b + seed) - .5) * .1;
+      for (let u = 0; u <= w; u += .5) for (let z = 0; z <= h; z += .5) put(...P(ax, ay, u, d, z), shade(c, .8 + grain(u, z)));
+      for (let v = 0; v <= d; v += .5) for (let z = 0; z <= h; z += .5) put(...P(ax, ay, w, v, z), shade(c, .58 + grain(v, z)));
+      for (let u = 0; u <= w; u += .5) for (let v = 0; v <= d; v += .5) put(...P(ax, ay, u, v, h), shade(c, 1.04 + grain(u, v)));
+      for (let z = 0; z <= h; z += .5) put(...P(ax, ay, w, d, z), shade(c, .92));
+      for (let u = 0; u <= w; u += .5) put(...P(ax, ay, u, d, h), shade(c, 1.22));
+      for (let v = 0; v <= d; v += .5) put(...P(ax, ay, w, v, h), shade(c, 1.1));
     }
-    for (const [sx, sy, k] of stars) {
-      if (k === 'bethlehem') { // on Day 25, one star over the stable, its light falling on the roof
-        const tw = STILL ? 1 : .88 + Math.sin(t * 2) * .12;
-        for (let j = -6; j <= 6; j++) {
-          const a = (1 - Math.abs(j) / 7) * tw;
-          if (a > bayer(sx + j, sy) * .9) px(sx + j, sy, rgb(255, 246, 214));
-          if (a > bayer(sx, sy + j) * .9) px(sx, sy + j, rgb(255, 246, 214));
+    // a window or door on a box's front-left face (along w) or front-right face (along d)
+    function opening(ax, ay, w, d, face, a, z, ww, hh, lit) {
+      for (let i = 0; i < ww; i += .5) for (let j = 0; j < hh; j += .5) {
+        put(...(face === 'L' ? P(ax, ay, a + i, d, z + j) : P(ax, ay, w, a + i, z + j)), lit ? [255, 198, 108] : [30, 26, 34], lit);
+      }
+    }
+    function house(ax, ay, w, d, h, lit, c = [150, 126, 96], seed = 0) {
+      box(ax, ay, w, d, h, c, seed);
+      box(ax, ay, w, .5, h + 1.5, shade(c, 1.04), seed + 1);   // a parapet along the back of the flat roof
+      opening(ax, ay, w, d, 'L', w * .28, 0, 2, 4.5, false);   // the door
+      opening(ax, ay, w, d, 'R', d * .4, h * .42, 1.5, 2, lit);
+      if (w > 10) opening(ax, ay, w, d, 'L', w * .66, h * .42, 1.5, 2, lit);
+    }
+    function tree(x, y, s = 1) {
+      for (let j = 0; j < 3 * s + 1; j++) put(x, y - j, [74, 58, 46]);
+      const cy = y - 3 * s - 3, r = 3 * s;
+      for (let yy = -Math.ceil(r); yy <= r; yy++) for (let xx = -Math.ceil(r) - 1; xx <= r + 1; xx++) {
+        const n = (xx / (r + 1)) ** 2 + (yy / r) ** 2 + (hash(x + xx, y + yy) - .5) * .5;
+        if (n > 1) continue;
+        const l = -.5 * xx / r - .6 * yy / r + (bayer(x + xx, cy + yy) - .5) * .7;
+        put(x + xx, cy + yy, l > .45 ? [146, 162, 112] : l > -.2 ? [100, 126, 78] : [58, 84, 62]);
+      }
+    }
+    function sheep(x, y) { put(x, y, [226, 220, 204]); put(x + 1, y, [226, 220, 204]); put(x + 2, y - 1, [70, 60, 56]); put(x, y + 1, [130, 122, 112]); put(x + 1, y + 1, [130, 122, 112]); }
+    const flames = [], stars = [], lights = [];
+    const light = (x, y, r, c, s = 1, flicker = 0) => lights.push({ x, y, r, c, s, flicker });
+
+    /* ---------- the land ---------- */
+    for (let y = SKY; y < LH; y++) for (let x = 0; x < LW; x++) {
+      const n = noise(x / 26, y / 15) * .7 + noise(x / 7, y / 5) * .3, m = noise(x / 40 + 9, y / 40);
+      let c = n + (bayer(x, y) - .5) * .22 > .56 ? [104, 100, 76] : n + (bayer(x, y) - .5) * .22 > .36 ? [88, 88, 68] : [74, 76, 64];
+      if (m > .62) c = shade(c, .86); // darker hollows
+      put(x, y, c);
+    }
+    for (let x = 0; x < LW; x++) { // far hills against the sky
+      const top = SKY - 4 - Math.round(noise(x / 22, 3) * 12 + noise(x / 6, 7) * 3);
+      for (let y = top; y < SKY + 2; y++) put(x, y, y === top ? [74, 74, 90] : [54, 54, 70]);
+    }
+    for (let k = 0; k < Math.round(36 * LW / 180); k++) stars.push([Math.floor(hash(k, 1) * LW), Math.floor(hash(k, 2) * (SKY - 14)), hash(k, 3)]);
+
+    // the road: lit as far as the newest open day, a faint track after it
+    for (let s = 0; s <= LEN; s += .4) {
+      const [x, y] = at(s), lit = s <= litTo;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const e = (dx / 4.3) ** 2 + (dy / 2.2) ** 2, px = Math.round(x + dx), py = Math.round(y + dy);
+        if (e > 1) continue;
+        const edge = e > .6;
+        if (!lit && edge && bayer(px, py) > .5) continue;
+        put(px, py, lit ? (edge ? [150, 126, 90] : hash(px, py) > .9 ? [198, 174, 128] : [178, 152, 108]) : (edge ? [104, 98, 82] : [126, 118, 96]));
+      }
+    }
+
+    /* ---------- the places, each where its days are on the road (positions in G.at) ---------- */
+    const open = (...ns) => ns.some(n => days[n - 1].open);
+    const places = [], keepClear = [];
+    const place = (cx, cy, r, draw) => { places.push({ y: cy, draw, place: true }); keepClear.push([cx, cy, r]); };
+    const WARM = [1.2, .9, .55];
+    const PLACES = {
+      temple(x, y) { // Days 1–3: the temple in Jerusalem: its platform, the court wall, the gold sanctuary and its tall porch
+        const lit = open(1, 2, 3);
+        place(x + 8, y + 14, 30, () => {
+          box(x - 2, y - 1, 42, 25, 1.5, [116, 108, 94], 0);     // the outer step
+          box(x, y, 38, 22, 3, [134, 124, 106], 1);
+          box(x + 2, y + 1, 34, 1.5, 6, [150, 140, 120], 2);
+          box(x + 19, y + 5, 12, 12, 13, [194, 158, 84], 3);
+          box(x + 15, y + 4, 4, 14, 18, [210, 176, 98], 4);
+          opening(x + 15, y + 4, 4, 14, 'R', 6, 3, 2.5, 6, lit);
+          if (lit) light(x + 12, y + 26, 30, [1.25, .95, .55], 1.05);
+        });
+      },
+      jerusalem(x, y) { // Days 1–3 too: a few houses of Jerusalem
+        const lit = open(1, 2, 3);
+        place(x + 4, y + 4, 18, () => {
+          house(x, y, 10, 9, 8, lit, [148, 124, 96], 23);
+          house(x + 14, y + 6, 12, 9, 9, lit, [138, 116, 90], 24);
+          if (lit) light(x + 8, y + 18, 20, WARM, .8);
+        });
+      },
+      elizabeth(x, y) { // Day 4: Zechariah and Elizabeth's house in the hill country, where she hid herself
+        const lit = open(4);
+        place(x, y + 4, 14, () => {
+          house(x, y, 12, 10, 9, lit, [146, 122, 94], 5);
+          tree(x + 20, y + 4, .9);
+          if (lit) light(x + 2, y + 16, 20, WARM);
+        });
+      },
+      nazareth(x, y) { // Days 5–8: Nazareth, Mary's house, just past the turn where Gabriel comes
+        const lit = open(5, 6, 7, 8);
+        place(x + 4, y + 6, 22, () => {
+          house(x, y, 12, 9, 9, open(5, 6, 7, 8), [140, 118, 92], 7);
+          house(x + 14, y + 8, 10, 9, 8, open(6, 7, 8), [154, 130, 98], 6);
+          house(x - 14, y + 10, 9, 8, 7, open(7, 8), [150, 124, 96], 8);
+          tree(x + 30, y + 22, .9);
+          if (lit) light(x + 2, y + 22, 28, WARM);
+        });
+      },
+      hill(x, y) { // Days 9–15: the hill country again: Mary with Elizabeth, and John is born
+        const lit = open(9, 10, 11, 12, 13, 14, 15);
+        place(x + 4, y + 6, 22, () => {
+          house(x, y, 14, 11, 10, lit, [146, 122, 94], 10);
+          house(x + 16, y + 6, 8, 8, 7, open(13, 14, 15), [138, 116, 92], 11);
+          box(x - 16, y + 8, 12, 1.5, 3, [128, 116, 100], 9);     // the courtyard wall
+          tree(x - 20, y + 4, 1.1);
+          if (lit) light(x + 4, y + 22, 28, WARM);
+        });
+      },
+      joseph(x, y) { // Days 16–20: Nazareth again: Joseph's house; the decree; leaving
+        const lit = open(16, 17, 18, 19, 20);
+        place(x + 6, y + 6, 20, () => {
+          house(x, y, 12, 10, 9, lit, [150, 126, 96], 12);
+          house(x + 14, y + 6, 9, 8, 8, open(19, 20), [142, 120, 94], 13);
+          if (lit) light(x + 4, y + 20, 24, WARM);
+        });
+      },
+      bethlehem(x, y) { // Days 21–22: Bethlehem, the town and its inn
+        const lit = open(21, 22);
+        place(x + 4, y + 8, 22, () => {
+          house(x, y, 16, 12, 11, open(22), [156, 132, 100], 19); // the inn
+          house(x + 20, y + 6, 9, 8, 8, lit, [140, 118, 92], 20);
+          house(x - 14, y + 10, 10, 9, 8, lit, [146, 122, 94], 18);
+          if (lit) light(x + 4, y + 22, 28, WARM);
+        });
+      },
+      fold(x, y) { // Days 23–24: the shepherds' field: a fold of stones, sheep, a fire
+        const lit = open(23, 24);
+        place(x + 12, y + 6, 18, () => {
+          for (let a = 0; a < Math.PI * 2; a += .1) {
+            if (Math.sin(a) > .92) continue;                          // the way in
+            const sx = x + 12 + Math.cos(a) * 13, sy = y + 6 + Math.sin(a) * 6.5;
+            put(sx, sy, [116, 110, 98]); put(sx, sy - 1, [142, 136, 122]);
+          }
+          for (const [dx, dy] of [[5, 4], [10, 7], [15, 3], [17, 8], [8, 9], [20, 5]]) sheep(x + dx, y + dy);
+          if (lit) {
+            const fx = x + 28, fy = y + 8;  // the fire, beside the fold
+            flames.push([fx, fy]);
+            for (const [dx, dy] of [[-2, 1], [2, 1], [0, 2], [-1, 2], [1, 2]]) put(fx + dx, fy + dy, [100, 94, 86]);
+            light(fx, fy - 1, 22, [1.4, .82, .42], 1, .2);
+          }
+        });
+      },
+      stable(x, y) { // Day 25: the stable at the end of the road; on the day, a star over it
+        const lit = open(25);
+        place(x + 2, y + 8, 16, () => {
+          box(x, y, 14, 10, 8, [96, 76, 56], 21);
+          box(x - 1, y - 1, 16, 12, 1.5, [134, 110, 70], 22);      // its straw roof
+          opening(x, y, 14, 10, 'L', 4, 0, 6, 6, lit);
+          if (lit) { light(x - 2, y + 18, 32, WARM, 1.2); stars.push([x + 6, y - 26, 'bethlehem']); }
+        });
+      },
+    };
+    for (const [name, [x, y]] of Object.entries(G.at)) PLACES[name](Math.round(x), Math.round(y));
+
+    // olive trees across the open ground, off the road and away from the places
+    const nearRoad = (x, y, r) => road.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.8) < r);
+    const trees = [];
+    for (let k = 0; k < 400 && trees.length < G.trees; k++) {
+      const x = 10 + Math.floor(hash(k, 11) * (LW - 20)), y = G.treeY[0] + Math.floor(hash(k, 12) * (G.treeY[1] - G.treeY[0]));
+      if (nearRoad(x, y, 13) || keepClear.some(([cx, cy, r]) => Math.hypot(cx - x, (cy - y) * 1.4) < r + 6)) continue;
+      if (trees.some(t => Math.hypot(t[0] - x, t[1] - y) < 13)) continue;
+      trees.push([x, y]);
+    }
+    const scenery = [...trees.map(([x, y]) => ({ y, draw: () => tree(x, y, .7 + hash(x, y) * .4) })), ...places];
+    scenery.sort((a, b) => a.y - b.y).forEach(p => { inPlace = !!p.place; p.draw(); inPlace = false; });
+
+    // each day's lamp: a small stone with a flame on it once the day is open
+    for (const x of days) {
+      const [mx, my] = x.at;
+      for (let dx = -1; dx <= 1; dx++) { put(mx + dx, my + 3, [92, 86, 80]); put(mx + dx, my + 4, [64, 60, 60]); }
+      if (x.open) light(mx, my + 2, x.n === todayN ? 16 : 10, [1.3, .92, .5], x.n === todayN ? 1.3 : .75, x.n === todayN ? .14 : 0);
+    }
+
+    // edges: the land thins out into the page, like the front edges of a scene
+    for (let y = SKY - 16; y < LH; y++) for (let x = 0; x < LW; x++) {
+      const f = Math.min(1, Math.min(x, LW - 1 - x) / G.fade[0], (LH - 1 - y) / G.fade[1]);
+      if (f < 1 && f + (hash(x, y) - .5) * .5 < bayer(x, y)) solid[y * LW + x] = 0;
+    }
+
+    /* ---------- light ---------- */
+    const AMB = [.38, .4, .62];
+    canvas.width = LW; canvas.height = LH;
+    const image = ctx.createImageData(LW, LH), out = new Uint32Array(image.data.buffer);
+    const px = (x, y, c) => { if (x >= 0 && y >= 0 && x < LW && y < LH) out[y * LW + x] = c; };
+
+    function frame(t) {
+      const L = lights.map(l => ({ ...l, s: l.s * (1 - (STILL ? 0 : l.flicker * (Math.sin(t * 9.1 + l.x) * .25 + Math.sin(t * 13.7) * .25 + .5))) }));
+      for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+        const i = y * LW + x;
+        if (!solid[i]) { out[i] = BG; continue; }
+        const c = base[i];
+        if (emit[i]) { out[i] = c; continue; }
+        let r = AMB[0], g = AMB[1], b = AMB[2];
+        for (const l of L) {
+          const dx = x - l.x, dy = (y - l.y) * 1.8, dd = dx * dx + dy * dy;
+          if (dd >= l.r * l.r) continue;
+          const k = (1 - Math.sqrt(dd) / l.r) ** 2 * l.s;
+          r += l.c[0] * k; g += l.c[1] * k; b += l.c[2] * k;
         }
-        px(sx - 1, sy - 1, rgb(255, 240, 200)); px(sx + 1, sy + 1, rgb(255, 240, 200)); px(sx - 1, sy + 1, rgb(255, 240, 200)); px(sx + 1, sy - 1, rgb(255, 240, 200));
-        for (let j = 7; j < 20; j++) if (bayer(sx, sy + j) < (1 - j / 20) * .7 * tw) px(sx, sy + j, rgb(255, 236, 190));
-        continue;
+        const bb = bayer(x, y) * .9, q = v => Math.floor(v * 7 + bb) / 7;
+        out[i] = rgb((c & 255) * q(r), (c >> 8 & 255) * q(g), (c >> 16 & 255) * q(b));
       }
-      if (STILL ? k > .3 : Math.sin(t * (1 + k * 2) + k * 40) > -.5) px(sx, sy, k > .8 ? rgb(236, 232, 214) : rgb(140, 146, 172));
+      for (const [sx, sy, k] of stars) {
+        if (k === 'bethlehem') { // on Day 25, one star over the stable, its light falling on the roof
+          const tw = STILL ? 1 : .88 + Math.sin(t * 2) * .12;
+          for (let j = -6; j <= 6; j++) {
+            const a = (1 - Math.abs(j) / 7) * tw;
+            if (a > bayer(sx + j, sy) * .9) px(sx + j, sy, rgb(255, 246, 214));
+            if (a > bayer(sx, sy + j) * .9) px(sx, sy + j, rgb(255, 246, 214));
+          }
+          px(sx - 1, sy - 1, rgb(255, 240, 200)); px(sx + 1, sy + 1, rgb(255, 240, 200)); px(sx - 1, sy + 1, rgb(255, 240, 200)); px(sx + 1, sy - 1, rgb(255, 240, 200));
+          for (let j = 7; j < 20; j++) if (bayer(sx, sy + j) < (1 - j / 20) * .7 * tw) px(sx, sy + j, rgb(255, 236, 190));
+          continue;
+        }
+        if (STILL ? k > .3 : Math.sin(t * (1 + k * 2) + k * 40) > -.5) px(sx, sy, k > .8 ? rgb(236, 232, 214) : rgb(140, 146, 172));
+      }
+      for (const [fx, fy] of flames) {
+        const h = STILL ? 3 : 2 + Math.round(Math.abs(Math.sin(t * 11 + fx)) * 2);
+        for (let j = 0; j < h; j++) px(fx, fy - j, j < 1 ? rgb(255, 230, 150) : rgb(255, 150, 60));
+        if (h > 2) px(fx + 1, fy - 1, rgb(255, 120, 50));
+      }
+      for (const x of days) if (x.open) { // the open days' flames; today's burns tallest
+        const [mx, my] = x.at, tall = x.n === todayN ? (STILL ? 3 : 2 + Math.round(Math.abs(Math.sin(t * 7)) * 1.6)) : 2;
+        for (let j = 0; j < tall; j++) px(mx, my + 2 - j, j === 0 ? rgb(255, 232, 160) : rgb(255, 170, 70));
+      }
+      ctx.putImageData(image, 0, 0);
     }
-    for (const [fx, fy] of flames) {
-      const h = STILL ? 3 : 2 + Math.round(Math.abs(Math.sin(t * 11 + fx)) * 2);
-      for (let j = 0; j < h; j++) px(fx, fy - j, j < 1 ? rgb(255, 230, 150) : rgb(255, 150, 60));
-      if (h > 2) px(fx + 1, fy - 1, rgb(255, 120, 50));
-    }
-    for (const x of days) if (x.open) { // the open days' flames; today's burns tallest
-      const [mx, my] = x.at, tall = x.n === todayN ? (STILL ? 3 : 2 + Math.round(Math.abs(Math.sin(t * 7)) * 1.6)) : 2;
-      for (let j = 0; j < tall; j++) px(mx, my + 2 - j, j === 0 ? rgb(255, 232, 160) : rgb(255, 170, 70));
-    }
-    ctx.putImageData(image, 0, 0);
+
+    // the days' links follow their lamps
+    [...list.children].forEach((li, i) => {
+      const x = days[i];
+      li.style.left = (x.at[0] + .5) / LW * 100 + '%';
+      li.style.top = (x.at[1] + .5) / LH * 100 + '%';
+      // tall: the cap hangs under the lamp just past a turn (clear of the day before) and by the temple
+      li.className = !wide && ((x.n > 1 && RUN_FIRST.includes(x.n)) || x.n <= 3) ? 'below' : '';
+    });
+    window.__calendar = { LW, LH, placed, wide }; // for the browser check: which picture pixels are buildings
+    frame(0);
+    return { wide, LW, LH, placed, frame };
+  }
+
+  // Wide: each cap takes the first spot round its lamp (under it on a rising run, over it on a falling one, so the
+  // caps of a run sit on one side of it, then the other side, then beside it) that keeps its 44px target clear of
+  // the others and the cap itself off every building and inside the picture.
+  function placeCaps(view) {
+    const map = canvas.getBoundingClientRect(), k = map.width / view.LW, chosen = [];
+    const onBuilding = c => {
+      let n = 0;
+      for (let y = Math.floor((c.top - map.top) / k); y <= (c.bottom - map.top) / k; y++)
+        for (let x = Math.floor((c.left - map.left) / k); x <= (c.right - map.left) / k; x++)
+          if (x >= 0 && y >= 0 && x < view.LW && y < view.LH && view.placed[y * view.LW + x]) n++;
+      return n;
+    };
+    const hit = (a, b, m) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m;
+    [...list.children].forEach((li, i) => {
+      const sides = days[i].run % 2 ? ['above', 'below', 'right', 'left'] : ['below', 'above', 'right', 'left'];
+      let best = null;
+      for (const side of sides) {
+        li.className = side;
+        const t = li.firstChild.getBoundingClientRect(), c = li.firstChild.firstChild.getBoundingClientRect();
+        let bad = onBuilding(c) * 10 + chosen.filter(o => hit(t, o.t, -2) || hit(c, o.c, 2)).length * 1000;
+        if (c.left < map.left + 2 || c.right > map.right - 2 || c.top < map.top || c.bottom > map.bottom) bad += 500;
+        if (!best || bad < best.bad) best = { side, bad, t, c };
+        if (!bad) break;
+      }
+      li.className = best.side;
+      chosen.push(best);
+    });
   }
 
   /* ---------- the days, as links over the picture ---------- */
-  const list = document.getElementById('doors'), tag = document.getElementById('tag');
   const fmt = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   for (const x of days) {
     const li = document.createElement('li'), { n, d } = x;
-    li.style.left = (x.at[0] + .5) / LW * 100 + '%';
-    li.style.top = (x.at[1] + .5) / LH * 100 + '%';
-    // the cap hangs under the lamp just past a turn (clear of the day before) and by the temple (clear of its steps)
-    if ((n > 1 && RUN_FIRST.includes(n)) || n <= 3) li.className = 'below';
     let door;
     if (x.open && x.built) {
       door = document.createElement('a');
@@ -357,7 +425,7 @@
   const showTag = el => {
     if (!el) { tag.hidden = true; tagFor = null; return; }
     tag.textContent = el.dataset.tip; tag.hidden = false; tagFor = el;
-    const b = el.getBoundingClientRect(), w = tag.offsetWidth, vw = document.documentElement.clientWidth;
+    const b = el.querySelector('.n').getBoundingClientRect(), w = tag.offsetWidth, vw = document.documentElement.clientWidth;
     tag.style.left = Math.max(6, Math.min(vw - w - 6, b.left + scrollX + b.width / 2 - w / 2)) + 'px';
     tag.style.top = (b.top + scrollY - tag.offsetHeight - 2) + 'px';
   };
@@ -383,24 +451,42 @@
     card.children[2].textContent = 'Walk in';
   } else card.hidden = true;
 
-  // size: whole device pixels per picture pixel, as wide as the column allows
-  const wrap = document.getElementById('journey');
+  /* ---------- size: whole device pixels per picture pixel ---------- */
+  // Tall: as wide as the column allows. Wide: the biggest whole scale at which the band fits both the window's
+  // width (at least MIN_W picture pixels across) and the height left under the heading, then as many picture
+  // pixels across as fill the width at that scale (up to MAX_W; past that the band is centred), and as many down
+  // as fill the height left (up to MAX_H).
+  const MIN_W = 380, MAX_W = 540, MIN_H = 176, MAX_H = 216;
+  let view = null;
   function fit() {
-    const dpr = devicePixelRatio || 1, room = Math.min(wrap.parentElement.clientWidth, 540) * dpr;
-    wrap.style.width = LW * Math.max(1, Math.floor(room / LW)) / dpr + 'px';
+    const dpr = devicePixelRatio || 1, wide = WIDE.matches;
+    let LW = 180, LH = 378, k;
+    if (wide) {
+      const page = wrap.parentElement, cs = getComputedStyle(page);
+      const roomW = (page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * dpr;
+      const roomH = (document.documentElement.clientHeight - (wrap.getBoundingClientRect().top + scrollY) - 60) * dpr; // the credits under it
+      k = Math.max(1, Math.min(Math.floor(roomW / MIN_W), Math.floor(roomH / MIN_H)));
+      LW = Math.min(MAX_W, Math.max(MIN_W, Math.floor(roomW / k)));
+      LH = Math.min(MAX_H, Math.max(MIN_H, Math.floor(roomH / k)));
+    } else {
+      k = Math.max(1, Math.floor(Math.min(wrap.parentElement.clientWidth, 540) * dpr / LW));
+    }
+    if (!view || view.wide !== wide || view.LW !== LW || view.LH !== LH) view = build(wide, LW, LH);
+    wrap.style.width = view.LW * k / dpr + 'px';
+    if (wide) placeCaps(view);
     if (tagFor) showTag(tagFor);
   }
+  let pending = 0;
+  const refit = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(fit); };
   fit();
-  addEventListener('resize', fit);
-
-  window.__calendar = { LW, LH, placed }; // for the browser check: which picture pixels are buildings
+  addEventListener('resize', refit);
+  WIDE.addEventListener('change', refit);
 
   // gently alive: 8 frames a second, like the grass in the scenes; one still frame for reduced motion
-  frame(0);
   if (!STILL) {
     let last = 0;
     const loop = now => {
-      if (now - last > 125 && !document.hidden) { last = now; frame(now / 1000); }
+      if (now - last > 125 && !document.hidden) { last = now; view.frame(now / 1000); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

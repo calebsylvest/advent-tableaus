@@ -4,7 +4,7 @@ An advent calendar of small interactive pixel scenes from the Christmas story, o
 
 **Play it:** https://calebsylvest.github.io/advent-tableaus/
 
-The calendar is a road at night from the temple in Jerusalem to the stable in Bethlehem, with a lamp for each day. An open day lights its lamp and the road up to it; the places along the way light their windows as their days open. New scenes are added through December, so an open day without its scene yet says "coming".
+The calendar is a road at night from the temple in Jerusalem to the stable in Bethlehem, with a lamp for each day. An open day lights its lamp and the road up to it; the places along the way light their windows as their days open. New scenes are added through December, so an open day without its scene yet says "coming". On a wide landscape screen (900px and up) the road runs left to right across a band as wide as the window; on phones and portrait screens it zigzags down the page.
 
 ## Run it locally
 Requires [Node.js](https://nodejs.org/); there is nothing to install.
