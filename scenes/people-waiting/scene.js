@@ -79,12 +79,12 @@ window.TABLEAU = {
   update(t) {
     const s = t.state, p = t.player;
     if (s.met && !s.settled) {
-      // he steps onto the spot, stops, and turns to the people
-      if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 1.2) {
+      // he steps onto the spot (a key still held when he arrived only delays it), stops, and turns to the people
+      if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 3) {
         s.settled = true;
         t.hold(2);
         t.face(CROWD[0], CROWD[1]);
-      }
+      } else t.walkTo(MEET[0], MEET[1]);
     }
     // the pool of light stays on him
     if (s.met) { SPOT[0] = p.x; SPOT[1] = p.y; }

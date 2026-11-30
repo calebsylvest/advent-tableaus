@@ -49,21 +49,31 @@ window.TABLEAU = {
   ],
 
   hooks: [
-    // the one beat: walk to the quiet corner (or click or tap the mat)
-    { zone: [CORNER[0], CORNER[1], 1.3], guide: true, enter: t => withdraw(t), done: t => !!t.state.hid },
+    // the one beat: walk to the quiet corner (or click or tap the mat). The zone is small, so it fires where the
+    // arrow points, and Elisabeth then steps onto the spot itself before she kneels.
+    { zone: [CORNER[0], CORNER[1], .7], guide: true, enter: t => withdraw(t), done: t => !!t.state.hid },
   ],
 
   hint: (t, touch) => t.state.hid ? '' : touch ? 'walk to the quiet corner by the lamp, or tap it' : 'walk to the quiet corner by the lamp',
 
-  update(t) {},
+  update(t) {
+    const s = t.state, p = t.player;
+    // she steps onto the spot (a key still held when she arrived only delays it), turns to the corner and kneels
+    if (s.hid && !s.settled) {
+      if (Math.hypot(p.x - CORNER[0], p.y - CORNER[1]) < .06 || t.time - s.hid > 3) {
+        s.settled = true;
+        t.hold(2);
+        t.face(CORNER[0] - 1, CORNER[1] - 1);
+        t.pose('kneel');
+      } else t.walkTo(CORNER[0], CORNER[1]);
+    }
+  },
 };
 
 function withdraw(t) {
   if (t.state.hid) return;
   t.state.hid = t.time;
-  t.hold(2);
-  t.face(CORNER[0] - 1, CORNER[1] - 1);
-  t.pose('kneel');
+  t.walkTo(CORNER[0], CORNER[1]);
   t.light('lamp', 1.3, 3);
   t.say(VERSES.hid, 1);
   t.say(VERSES.dealt, Infinity);

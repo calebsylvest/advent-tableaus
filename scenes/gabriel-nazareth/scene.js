@@ -13,6 +13,7 @@ const VERSES = {
 // ---- Mary's house in Nazareth (the same in Days 5–8) ----
 const STONE = '#d9c9a6', DOORWAY = [2.4, 4.2]; // the doorway spans x 2.4..4.2 on the back wall (y = -7.4)
 const ANGEL = [3.3, -5.3];                    // just inside the doorway
+const MEET = [2.4, -3.4];                     // the spot before the doorway where Mary stops: the guide arrow points at it
 const MARY_HOUSE = {
   ground: { base: 'flat', color: '#b0946c', half: 7.4, patches: [{ kind: 'soil', from: [-6.4, -2.2], to: [-3.8, 1.6], color: '#c3a66c' }] },
   props: [
@@ -57,8 +58,9 @@ window.TABLEAU = {
   props: MARY_HOUSE.props,
 
   hooks: [
-    // the one beat: walk towards the doorway (or click or tap the floor before it)
-    { zone: [2.4, -3.4, 1.4], guide: true, enter: t => greet(t), done: t => !!t.state.came },
+    // the one beat: walk towards the doorway (or click or tap the floor before it). The zone is small, so it fires
+    // where the arrow points, and Mary then steps onto the spot itself.
+    { zone: [MEET[0], MEET[1], .7], guide: true, enter: t => greet(t), done: t => !!t.state.came },
   ],
 
   hint: (t, touch) => t.state.came ? '' : touch ? 'walk towards the doorway, or tap the floor before it' : 'walk towards the doorway',
@@ -67,13 +69,24 @@ window.TABLEAU = {
     t.say(VERSES.sent, 5);
     t.say(VERSES.virgin, 5);
   },
+
+  update(t) {
+    const s = t.state, p = t.player;
+    // she steps onto the spot (a key still held when she arrived only delays it), stops and turns to the angel
+    if (s.came && !s.settled) {
+      if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.came > 3) {
+        s.settled = true;
+        t.hold(2.5);
+        t.face(ANGEL[0], ANGEL[1]);
+      } else t.walkTo(MEET[0], MEET[1]);
+    }
+  },
 };
 
 function greet(t) {
   if (t.state.came) return;
   t.state.came = t.time;
-  t.hold(2.5);
-  t.face(ANGEL[0], ANGEL[1]);
+  t.walkTo(MEET[0], MEET[1]);
   t.light('angel', 1, 2.5);
   t.say(VERSES.hail, 1);
   t.say(VERSES.troubled, Infinity);
