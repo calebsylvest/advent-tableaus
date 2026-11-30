@@ -70,7 +70,7 @@
       // hill country below the climb (Days 7–9); Zechariah's house under the hump, a shepherd's hut on the hill above
       // it, scrub on the open ground by the temple; Joseph's house above the descent; Bethlehem's inn and the
       // shepherds' fold inside the right valley; the stable at the end of the road
-      at: { temple: [Math.round(start[0] + 12), Math.round(start[1] - 42)], jerusalem: at(.11, .47), nazareth: at(.19, .72),
+      at: { temple: [Math.round(start[0] + 16), Math.round(start[1] - 28)], jerusalem: at(.135, .56), nazareth: at(.19, .72),
         elizabeth: at(.41, .8), hill: at(.46, .52), hut: at(.56, .2), scrub: at(.29, .34), joseph: at(.7, .44),
         bethlehem: at(.79, .57), fold: at(.81, .7), stable: [Math.round(end[0] - 12), Math.round(end[1] - 22)] },
     };
@@ -117,7 +117,8 @@
     };
     // the lamps. Wide: evenly spaced along the whole road. Tall: evenly spaced along each run, so every turn falls
     // halfway between two days
-    if (G.spline) days.forEach(x => { x.s = (x.n - .5) * LEN / 25; });
+    // (v5: Day 1's lamp stands at the foot of the temple steps, where the road starts, and Day 25's at the stable)
+    if (G.spline) days.forEach(x => { x.s = 3 + (x.n - 1) * (LEN - 6) / 24; });
     else {
       const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
       const ends = [0, ...corners.map(turnAt), LEN];
@@ -218,6 +219,45 @@
     const PLACES = {
       temple(x, y) { // Days 1–3: the temple in Jerusalem: its platform, the court wall, the gold sanctuary and its tall porch
         const lit = open(1, 2, 3);
+        if (G.spline) return place(x + 4, y + 18, 34, () => { // wide (v5): the temple, after Caleb's references
+          // u runs down-right, v down-left (the porch faces down-left), z up; (x, y) is the platform's back corner
+          const B = (u, v, z, w, d, h, c, seed = 0) => box(x + u - v, y + (u + v) / 2 - z, w, d, h, c, seed);
+          const Q = (u, v, z) => P(x, y, u, v, z);
+          const STONE = [204, 192, 164], LIP = [226, 214, 184], GOLD = [222, 178, 74], GLINT = [255, 230, 140];
+          B(-1, -1, 0, 42, 32, 1, [128, 120, 102], 40);                // the outer step
+          B(0, 0, 1, 40, 30, 2, [156, 146, 122], 41);                   // the platform
+          for (let u = 3; u <= 37; u += 6) put(...Q(u, 1, 3), GLINT, lit);   // little gold lamps along its back edge
+          for (let v = 5; v <= 27; v += 5.5) put(...Q(39, v, 3), GLINT, lit); // and its right-hand edge
+          B(11, 3, 3, 18, 15, 10, STONE, 42);                            // the hall
+          B(10.5, 2.5, 13, 19, 16, 1, LIP, 43);                          // its parapet
+          B(14, 5, 14, 12, 11, 1.5, STONE, 44);                          // the stepped roof
+          B(8, 18, 3, 24, 5, 19, STONE, 45);                             // the porch, taller and wider
+          B(7.5, 17.5, 22, 25, 6, 1, LIP, 46);                           // its parapet lip
+          for (let u = 16; u < 24; u += .5) for (let z = 3; z < 15; z += .5) put(...Q(u, 23, z), [26, 22, 30]); // the doorway
+          for (let u = 17; u < 23; u += .5) for (let z = 3; z < 13; z += .5) { // the gold doors, patterned
+            const dot = (Math.round(u * 2) % 3 === 0) && (Math.round(z * 2) % 4 === 0);
+            put(...Q(u, 23, z), dot ? [150, 110, 40] : lit ? [255, 206, 120] : GOLD, lit && !dot);
+          }
+          for (const pu of [13.5, 25.5]) { // the two free-standing gold pillars
+            for (let z = 3; z < 18; z += .5) { put(...Q(pu, 25, z), z > 16 ? GLINT : GOLD); put(...Q(pu + .5, 25, z), [168, 128, 50]); }
+            put(...Q(pu - .5, 25, 17.5), GLINT, lit); put(...Q(pu + 1, 25, 17.5), GLINT, lit);
+          }
+          for (let i = 0; i < 3; i++) {                                  // the steps down the front, each tread lit
+            B(15, 30 + i * 2, 0, 10, 2, 3 - i, [184, 174, 146], 47 + i);
+            for (let u = 15; u <= 25; u += .5) put(...Q(u, 32 + i * 2, 3 - i), [226, 214, 182]);
+          }
+          B(2, 24, 3, 4, 4, 1, [176, 166, 140], 49);                     // the laver: a stepped ring and a round gold basin
+          for (let a = 0; a < Math.PI * 2; a += .3) put(...Q(4 + Math.cos(a) * 1.6, 26 + Math.sin(a) * 1.6, 5), a > 3.4 && a < 5.6 ? GLINT : GOLD);
+          put(...Q(4, 26, 5), [150, 112, 46]);
+          B(35, 35, 0, 6, 6, 2, [176, 166, 140], 50);                    // the altar: a stepped stone base,
+          B(36, 36, 2, 4, 4, 1.5, [196, 184, 156], 51);
+          B(39.5, 36.5, 0, 2, 3, 1.5, [160, 150, 126], 52);               // a ramp up one side,
+          for (let u = 36.5; u < 39.5; u += .5) for (let v = 36.5; v < 39.5; v += .5) put(...Q(u, v, 3.5), (u + v) % 1.5 < .5 ? GLINT : GOLD, lit && (u + v) % 1.5 < .5); // and a gold hearth
+          if (lit) {
+            light(...Q(20, 26, 6), 30, [1.25, .95, .55], 1.15);           // warm light from the doorway, over the court
+            light(...Q(38, 38, 4), 12, [1.3, .8, .4], .7, .15);          // and the altar's embers
+          }
+        });
         place(x + 8, y + 14, 30, () => {
           box(x - 2, y - 1, 42, 25, 1.5, [116, 108, 94], 0);     // the outer step
           box(x, y, 38, 22, 3, [134, 124, 106], 1);
