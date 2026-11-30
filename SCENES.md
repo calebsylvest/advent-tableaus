@@ -122,7 +122,7 @@ Any prop can also take `label`, its name as a visitor would say it (`label: 'Tab
 New kinds of thing (a house in Nazareth, a well, a camel) go into `props.js` once and are then there for every scene.
 
 ### Hooks
-**Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walking within `reach` uses it; so do space when you're close, and a click or tap from anywhere (the player walks over). `walkIn: false` turns off the walk-in for a thing you should only use on purpose.
+**Things you use:** `{ prop: 'manger', prompt: 'kneel', reach: 1.3, use: t => moment(t) }`. Walking within `reach` uses it; so do space when you're close, and a click or tap from anywhere (the player walks over). `walkIn: false` turns off the walk-in for a thing you should only use on purpose. A hook shows a small arrow when you come within reach; `arrow: false` leaves it out (for a labelled thing, so the scene's one guide arrow stands alone).
 
 **Zones you walk into:** `{ zone: [x, y, r], enter: t => moment(t) }` (a circle) or `zone: [x0, y0, x1, y1]` (a rectangle). An optional `leave` runs on the way out.
 

@@ -84,7 +84,7 @@
       if (!p) throw new Error('Hook names a prop that is not in the scene: ' + h.prop);
       const was = uses.get(p) || {};
       const u = { reach: h.reach ?? was.reach ?? 1, prompt: h.prompt ?? was.prompt ?? 'look', use: h.use || was.use || (() => {}),
-        done: h.done || was.done || null, walkIn: h.walkIn ?? was.walkIn ?? true, inside: false };
+        done: h.done || was.done || null, walkIn: h.walkIn ?? was.walkIn ?? true, arrow: h.arrow ?? was.arrow ?? true, inside: false };
       uses.set(p, u);
       if (h.guide) guide = { prop: p, hook: u };
     } else if (h.zone) {
@@ -547,7 +547,8 @@
       arrows++;
     }
     const near = nearestUsable();
-    if (near && !(guideOn && near === guide.prop)) {
+    // a hook with `arrow: false` (a thing that already has a label) gets no arrow when you come near
+    if (near && uses.get(near).arrow && !(guideOn && near === guide.prop)) {
       const p = project(...near.top);
       drawArrow(p.sx, p.sy, clock);
       arrows++;

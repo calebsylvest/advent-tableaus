@@ -64,8 +64,9 @@ window.TABLEAU = {
   hooks: [
     // the guide arrow is over the altar from the start; walking up to it burns the incense
     { prop: 'altar', guide: true, prompt: 'burn incense', reach: 1.2, use: t => burn(t), done: t => !!t.state.burned },
-    // the veil is up the stairs, so it is looked at from their foot (space, click or tap), not walked into
-    { prop: 'veil', prompt: 'look', reach: 3.1, walkIn: false, use: t => t.say('The veil of the temple, blue and purple and scarlet.', 4) },
+    // the veil is up the stairs, so it is looked at from their foot (space, click or tap), not walked into;
+    // its label names it, so it has no arrow: only the altar does (Caleb, 29 Nov 2026)
+    { prop: 'veil', prompt: 'look', reach: 3.1, walkIn: false, arrow: false, use: t => t.say('The veil of the temple, blue and purple and scarlet.', 4) },
   ],
 
   hint: t => t.state.burned ? '' : 'walk up to the golden altar',
