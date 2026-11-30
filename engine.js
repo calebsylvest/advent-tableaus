@@ -333,7 +333,7 @@ function haloDots(points) {
 // a bobbing arrow whose tip points at (sx, sy)
 function drawArrow(sx, sy, time) {
   const bob = STILL ? 0 : Math.floor(time * 3) % 2 * 2;
-  const left = Math.round(sx) - 6, top = Math.round(sy) - ARROW.length - bob;
+  const left = Math.round(sx) - 6, top = Math.round(sy) - ARROW.length + 1 - bob; // the tip pixel is (sx, sy)
   const ink = [], fill = [];
   ARROW.forEach((row, y) => [...row].forEach((cell, x) => {
     if (cell === 'o') ink.push([left + x, top + y]);

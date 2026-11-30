@@ -1,32 +1,39 @@
 // Day 3 · The people waiting outside · Luke 1:21–23 (King James Version).
-// The court before the temple at dusk: a stone wall with the doorway of the holy place behind its steps, lamps on
-// posts, and the people standing in the court, waiting. You are Zechariah, come out of the doorway. Walk down to
-// the people: he cannot speak to them, he beckons, and remains speechless; a small "…" over him marks it.
-// Nothing is shown beyond what the text describes.
+// The court before the temple by day: open to the sky on the left, with the wall and the doorway of the holy place
+// behind its steps on the right, lamps on posts, daylight coming down, and the people standing in the court,
+// waiting. You are Zechariah, come out of the doorway. Walk down to the spot before the people: the light gathers on
+// him, he cannot speak to them, he beckons, and remains speechless; a small "…" over him marks it, and the people
+// murmur among themselves. Nothing is shown beyond what the text describes.
 const VERSES = {
   waited: 'And the people waited for Zacharias, and marvelled that he tarried so long in the temple.', // Luke 1:21
   speechless: 'And when he came out, he could not speak unto them: and they perceived that he had seen a vision in the temple: for he beckoned unto them, and remained speechless.', // Luke 1:22
   departed: 'And it came to pass, that, as soon as the days of his ministration were accomplished, he departed to his own house.', // Luke 1:23
 };
 const GOLD = '#c29a42', STONE = '#b8ab92', DOOR = 1.3; // the doorway spans -DOOR..DOOR on the back wall
-const PEOPLE = [[-2.2, 1.6], [-.6, 2.9], [1.4, 2.4], [2.9, .9], [-3.4, -.2], [.6, 4.4], [2.6, 3.9], [-2, 4]];
-const MEET = [.3, -1.4]; // where Zechariah stands before them, in the open between the steps and the people
+// the people stand to the left of centre, toward the open side of the court
+const PEOPLE = [[-2.8, 2.9], [-1.2, 4.2], [.6, 3.5], [1.6, 2.4], [-4.1, 1.2], [-.4, 5.4], [1.3, 5], [-2.7, 5.2]];
+const CROWD = [-1, 3.7]; // the middle of the people, where Zechariah turns to
+const MEET = [-.6, -.4]; // the spot before them where Zechariah stops: the guide arrow points at it
+const SPOT = [MEET[0], MEET[1], .5]; // the pool of light on Zechariah; it follows him once he has stopped there
+const MURMUR = [7, 6, 4, 1]; // which people murmur, in the order they start: spread out so no two bubbles touch, and clear of Zechariah
 
 window.TABLEAU = {
   title: 'The people waiting outside',
-  alt: 'The stone court before the temple at dusk: people in robes stand waiting, facing the doorway at the top of a few steps, where a priest in white has come out.',
+  alt: 'The stone court before the temple by day, light coming down from above: people in robes stand waiting, facing the doorway at the top of a few steps, where a priest in white has come out.',
   view: { zoom: 1.3, originY: 30, shadowX: .7, shadowY: -.45 },
   page: { bg: '#16151d', ink: '#ece4d2', muted: '#9a93a0' },
 
   ground: { base: 'stone', color: STONE, half: 7.4 },
 
   light: {
-    // dusk: dim and a little blue, warmed by the lamps and the light from the doorway
-    ambient: [.5, .48, .62],
+    // daytime: near-white light, a touch warm, with soft shafts of daylight slanting down from above
+    ambient: [.92, .89, .82],
+    rays: { count: 5, slant: .55, strength: .55 },
     lights: [
-      { id: 'lampL', at: [-4.6, -4.4, 1.9], color: [1.05, .78, .48], radius: 6, strength: 1.1, flicker: .07 },
-      { id: 'lampR', at: [4.6, -4.4, 1.9], color: [1.05, .78, .48], radius: 6, strength: 1.1, flicker: .07 },
-      { id: 'door', at: [0, -6.6, 1.4], color: [1, .78, .46], radius: 4.4, strength: .9 },
+      { id: 'lampL', at: [-4.6, -4.4, 1.9], color: [.5, .36, .2], radius: 2.2, strength: .6, flicker: .07 },
+      { id: 'lampR', at: [4.6, -4.4, 1.9], color: [.5, .36, .2], radius: 2.2, strength: .6, flicker: .07 },
+      // the light that gathers on Zechariah once he reaches the people
+      { id: 'spot', at: SPOT, color: [.78, .68, .44], radius: 2.1, strength: 1, on: 0 },
     ],
   },
 
@@ -37,7 +44,7 @@ window.TABLEAU = {
   },
 
   props: [
-    { type: 'wall', style: 'stone', color: STONE, from: [-7.4, -7.4], to: [-7.4, 7.2], height: 3.4 },
+    // the wall of the holy place, on either side of the doorway; the court is open on the left
     { type: 'wall', style: 'stone', color: STONE, from: [-7.4, -7.4], to: [-DOOR - .3, -7.4], height: 3.4 },
     { type: 'wall', style: 'stone', color: STONE, from: [DOOR + .3, -7.4], to: [7.2, -7.4], height: 3.4 },
     // the doorway of the holy place: dark within, gold posts and lintel, three steps up to it
@@ -50,69 +57,127 @@ window.TABLEAU = {
     { type: 'lamp', at: [4.6, -4.4], height: 1.3 },
     // the people, waiting and facing the doorway
     ...PEOPLE.map(([x, y], n) => ({
-      type: 'person', label: 'The people', at: [x, y], facing: Math.atan2(-6.4 - y, -x) * 180 / Math.PI + (n % 3 - 1) * 8,
+      type: 'person', at: [x, y], facing: Math.atan2(-6.4 - y, -x) * 180 / Math.PI + (n % 3 - 1) * 8,
       pose: n === 4 ? 'pray' : 'stand', scale: n === 5 ? .95 : 1,
       colors: [{ robe: '#7d6a52', mantle: '#b5a07a' }, { robe: '#5d6a82', mantle: '#a89a80' }, { robe: '#8a5a44', mantle: '#c2ad84' }, { robe: '#6b5a4a', mantle: '#d2c4a4' }][n % 4],
     })),
   ],
 
   hooks: [
-    // the one beat: walk down to the people (or click or tap the ground before them)
-    { zone: [MEET[0], MEET[1], 1.4], guide: true, enter: t => meet(t), done: t => !!t.state.met },
+    // the one beat: walk down to the spot before the people (or click or tap it). The zone is small, so it fires
+    // where the arrow points, and Zechariah then steps onto the spot itself.
+    { zone: [MEET[0], MEET[1], .7], guide: true, enter: t => meet(t), done: t => !!t.state.met },
   ],
 
   hint: (t, touch) => t.state.met ? '' : touch ? 'walk down to the people, or tap the ground before them' : 'walk down to the people',
 
   start(t) {
-    silence.hide();
+    overlay.hide();
     t.say(VERSES.waited, 6);
   },
 
   update(t) {
-    const s = t.state;
-    // he remains speechless: a small "…" over him while that line shows
-    if (s.met && !s.silent && silence.lineShowing(VERSES.speechless)) s.silent = t.time;
-    if (s.silent) silence.show(t, t.time - s.silent);
+    const s = t.state, p = t.player;
+    if (s.met && !s.settled) {
+      // he steps onto the spot, stops, and turns to the people
+      if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 1.2) {
+        s.settled = true;
+        t.hold(2);
+        t.face(CROWD[0], CROWD[1]);
+      }
+    }
+    // the pool of light stays on him
+    if (s.met) { SPOT[0] = p.x; SPOT[1] = p.y; }
+    // he remains speechless: a small "…" over him, and the people murmur, while that line shows
+    if (s.met && !s.silent && overlay.lineShowing(VERSES.speechless)) s.silent = t.time;
+    if (s.silent) overlay.show(t, t.time - s.silent);
   },
 };
 
 function meet(t) {
   if (t.state.met) return;
   t.state.met = t.time;
-  t.hold(2);
-  t.face(0, 2.6);
+  t.walkTo(MEET[0], MEET[1]);
+  t.light('spot', 1, .9);
   t.say(VERSES.speechless, 1);
   t.say(VERSES.departed, Infinity);
 }
 
-// The "…" over Zechariah: a small tag like the object labels, placed over his head each frame, in this scene only.
-const silence = (() => {
-  let node = null;
+// Over the figures, in this scene only, placed each frame: the "…" over Zechariah, a tag like the object labels,
+// and small pixel speech bubbles with a "~" over a few of the people, one after another, then gone.
+const overlay = (() => {
   const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function make() {
-    node = document.createElement('div');
-    node.id = 'silence';
+  let silence = null;
+  const bubbles = [];
+  // a bubble 11 by 9 art pixels: ink outline, cream fill, a "~" squiggle in two frames, and a tail down to the speaker
+  const BUBBLE = [
+    ['.ooooooooo.', 'oFFFFFFFFFo', 'oFFFFFFFFFo', 'oFFFFFFFFFo', 'oFFFFFFFFFo', 'oFFFFFFFFFo', '.oooFooooo.', '..oFo......', '...o.......'],
+    ['..XX...XX..', '.X..X.X..X.', '.....X.....'], ['...XX...X..', '..X..X.X.X.', '.X....X....'],
+  ];
+  function pixelSvg(rows, colors) {
+    let out = '';
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (colors[c]) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[c]}"/>`; }));
+    return out;
+  }
+  const frame = n => pixelSvg(BUBBLE[1 + n], { X: '#1c1b19' });
+  function makeBubble() {
+    const node = document.createElement('div');
+    node.className = 'murmur';
     node.setAttribute('aria-hidden', 'true');
-    node.textContent = '…';
-    Object.assign(node.style, {
+    Object.assign(node.style, { position: 'fixed', left: '0', top: '0', zIndex: 2, pointerEvents: 'none', opacity: '0', lineHeight: '0' });
+    node.innerHTML = `<svg viewBox="0 0 11 9" shape-rendering="crispEdges">${pixelSvg(BUBBLE[0], { o: '#1c1b19', F: '#eee8da' })}<g transform="translate(0 2)">${frame(0)}</g></svg>`;
+    document.body.append(node);
+    return node;
+  }
+  function makeSilence() {
+    silence = document.createElement('div');
+    silence.id = 'silence';
+    silence.setAttribute('aria-hidden', 'true');
+    silence.textContent = '…';
+    Object.assign(silence.style, {
       position: 'fixed', left: '0', top: '0', zIndex: 2, pointerEvents: 'none', font: '13px/15px ui-monospace, Menlo, monospace',
       padding: '1px 7px 3px', color: '#1c1b19', background: '#eee8da', border: '1px solid #1c1b19', boxShadow: 'inset 0 -2px 0 #b9b1a8', opacity: '0',
     });
-    document.body.append(node);
+    document.body.append(silence);
   }
+  // fade in over .3 s, hold, fade out over a second (shown then gone, without the fades, under reduced motion)
+  const fade = (age, hold) => age < 0 ? 0 : STILL ? (age < hold + .5 ? 1 : 0) : age < .3 ? age / .3 : age < hold ? 1 : Math.max(0, 1 - (age - hold));
   return {
     lineShowing: text => { const n = document.querySelector('#story .sr'); return !!n && n.textContent === text; },
-    hide() { if (node) { node.style.opacity = '0'; node.dataset.shown = ''; } },
-    // fade in over .3 s, hold, fade out by 5 s (shown then gone, without the fades, under reduced motion)
+    hide() {
+      if (silence) { silence.style.opacity = '0'; silence.dataset.shown = ''; }
+      for (const b of bubbles) { b.style.opacity = '0'; b.dataset.shown = ''; }
+    },
     show(t, age) {
-      if (!node) make();
-      const a = STILL ? (age < 4.5 ? 1 : 0) : age < .3 ? age / .3 : age < 4 ? 1 : Math.max(0, 1 - (age - 4));
-      node.style.opacity = String(a);
-      node.dataset.shown = a > 0 ? '1' : '';
-      if (!a) return;
-      const p = project(t.player.x, t.player.y, 2.3), b = canvas.getBoundingClientRect();
-      const x = b.left + p.sx * b.width / W, y = b.top + p.sy * b.height / H;
-      node.style.transform = `translate(${Math.round(x - node.offsetWidth / 2)}px, ${Math.round(y - node.offsetHeight)}px)`;
+      if (!silence) makeSilence();
+      while (bubbles.length < MURMUR.length) bubbles.push(makeBubble());
+      const box = canvas.getBoundingClientRect(), scale = box.width / W;
+      // the "…" over Zechariah: shown from the start of the line, gone by 5 s
+      const a = fade(age, 4);
+      silence.style.opacity = String(a);
+      silence.dataset.shown = a > 0 ? '1' : '';
+      if (a) {
+        const p = project(t.player.x, t.player.y, 2.3);
+        const x = box.left + p.sx * scale, y = box.top + p.sy * scale;
+        silence.style.transform = `translate(${Math.round(x - silence.offsetWidth / 2)}px, ${Math.round(y - silence.offsetHeight)}px)`;
+      }
+      // the murmurs: each starts a little after the last, stays about two seconds, then fades
+      MURMUR.forEach((who, n) => {
+        const node = bubbles[n], b = fade(age - .6 - n * .45, 2.2);
+        node.style.opacity = String(b);
+        node.dataset.shown = b > 0 ? '1' : '';
+        if (!b) return;
+        const [x, y] = PEOPLE[who], bob = STILL ? 0 : Math.floor((t.time + n * .3) * 2.5) % 2;
+        const g = node.querySelector('g');
+        const f = STILL ? 0 : Math.floor((t.time + n * .2) * 3) % 2;
+        if (g.dataset.f !== String(f)) { g.innerHTML = frame(f); g.dataset.f = String(f); }
+        // snap to the art-pixel grid so the bubble's pixels sit on the scene's pixels
+        // just over the head: the one who prays is kneeling, so lower
+        const p = project(x, y, (who === 4 ? 1.6 : 2.1) + .3), px = Math.round(p.sx) - 3, py = Math.round(p.sy) - 9 - bob;
+        node.style.width = node.firstChild.style.width = 11 * scale + 'px';
+        node.firstChild.style.height = 9 * scale + 'px';
+        node.style.transform = `translate(${box.left + px * scale}px, ${box.top + py * scale}px)`;
+      });
     },
   };
 })();

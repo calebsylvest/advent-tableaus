@@ -28,9 +28,9 @@ Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtim
 
 1. **How to walk, at the start.** W/A/S/D key caps sit under the player when the scene loads; on a touch screen a "tap to walk" cap shows instead. Both fade out on the first move: a key, a click or a tap. Reset brings them back. Nothing to write in the scene.
 2. **The guide arrow.** The scene's one interaction (the altar, the middle of the field, the manger) has the yellow arrow over it from the moment the scene loads, and the arrow goes once it has been triggered. Mark that hook `guide: true` and give it `done: t => !!t.state.<flag>`. There is one guide per scene.
-3. **Walk in, no click.** Walking into a hook triggers it: a zone hook when you enter its zone, a prop hook when you come within its `reach`. No key or click is needed. Space, clicking and tapping still work as extras, so a phone can tap from anywhere. Once a hook's `done` is true it stops showing its arrow and prompt and stops firing.
+3. **Walk in, no click.** Walking into a hook triggers it: a zone hook when you enter its zone, a prop hook when you come within its `reach`. No key or click is needed. Space, clicking and tapping still work as extras, so a phone can tap from anywhere. Once a hook's `done` is true it stops showing its arrow and prompt and stops firing. A zone guide's arrow points at the zone's centre (its tip is that exact pixel), so keep the zone small (radius under 1) when the spot matters, or walk the player onto the centre with `t.walkTo` when it fires, as Day 3 does.
 4. **Labels name things.** Set by Caleb on 29 Nov 2026. A prop with `label` (and a seen light with `label`) shows its name in a small tag just above it while the mouse is over it, while the player stands near it, or for a moment after a tap. Labels never draw the yellow arrow and never fire anything: a hook still fires on walk-in, and its label can show at the same time. Label the few things a visitor would ask about; leave out walls, posts and floor.
-5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and reset at the top right; the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
+5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and reset at the top right; the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box, wrapped so no word sits alone on the last line: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
 6. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
 
 ## The grid
@@ -84,8 +84,11 @@ light: {
   ],
 }
 ```
+- `rays: { count, slant, strength, color }` (beside `ambient`, optional): soft shafts of daylight slanting down from the top left, dithered, fading in from the top of the picture and gone by its foot. `count` (5) shafts, `slant` (.5) pixels across per pixel down, `strength` (.5). Day 3 uses `rays: { count: 5, slant: .55, strength: .55 }` with `ambient: [.92, .89, .82]` for a court by day.
 - `strength` (1): how brightly it lights what it reaches. `radius`: how far, in tiles.
 - `show: { w, h, core }`: the light is also seen, as a soft dithered column `w` wide and `h` tall around `at`. `core` is the height in tiles of its bright centre (2 is a grown-up); leave it out for a small bright middle. Put a standing figure of light at `z` ≈ `core / 2` so it stands on the floor.
+
+A light's `at` can be an array the scene keeps and changes, so a light can follow someone (Day 3's pool of light on Zechariah sets it to `t.player` in `update`).
 
 A hook fades a light with `t.light('glory', 1, 3.5)` (to full over 3.5 seconds). Reset puts every light back to its `on` value.
 

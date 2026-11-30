@@ -164,6 +164,8 @@
   const lights = (LT && LT.lights || []).map(l => ({ ...l, from: l.on ?? 1, to: l.on ?? 1, t0: 0, t1: 0 }));
   const lightById = new Map(lights.map(l => [l.id, l]));
   const valueOf = l => clock >= l.t1 ? l.to : lerp(l.from, l.to, ease(clamp((clock - l.t0) / (l.t1 - l.t0), 0, 1)));
+  // rays: { count, slant, strength, color }: soft shafts of daylight slanting down from the top left, dithered
+  const RAYS = LT && LT.rays || null, RAY_COLOR = RAYS ? col(RAYS.color, '#fff3d2') : null;
 
   // what scene hooks receive
   const api = {
@@ -516,6 +518,33 @@
       }
     }
   }
+  // daylight coming down from above: a few slanting shafts that lighten what they cross, strongest at the top
+  // and gone by the foot of the picture. Pixel by pixel through the dither, so they read as light, not as paint.
+  function rays() {
+    if (!RAYS) return;
+    const n = RAYS.count || 5, slant = RAYS.slant ?? .5, k = RAYS.strength ?? .5, span = W + H * slant;
+    const shafts = [];
+    for (let s = 0; s < n; s++) {
+      // each shaft breathes slowly, in steps, so the light seems to move without anything sliding
+      const breathe = STILL ? 1 : .7 + .3 * Math.floor((Math.sin(clock * .45 + s * 2.1) * .5 + .5) * 4) / 4;
+      shafts.push({ c: span * (.12 + .76 * (s + .5) / n) + (hash(s, 7) - .5) * 24, w: 5 + hash(s, 3) * 9, v: k * breathe });
+    }
+    for (let iy = 0; iy < H; iy++) {
+      // in from nothing at the top edge, fullest a quarter of the way down, gone by the foot of the picture
+      const fall = Math.min(iy / (H * .25), 1 - (iy - H * .25) / (H * .65));
+      if (iy > H * .9) break;
+      for (let ix = 0; ix < W; ix++) {
+        const i = iy * W + ix;
+        if (emissive[i]) continue;
+        const t = ix + (H - iy) * slant;
+        let d = 0;
+        for (const s of shafts) { const f = 1 - Math.abs(t - s.c) / s.w; if (f > 0) d = Math.max(d, Math.min(1, f * 1.6) * s.v); }
+        if (d * fall * .6 <= bayerAt(ix, iy)) continue;
+        const c = pix[i], m = zb[i] < -1e8 ? .14 : .3; // softer in the open air, plainer where it lands
+        pix[i] = rgb(lerp(c & 255, RAY_COLOR[0], m), lerp(c >> 8 & 255, RAY_COLOR[1], m), lerp(c >> 16 & 255, RAY_COLOR[2], m));
+      }
+    }
+  }
   function twinkle() {
     if (STILL) return;
     const t = Math.floor(clock * 1.5);
@@ -537,6 +566,7 @@
     shadeEdges();
     twinkle();
     grade();
+    rays();
     drawTarget();
     // the guide arrow stands over the scene's one interaction from load until it's done
     const guideOn = guide && !isDone(guide.hook);
@@ -595,7 +625,8 @@
     K: ['X...X', 'X..X.', 'XXX..', 'X..X.', 'X...X'], ' ': ['.....', '.....', '.....', '.....', '.....'],
   };
   const CAP = rgb(238, 232, 218), CAP_EDGE = rgb(160, 152, 146), HINT_FADE = .35;
-  // a key cap (or a wider pill) at the top-left (x, y), w by 11 pixels, with a label; `gone` 0..1 dithers it away
+  // a key cap (or a wider pill) at the top-left (x, y), w by 11 pixels, with a label; `gone` 0..1 dithers it away.
+  // Give w odd (glyphs are 5 wide, 1 apart, so a label is odd too): then the label has the same gap on each side.
   function keyCap(x, y, w, label, gone) {
     const put = (px, py, c) => {
       if (px < 0 || py < 0 || px >= W || py >= H || bayerAt(px, py) < gone) return;
@@ -616,10 +647,11 @@
     if (gone >= 1 || me.mode !== 'walk') return;
     const f = project(me.x, me.y, 0), cx = Math.round(f.sx), top = Math.min(H - 25, Math.round(f.sy) + 5);
     if (COARSE) return keyCap(clamp(cx - 36, 1, W - 74), top, 73, 'TAP TO WALK', gone);
-    keyCap(cx - 6, top, 12, 'W', gone);
-    keyCap(cx - 19, top + 13, 12, 'A', gone);
-    keyCap(cx - 6, top + 13, 12, 'S', gone);
-    keyCap(cx + 7, top + 13, 12, 'D', gone);
+    // caps 11 wide (2 clear pixels each side of the letter), 1 apart, with W and S centred under the player
+    keyCap(cx - 5, top, 11, 'W', gone);
+    keyCap(cx - 17, top + 13, 11, 'A', gone);
+    keyCap(cx - 5, top + 13, 11, 'S', gone);
+    keyCap(cx + 7, top + 13, 11, 'D', gone);
   }
 
   /* ---------- the page: back arrow and reset, the story box under the scene, the day and title ---------- */
@@ -664,6 +696,18 @@
       if (line && measure.measureText(next).width > width) { lines.push(line); line = word; } else line = next;
     }
     if (line) lines.push(line);
+    // no word left alone on the last line: bring words down from the line above while the last line is one word
+    // or short (under a third of the box, or half when it stands alone on its own page), as long as the line
+    // above keeps at least two words and stays the longer of the two
+    const wide = s => measure.measureText(s).width;
+    for (let n = lines.length - 1, guard = 0; n > 0 && guard < 8; guard++) {
+      const last = lines[n], above = lines[n - 1].split(' '), short = width * (n % LINES === 0 ? .5 : .3);
+      if (!(last.split(' ').length < 2 || wide(last) < short) || above.length < 3) break;
+      const moved = above.pop() + ' ' + last, kept = above.join(' ');
+      if (wide(moved) > width || wide(moved) > wide(kept)) break;
+      lines[n - 1] = kept;
+      lines[n] = moved;
+    }
     const pages = [];
     for (let i = 0; i < lines.length; i += LINES) pages.push(lines.slice(i, i + LINES).join('\n'));
     return pages.length ? pages : [''];
