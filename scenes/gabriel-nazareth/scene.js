@@ -3,7 +3,7 @@
 // floor, a small high window and a lamp in a niche; a hand mill by the door, storage jars, rolled sleeping mats. The
 // door opens on the courtyard, where the clay oven is lit and an olive tree stands by the wall; a gateway leads out.
 // You are Mary. Go in to the hand mill: she kneels and grinds the morning's grain. As she works a light gathers in
-// the gateway and comes across the courtyard and in at the door to her: the angel, seen only as light. He greets
+// the gateway and comes across the courtyard in one gentle curve to stand before the house, by her: the angel, seen only as light. He greets
 // her; she rises, troubled at his saying. Nothing is shown beyond what the text describes.
 // The house (MARY_HOUSE) is the same in Days 5–7, copied so each day stands on its own; each day frames it differently.
 const VERSES = {
@@ -56,15 +56,17 @@ const MARY_HOUSE = {
 };
 // ---- end of the house ----
 
-// the way the light comes: in at the gateway, across the courtyard, in at the door, and to stand inside it, to the
-// right of her and further back, so from the viewer's side he never stands in front of her (Caleb, 30 Nov 2026)
+// the way the light comes, as Caleb drew it (30 Nov 2026): in at the gateway by the olive tree, then one smooth,
+// gentle curve across the courtyard, dipping a little towards the viewer past the clay oven, to stop in the courtyard
+// just before the house's low wall, below and to the right of her: outside the room, facing her, never in front of
+// her, with his light still reaching her
 const KNEEL = [QUERN[0] - .75, QUERN[1]];
-const WAY = [[3.1, -3.2], [3.1, -.7], [1.5, -.7], [.5, -.7], [.45, -1.9]];
+const WAY = curve([[3.1, -3.2], [4.1, -1], [3.7, 1.1], [1.9, .4]], 16);
 const ANGEL = [WAY[0][0], WAY[0][1], 1.1];
 
 window.TABLEAU = {
   title: 'Gabriel comes to Nazareth',
-  alt: 'A village house in Nazareth in the morning, of rough fieldstone with an earth floor, and its courtyard with a clay oven and an olive tree. A young woman in a blue head cloth kneels at a hand mill by the door, grinding grain, and a tall soft light comes in from the gateway, across the courtyard and in at the door to her.',
+  alt: 'A village house in Nazareth in the morning, of rough fieldstone with an earth floor, and its courtyard with a clay oven and an olive tree. A young woman in a blue head cloth kneels at a hand mill by the door, grinding grain, and a tall soft light comes in at the gateway and across the courtyard, to stop before the house, near her.',
   view: { originY: 2 },
   page: { bg: '#16151c', ink: '#ece4d2', muted: '#9a93a0' },
 
@@ -79,7 +81,7 @@ window.TABLEAU = {
       { id: 'oven', at: [5.5, 1, .4], color: [1.1, .6, .3], radius: 1.6, strength: .7, flicker: .2 },
       { id: 'lamp', at: [-4.6, -.95, 1.3], color: [1.1, .8, .5], radius: 2.2, strength: .55, flicker: .08 },
       // the angel, seen only as light, coming in to her (Luke 1:28)
-      { id: 'angel', at: ANGEL, color: [1.1, 1, .78], radius: 5, strength: 1, on: 0, show: { w: .9, h: 2.4, core: 2.1 },
+      { id: 'angel', at: ANGEL, color: [1.1, 1, .78], radius: 6, strength: 1, on: 0, show: { w: .9, h: 2.4, core: 2.1 },
         label: 'Gabriel', labelReach: 1.6 },
     ],
   },
@@ -114,7 +116,7 @@ window.TABLEAU = {
       } else t.walkTo(KNEEL[0], KNEEL[1]);
     }
     if (s.settled && p.pose !== 'work') quern.turning = false; // she got up
-    // a little after she has begun, the light gathers in the gateway, then comes in to her along the way
+    // a little after she has begun, the light gathers in the gateway, then comes along the way to her
     if (s.settled && !s.came && t.time - s.settled > 3.5) {
       s.came = t.time;
       t.light('angel', 1, 2);
@@ -135,6 +137,17 @@ window.TABLEAU = {
     }
   },
 };
+
+// a smooth curve through the given points (a Catmull-Rom spline), as many short straight steps between each pair
+function curve(pts, steps) {
+  const P = [pts[0], ...pts, pts[pts.length - 1]], out = [pts[0]];
+  for (let n = 1; n < P.length - 2; n++) for (let s = 1; s <= steps; s++) {
+    const t = s / steps, t2 = t * t, t3 = t2 * t;
+    out.push([0, 1].map(i => .5 * (2 * P[n][i] + (P[n + 1][i] - P[n - 1][i]) * t
+      + (2 * P[n - 1][i] - 5 * P[n][i] + 4 * P[n + 1][i] - P[n + 2][i]) * t2 + (3 * P[n][i] - P[n - 1][i] - 3 * P[n + 1][i] + P[n + 2][i]) * t3)));
+  }
+  return out;
+}
 
 // a point part of the way (0..1) along a path of straight steps
 function along(path, k) {
