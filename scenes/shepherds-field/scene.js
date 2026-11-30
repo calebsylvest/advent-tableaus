@@ -1,15 +1,24 @@
 // Day 24 · The shepherds · Luke 2:8–14 (King James Version).
 // A hillside at night: sheep, two shepherds by a fire, an olive tree, a low stone fold. You are a shepherd too.
-// Walk to the middle of the field, or tap the sky: the glory of the Lord shines round about, and the caption
-// gives the song of the heavenly host. The light stays soft and abstract: no figure is drawn.
+// Walk to the middle of the field (or tap the sky, and you walk there): the angel of the Lord comes upon them, a
+// light of a man's height standing near, and the glory of the Lord shines round about; the shepherd kneels, sore
+// afraid. The angel speaks, and when the page with the heavenly host is on screen a soft light opens high in the
+// sky and the caption gives their song. Light only: no figure is drawn.
 const VERSES = {
+  watch: 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.', // Luke 2:8
   glory: 'And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.', // Luke 2:9
+  fear: 'And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people.', // Luke 2:10
+  born: 'For unto you is born this day in the city of David a Saviour, which is Christ the Lord.', // Luke 2:11
+  sign: 'And this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger.', // Luke 2:12
+  host: 'And suddenly there was with the angel a multitude of the heavenly host praising God, and saying,', // Luke 2:13
   song: 'Glory to God in the highest, and on earth peace, good will toward men.', // Luke 2:14
 };
+const MIDDLE = [0, 0];       // the middle of the field: the guide arrow's tip is on it, and its zone is small
+const ANGEL = [-3.1, .5];  // where the angel stands, clear of the shepherd, the fire and the sheep
 
 window.TABLEAU = {
   title: 'The shepherds',
-  alt: 'A hillside at night under stars: sheep, an olive tree, and shepherds by a small fire.',
+  alt: 'A hillside at night under stars: sheep, an olive tree, a low stone fold, and shepherds by a small fire. A light of a man’s height comes to stand in the field, the glory shines round about, and a soft light opens high in the sky.',
   view: { originY: 34, shadowX: .8, shadowY: -.4 },
   page: { bg: '#101629', ink: '#e8e4d6', muted: '#8c93ab' },
   stars: 9, // per thousand sky pixels
@@ -22,7 +31,12 @@ window.TABLEAU = {
     ambient: [.3, .36, .62],
     lights: [
       { id: 'fire', at: [2.5, -2, .6], color: [1.35, .82, .42], radius: 4.4, strength: 1, flicker: .18 },
+      // the angel of the Lord, as on Days 1–7: a light of a man's height that casts light round it; named once it comes
+      { id: 'angel', at: [ANGEL[0], ANGEL[1], 1.1], color: [1.1, 1, .78], radius: 7, strength: 1.1, on: 0,
+        show: { w: .9, h: 2.4, core: 2.1 }, label: 'Angel of the Lord', labelReach: 1.8 },
+      // the glory of the Lord shone round about them (Luke 2:9)
       { id: 'glory', at: [0, 0, 2], color: [.82, .78, .56], radius: 13, strength: 1, on: 0 },
+      // the heavenly host (Luke 2:13): a soft light high in the sky, once its page is on screen
       { id: 'heaven', at: [0, 0, 10], color: [1, .9, .6], radius: 9, strength: 1, on: 0, sky: true, show: { w: 1.3, h: 2.8 } },
     ],
   },
@@ -33,16 +47,17 @@ window.TABLEAU = {
   },
 
   props: [
-    { type: 'stones', from: [-3, -9], to: [7, -9] },
-    { type: 'tree', at: [-7.2, 1.6], scale: .8, seed: 5 },
+    { type: 'stones', label: 'Sheepfold', labelReach: 1.6, from: [-3, -9], to: [7, -9] },
+    { type: 'tree', id: 'tree', label: 'Olive tree', labelReach: 1.6, at: [-7.2, 1.6], scale: .8, seed: 5 },
     { type: 'rock', at: [7.2, -6.2], r: .6 },
     { type: 'rock', at: [-6.6, -6.8], r: .5 },
     { type: 'rock', at: [4.6, 6.6], r: .4 },
     { type: 'bush', at: [-7.8, -1.2], r: .6, color: '#3e5a3c' },
     { type: 'bush', at: [6.6, -8.2], r: .5, color: '#3e5a3c' },
-    { type: 'fire', id: 'fire', at: [2.5, -2] },
-    { type: 'person', at: [3.7, -1.1], facing: -145, pose: 'kneel', colors: { robe: '#7d6a52', mantle: '#b5a07a' } },
-    { type: 'person', at: [1.5, -3.3], facing: 55, pose: 'staff', colors: { robe: '#6b5a4a', mantle: '#9c8a6c' } },
+    { type: 'fire', id: 'fire', label: 'Fire', labelReach: 1.4, at: [2.5, -2] },
+    { type: 'person', label: 'Shepherd', at: [3.7, -1.1], facing: -145, pose: 'kneel', colors: { robe: '#7d6a52', mantle: '#b5a07a' } },
+    { type: 'person', label: 'Shepherd', at: [1.5, -3.3], facing: 55, pose: 'staff', colors: { robe: '#6b5a4a', mantle: '#9c8a6c' } },
+    // the flock: not labelled
     { type: 'sheep', at: [-2.5, -4.6], facing: 30 },
     { type: 'sheep', at: [-4.2, -2.8], facing: -20, lying: true },
     { type: 'sheep', at: [-1.2, -6.6], facing: 160 },
@@ -54,32 +69,51 @@ window.TABLEAU = {
   ],
 
   hooks: [
-    { zone: [0, 0, 2], guide: true, enter: t => glory(t), done: t => !!t.state.glory },
-    { prop: 'fire', prompt: 'warm your hands', reach: 1.1, use: t => t.say('And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.', 6) }, // Luke 2:8
+    // the one beat: walk to the middle of the field (or click or tap it). The zone is small, so it fires where the
+    // arrow points, and the shepherd then steps onto the spot itself.
+    { zone: [MIDDLE[0], MIDDLE[1], .6], guide: true, enter: t => glory(t), done: t => !!t.state.glory },
   ],
 
-  tapSky: t => glory(t),
+  // a tap on the sky walks the shepherd to the middle of the field, where it comes
+  tapSky: t => { if (!t.state.glory) t.walkTo(MIDDLE[0], MIDDLE[1]); },
   hint: (t, touch) => t.state.glory ? '' : touch ? 'walk to the middle of the field, or tap the sky' : 'walk to the middle of the field, or click the sky',
 
   start(t) {
     t.loop('fire');
+    t.say(VERSES.watch, 6);
   },
 
   update(t) {
-    const s = t.state;
-    if (s.glory && !s.sang && t.time - s.glory > 7) {
-      s.sang = true;
+    const s = t.state, p = t.player;
+    // he steps onto the spot (a key still held only delays it); the angel comes, and he kneels before it, sore afraid
+    if (s.glory && !s.settled) {
+      if (Math.hypot(p.x - MIDDLE[0], p.y - MIDDLE[1]) < .06 || t.time - s.glory > 3) {
+        s.settled = true;
+        t.hold(2);
+        t.face(ANGEL[0], ANGEL[1]);
+        t.pose('kneel');
+        t.sound('rustle');
+      } else t.walkTo(MIDDLE[0], MIDDLE[1]);
+    }
+    // the heavenly host, with its page (Caleb, 30 Nov 2026: reveals come with the page that names them)
+    if (s.glory && !s.host && showing(VERSES.host)) {
+      s.host = true;
+      t.light('heaven', 1, 3.5);
+      t.light('glory', 1.2, 3.5);
       t.sound('angel', { variant: 'choir' }); // a multitude of the heavenly host (Luke 2:13)
-      t.say(VERSES.song, Infinity);
     }
   },
 };
 
+const showing = text => { const n = document.querySelector('#story .sr'); return !!n && n.textContent === text; };
+
 function glory(t) {
   if (t.state.glory) return;
   t.state.glory = t.time;
+  t.walkTo(MIDDLE[0], MIDDLE[1]);
+  t.light('angel', 1, 2.5);
   t.light('glory', 1, 3.5);
-  t.light('heaven', 1, 3.5);
   t.sound('angel');
-  t.say(VERSES.glory, 7);
+  for (const k of ['glory', 'fear', 'born', 'sign', 'host']) t.say(VERSES[k], 1);
+  t.say(VERSES.song, Infinity);
 }

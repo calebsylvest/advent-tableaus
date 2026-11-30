@@ -1,6 +1,6 @@
 // Day 2 · Zechariah’s question · Luke 1:14–20 (King James Version).
 // The same holy place as Day 1, a moment later: the incense burns on the golden altar and the angel stands as light
-// at its right side. You are Zechariah, standing at the altar. Walk towards the light: the angel tells of the son
+// at its right side. You are Zechariah, standing at the altar. Walk to the spot before the light: the angel tells of the son
 // to come, Zechariah asks how he shall know it, and Gabriel answers that he shall be dumb until it comes to pass.
 // A small "…" over Zechariah marks his silence. The room is copied from Day 1 (scenes/zechariah-temple) so each
 // day stands on its own. Nothing is shown beyond what the text describes.
@@ -16,6 +16,8 @@ const VERSES = {
 // the room, as on Day 1: stairs and veil centred on the back wall, the altar on the same axis in front
 const STAIRS = { x0: -2.6, x1: 2.6, front: -4.85, top: 1.4 }, VEIL = 2.05;
 const ALTAR = [0, -3.2], LAMPSTAND = [-5.6, .3], ANGEL = [3, -3.5];
+// the spot before the angel where Zechariah stops: the guide arrow's tip is on it, and its zone is small
+const MEET = [2.05, -2.7];
 const GOLD = '#c29a42';
 
 window.TABLEAU = {
@@ -61,12 +63,13 @@ window.TABLEAU = {
   ],
 
   hooks: [
-    // the one beat: walk towards the angel (or click or tap it, and Zechariah walks over)
-    { zone: [ANGEL[0], ANGEL[1], 1.5], guide: true, guideAt: [ANGEL[0], ANGEL[1], 2.75], enter: t => speak(t), done: t => !!t.state.met },
+    // the one beat: walk to the spot before the angel (or click or tap it, and Zechariah walks over). The zone is
+    // small, so it fires where the arrow points, and Zechariah then steps onto the spot itself (as Day 3).
+    { zone: [MEET[0], MEET[1], .6], guide: true, enter: t => speak(t), done: t => !!t.state.met },
     { prop: 'veil', prompt: 'look', reach: 3.1, walkIn: false, arrow: false, use: t => t.say('The veil of the temple, blue and purple and scarlet.', 4) },
   ],
 
-  hint: (t, touch) => t.state.met ? '' : touch ? 'walk to the light at the altar’s right side, or tap it' : 'walk to the light at the altar’s right side',
+  hint: (t, touch) => t.state.met ? '' : touch ? 'go and stand before the light, or tap the floor before it' : 'go and stand before the light at the altar’s right side',
 
   start(t) {
     t.prop('altar').burning = true;
@@ -75,13 +78,24 @@ window.TABLEAU = {
   },
 
   update(t) {
-    const s = t.state;
+    const s = t.state, p = t.player;
+    // he steps onto the spot (a key still held when he arrived only delays it), stops and turns to the angel
+    if (s.met && !s.settled) {
+      if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 3) {
+        s.settled = true;
+        t.hold(1.2);
+        t.face(ANGEL[0], ANGEL[1]);
+      } else t.walkTo(MEET[0], MEET[1]);
+    }
     // when the last line begins, Zechariah is struck silent: a small "…" over him that fades
     if (s.met && !s.silent && silence.lineShowing(VERSES.dumb)) {
       s.silent = t.time;
       t.hold(2.5);
     }
-    if (s.silent) silence.show(t, t.time - s.silent);
+    if (s.silent) {
+      silence.show(t, t.time - s.silent);
+      t.quiet(document.getElementById('silence').dataset.shown === '1'); // no name tag while the "…" shows
+    }
   },
 };
 
@@ -89,8 +103,7 @@ function speak(t) {
   if (t.state.met) return;
   t.state.met = t.time;
   t.sound('angel'); // the angel speaks: the hum that blooms into light (Caleb's choice for the angel)
-  t.hold(1.2);
-  t.face(ANGEL[0], ANGEL[1]);
+  t.walkTo(MEET[0], MEET[1]);
   for (const k of ['joy', 'great', 'turn', 'elias', 'question', 'gabriel']) t.say(VERSES[k], 1);
   t.say(VERSES.dumb, Infinity);
 }

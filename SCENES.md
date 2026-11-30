@@ -123,9 +123,9 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Space:** Day 1's holy place, copied.
 - **Time and light:** night; the incense already burning; the angel already there.
 - **Characters:** Zechariah (player) at the altar; Gabriel as light ("Gabriel").
-- **Main interaction:** walk towards the light (a zone at the angel, radius 1.5, the arrow above the light at `guideAt`). The angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20), and a small "…" over Zechariah marks his silence.
+- **Props and labels:** as Day 1: The veil, Altar of incense, Lampstand (menorah), Table of showbread.
+- **Main interaction:** walk to the spot on the floor before the light (`MEET [2.05, -2.7]`, a zone of radius .6 with the arrow's tip on it). Zechariah steps onto the spot and turns to the angel; the angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20), and a small "…" over Zechariah marks his silence, with the name tags hidden while it shows.
 - **Sound:** gold floor, lamp ambience, the altar's `fire` loop from the start; the angel speaks (`angel`).
-- **Gaps against Part 1:** the trigger zone is large (1.5) and the arrow hangs over the light rather than on the trigger spot; not yet reworked like Days 3–7.
 - **Continuity:** Day 3 is outside the same temple.
 
 <a id="day-3"></a>
@@ -403,24 +403,26 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-24"></a>
 ### Day 24 · The shepherds · Luke 2:8–14
-**Built and live** · `scenes/shepherds-field` (built before most of Part 1)
-- **Space:** a hillside field, a full square of grass, a low stone fold along the back.
-- **Time and light:** night, a fire.
-- **Characters:** a shepherd (player, with a staff); two shepherds by the fire; eight sheep. No labels.
-- **Main interaction:** walk to the middle of the field (zone radius 2), or tap the sky: the glory light, and a soft column high in the sky. Lines 2:9, 2:14.
-- **Sound:** grass floor, wind; the shepherds' `fire` loop; the glory (`angel`); the heavenly host (`angel`, `{ variant: 'choir' }`).
-- **Gaps against Part 1:** a large trigger zone (radius 2); the fire's hook shows its own small arrow (no `arrow: false`); the angel is a column high in the sky, not a human-height glow; no labels; a square floor.
+**Built and live** · `scenes/shepherds-field`
+- **Space:** a hillside field, a full square of grass (open country, so no walls), a low stone fold along the back.
+- **Time and light:** night, the shepherds' fire; then the angel's light and the glory round about; then the host, a soft light high in the sky.
+- **Characters:** a shepherd (player, with a staff); two shepherds by the fire ("Shepherd"); eight sheep, unlabelled. The angel of the Lord as a light of a man's height, standing in the field to the left (`[-3.1, .5]`), labelled "Angel of the Lord" once it comes.
+- **Props and labels:** Fire, Olive tree, Sheepfold.
+- **Main interaction:** walk to the middle of the field (a zone of radius .6 with the arrow's tip on it; a tap on the sky walks you there). The shepherd steps onto the spot; the angel's light comes and the glory shines round about; he turns to it and kneels, sore afraid. Lines 2:8 (on load), 2:9, 2:10, 2:11, 2:12, 2:13, 2:14. When the page of 2:13 ("a multitude of the heavenly host") is on screen, the host's light opens in the sky and the glory brightens.
+- **Sound:** grass floor, wind; the shepherds' `fire` loop; the angel comes (`angel`); he kneels (`rustle`); the heavenly host (`angel`, `{ variant: 'choir' }`), with its page.
+- **Gaps against Part 1:** a square floor (it suits a field).
 - **Continuity:** Day 23 is this field before the glory.
 
 <a id="day-25"></a>
 ### Day 25 · The manger · Luke 2:7, 16
-**Built and live** · `scenes/the-manger` (built before most of Part 1)
+**Built and live** · `scenes/the-manger`
 - **Space:** a plain stable, a square room with board walls on the back edges, straw.
-- **Time and light:** night, one lamp.
-- **Characters:** a shepherd (player); Mary (praying), Joseph (with a staff), the child in the manger; an ox, a donkey, sheep. No labels.
-- **Main interaction:** walk to the manger (reach 1.3, and a second zone of radius 2.1): the shepherd kneels and the light warms. Lines 2:16, 2:7.
+- **Time and light:** night, one lamp; the light at the manger warms at the moment.
+- **Characters:** a shepherd (player); Mary (praying, "Mary"), Joseph (with a staff, "Joseph"), the child in the manger; an ox ("Ox"), a donkey ("Donkey"), sheep (unlabelled).
+- **Props and labels:** The manger, Oil lamp.
+- **Main interaction:** walk up to the manger (its one hook, reach 1, the arrow over it). The shepherd goes round to the manger's end (`KNEEL [-.35, -3.75]`, to the right of Mary so nobody is covered), faces the child and kneels; the light warms. Lines 2:16, 2:7.
 - **Sound:** earth floor, night (the lamp, a few crickets); the shepherd kneels (`rustle`); the light at the manger warms (`warm`).
-- **Gaps against Part 1:** no labels; a large second trigger zone; a square floor.
+- **Gaps against Part 1:** a square floor; Day 22's lower room, when built, should match it.
 - **Continuity:** the lower room of Day 22's house.
 
 ---
