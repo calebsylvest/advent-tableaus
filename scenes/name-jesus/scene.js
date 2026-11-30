@@ -98,7 +98,10 @@ window.TABLEAU = {
     // as he gives the name, it shows in light above him, and the light brightens
     if (s.knelt && !s.named && showing(VERSES.jesus)) { s.named = t.time; t.light('angel', 1.25, 1.5); }
     if (s.named && !s.namedEnd && !showing(VERSES.jesus)) s.namedEnd = t.time;
-    if (s.named) nameInLight.show(t, t.time - s.named, s.namedEnd ? s.namedEnd - s.named : Infinity);
+    if (s.named) {
+      nameInLight.show(t, t.time - s.named, s.namedEnd ? s.namedEnd - s.named : Infinity);
+      t.quiet(document.getElementById('name-in-light').dataset.shown === '1'); // no name tag under the name in light
+    }
     // as he speaks of the kingdom without end, the light grows warmer
     if (s.knelt && !s.warm && showing(VERSES.great)) { s.warm = t.time; t.light('angel', 1.45, 4); }
   },

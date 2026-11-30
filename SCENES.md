@@ -196,6 +196,7 @@ An opening is never taller than its wall; in a low wall a door is just the gap. 
 | `t.light(id, value, seconds)` | Fades a light |
 | `t.pose(name)` | Holds the player in a pose until they walk again: `'kneel'`; `'beckon'`, both arms raised (Day 3's Zechariah); `'work'`, kneeling with both hands at work before her, moving (Day 5's Mary at the hand mill); `null` to stand |
 | `t.carry('lamp')` | The player holds up a lit clay lamp in the right hand until `t.carry(null)`; `t.hand` is `[x, y, z]` of that hand, for a light to follow (Day 7) |
+| `t.quiet(on)` | Hides the name tags (labels) while the scene shows a bubble of its own over the figures, so the two never overlap: Day 3's "..." and murmurs, Day 6's name in light, Day 7's "?". Reset turns it off |
 | `t.face(x, y)` | Turns the player towards a point |
 | `t.hold(seconds)` | Keeps the player still for a moment |
 | `t.walkTo(x, y)` | Walks the player somewhere, round walls through the doorways if the straight way is blocked |

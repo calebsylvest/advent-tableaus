@@ -98,7 +98,10 @@ window.TABLEAU = {
       s.spoke = t.time;
       if (p.pose === 'beckon') t.pose(null);
     }
-    if (s.silent) overlay.show(t, t.time - s.silent, s.spoke ? s.spoke - s.silent : Infinity);
+    if (s.silent) {
+      overlay.show(t, t.time - s.silent, s.spoke ? s.spoke - s.silent : Infinity);
+      t.quiet(!!document.querySelector('#silence[data-shown="1"], .murmur[data-shown="1"]')); // no name tag over the bubbles
+    }
   },
 };
 

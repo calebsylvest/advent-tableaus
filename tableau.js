@@ -258,6 +258,8 @@
     // something held up in the right hand: 'lamp' (a lit clay lamp) or null. t.hand is where the hand is.
     carry(what) { me.carry = what; },
     get hand() { return me.hand ? [...me.hand] : [me.x, me.y, 1.3]; },
+    // hide the name tags while the scene shows a bubble of its own (Day 3's "...", Day 7's "?"), so they never overlap
+    quiet(on) { quiet = !!on; },
     // keep the player still for a moment, even with a key held down
     hold(seconds) { me.stillUntil = clock + seconds; me.target = null; me.targetProp = null; },
     face(x, y) { me.yaw = Math.atan2(y - me.y, x - me.x); },
@@ -287,7 +289,7 @@
       dist: () => Math.hypot(l.at[0] - me.x, l.at[1] - me.y), seen: () => valueOf(l) > .5 });
   }
   const labelOfProp = new Map(labels.filter(b => b.prop).map(b => [b.prop, b]));
-  let pointerAt = null, tapLabel = null, tapUntil = 0, shownLabel = null;
+  let pointerAt = null, tapLabel = null, tapUntil = 0, shownLabel = null, quiet = false;
   // the label under a point on the canvas: a lit light first (it is drawn over everything), then a prop
   function labelAt(sx, sy) {
     for (const b of labels) {
@@ -296,10 +298,11 @@
       const dx = (sx - c.sx) / ((l.show.w || 1) * S * .6), dy = (sy - c.sy) / ((l.show.h || 2) * S * .6);
       if (dx * dx + dy * dy < 1) return b;
     }
-    const p = pickAt(sx, sy);
-    return p ? labelOfProp.get(p) || null : null;
+    const p = pickAt(sx, sy), b = p ? labelOfProp.get(p) : null;
+    return b && b.seen() ? b : null;
   }
   function currentLabel() {
+    if (quiet) return null; // a scene's own bubble is showing (t.quiet): no tag to crowd it
     const hover = pointerAt && labelAt(pointerAt[0], pointerAt[1]);
     if (hover) return hover;
     if (tapLabel && clock < tapUntil && tapLabel.seen()) return tapLabel;
@@ -440,6 +443,7 @@
     story.item = null;
     story.keep = '';
     tapLabel = null;
+    quiet = false;
     startHintGone = null;
     for (const l of lights) { l.from = l.to = l.on ?? 1; l.t1 = 0; }
     for (const k in api.state) delete api.state[k];

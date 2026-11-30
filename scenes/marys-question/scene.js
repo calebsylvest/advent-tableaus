@@ -113,7 +113,10 @@ window.TABLEAU = {
     }
     if (s.asked && !s.q && showing(VERSES.how)) s.q = t.time;
     if (s.q && !s.qEnd && !showing(VERSES.how)) s.qEnd = t.time;
-    if (s.q) question.show(t, t.time - s.q, s.qEnd ? s.qEnd - s.q : Infinity);
+    if (s.q) {
+      question.show(t, t.time - s.q, s.qEnd ? s.qEnd - s.q : Infinity);
+      t.quiet(document.getElementById('question').dataset.shown === '1'); // no name tag over the "?"
+    }
     // when the angel answers, a light far greater than her lamp fills the room
     if (s.asked && !s.overshadowed && showing(VERSES.overshadow)) {
       s.overshadowed = t.time;
