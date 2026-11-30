@@ -45,15 +45,22 @@
     const t = Math.min(1, Math.max(0, (s - along[i - 1]) / (along[i] - along[i - 1] || 1)));
     return [road[i - 1][0] + (road[i][0] - road[i - 1][0]) * t, road[i - 1][1] + (road[i][1] - road[i - 1][1]) * t];
   };
-  // the lamps, evenly spaced along the road, with each turn halfway between two days (5|6, 10|11, 15|16, 20|21)
+  // the lamps: each run of the road holds the days of one part of the story, evenly spaced, so every turn falls
+  // halfway between two days: 1–4 Jerusalem and the hill country, 5–9 Nazareth, 10–15 the hill country,
+  // 16–20 Nazareth, 21–25 Bethlehem
+  const RUN_FIRST = [1, 5, 10, 16, 21];
   const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
-  const T1 = turnAt(corners[0]), T4 = turnAt(corners[3]);
-  const STEP = (T4 - T1) / 15, S0 = Math.max(6, T1 - 4.5 * STEP);           // the lamps, evenly spaced along the road
-  days.forEach((x, i) => { x.s = S0 + i * STEP; x.at = at(x.s).map(Math.round); });
+  const ends = [0, ...corners.map(turnAt), LEN];
+  RUN_FIRST.forEach((first, r) => {
+    const last = RUN_FIRST[r + 1] ? RUN_FIRST[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
+    for (let n = first; n <= last; n++) days[n - 1].s = ends[r] + (n - first + .5) * len / count;
+  });
+  days.forEach(x => { x.at = at(x.s).map(Math.round); });
   const litTo = lastOpen ? days[lastOpen - 1].s + (lastOpen === 25 ? 99 : 3) : 0;
 
   /* ---------- pixels ---------- */
   const N = LW * LH, base = new Uint32Array(N), emit = new Uint8Array(N), solid = new Uint8Array(N);
+  const placed = new Uint8Array(N); let inPlace = false; // the pixels of buildings, for the browser check
   const rgb = (r, g, b) => (255 << 24 | Math.min(255, Math.max(0, b | 0)) << 16 | Math.min(255, Math.max(0, g | 0)) << 8 | Math.min(255, Math.max(0, r | 0))) >>> 0;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
   const bayer = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
@@ -68,6 +75,7 @@
     if (x < 0 || y < 0 || x >= LW || y >= LH) return;
     const i = y * LW + x;
     base[i] = rgb(c[0], c[1], c[2]); emit[i] = glow ? 1 : 0; solid[i] = 1;
+    if (inPlace) placed[i] = 1;
   };
   const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 
@@ -135,10 +143,14 @@
     }
   }
 
-  /* ---------- places, in the wedges between the runs of the road, beside their days ---------- */
+  /* ---------- places, each where its days are on the road ----------
+     Run 1 (days 1–4): the temple in Jerusalem, a few houses of the city, Elizabeth's house in the hill country.
+     Run 2 (5–9): Nazareth, below the road as it comes back. Run 3 (10–15): Zechariah's house in the hill country.
+     Run 4 (16–20): Nazareth again, Joseph's house. Run 5 (21–25): Bethlehem, the shepherds' field, the stable.
+     A place keeps clear of the road above it, and of the number caps that stand over the lamps of the road below. */
   const open = (...ns) => ns.some(n => days[n - 1].open);
   const places = [], keepClear = [];
-  const place = (cx, cy, r, draw) => { places.push({ y: cy, draw }); keepClear.push([cx, cy, r]); };
+  const place = (cx, cy, r, draw) => { places.push({ y: cy, draw, place: true }); keepClear.push([cx, cy, r]); };
   const WARM = [1.2, .9, .55];
 
   { // Days 1–3: the temple in Jerusalem: its platform, the court wall, the gold sanctuary and its tall porch
@@ -153,7 +165,15 @@
       if (lit) light(x + 12, y + 26, 30, [1.25, .95, .55], 1.05);
     });
   }
-  { // Day 4: Zechariah and Elizabeth's house in the hill country, above the end of the first run
+  { // Days 1–3 too: a few houses of Jerusalem, across the road from the temple
+    const lit = open(1, 2, 3), x = 42, y = 94;
+    place(x + 4, y + 4, 18, () => {
+      house(x, y, 10, 9, 8, lit, [148, 124, 96], 23);
+      house(x + 14, y + 6, 12, 9, 9, lit, [138, 116, 90], 24);
+      if (lit) light(x + 8, y + 18, 20, WARM, .8);
+    });
+  }
+  { // Day 4: Zechariah and Elizabeth's house in the hill country, where she hid herself
     const lit = open(4), x = 130, y = 64;
     place(x, y + 4, 14, () => {
       house(x, y, 12, 10, 9, lit, [146, 122, 94], 5);
@@ -161,54 +181,54 @@
       if (lit) light(x + 2, y + 16, 20, WARM);
     });
   }
-  { // Days 5–8: Nazareth, Mary's house
-    const lit = open(5, 6, 7, 8), x = 86, y = 108;
-    place(x, y + 4, 22, () => {
-      house(x + 12, y - 8, 10, 9, 8, open(5, 6), [154, 130, 98], 6);
-      house(x, y, 12, 9, 9, lit, [140, 118, 92], 7);
-      house(x - 18, y + 6, 9, 8, 7, open(7, 8), [150, 124, 96], 8);
-      if (lit) light(x, y + 18, 28, WARM);
+  { // Days 5–8: Nazareth, Mary's house, just past the turn where Gabriel comes
+    const lit = open(5, 6, 7, 8), x = 118, y = 152;
+    place(x + 4, y + 6, 22, () => {
+      house(x, y, 12, 9, 9, open(5, 6, 7, 8), [140, 118, 92], 7);
+      house(x + 14, y + 8, 10, 9, 8, open(6, 7, 8), [154, 130, 98], 6);
+      house(x - 14, y + 10, 9, 8, 7, open(7, 8), [150, 124, 96], 8);
+      tree(x + 30, y + 22, .9);
+      if (lit) light(x + 2, y + 22, 28, WARM);
     });
   }
   { // Days 9–15: the hill country again: Mary with Elizabeth, and John is born
-    const lit = open(9, 10, 11, 12, 13, 14, 15), x = 82, y = 163;
-    place(x + 4, y + 8, 24, () => {
+    const lit = open(9, 10, 11, 12, 13, 14, 15), x = 58, y = 214;
+    place(x + 4, y + 6, 22, () => {
       house(x, y, 14, 11, 10, lit, [146, 122, 94], 10);
       house(x + 16, y + 6, 8, 8, 7, open(13, 14, 15), [138, 116, 92], 11);
-      box(x - 14, y + 10, 1.5, 9, 3, [128, 116, 100], 9);     // the courtyard wall
-      tree(x - 20, y + 12, 1.1);
-      if (lit) light(x + 4, y + 20, 30, WARM);
+      box(x - 16, y + 8, 12, 1.5, 3, [128, 116, 100], 9);     // the courtyard wall
+      tree(x - 20, y + 4, 1.1);
+      if (lit) light(x + 4, y + 22, 28, WARM);
     });
   }
-  { // Days 16–20: Nazareth again: Joseph's house and his timber; the decree; leaving
-    const lit = open(16, 17, 18, 19, 20), x = 96, y = 223;
-    place(x + 6, y + 8, 22, () => {
+  { // Days 16–20: Nazareth again: Joseph's house; the decree; leaving
+    const lit = open(16, 17, 18, 19, 20), x = 116, y = 272;
+    place(x + 6, y + 6, 20, () => {
       house(x, y, 12, 10, 9, lit, [150, 126, 96], 12);
-      house(x + 15, y + 4, 9, 8, 8, open(19, 20), [142, 120, 94], 13);
-      for (let k = 0; k < 4; k++) box(x - 16 + k * 2.2, y + 12 + k * 1.1, 1.2, 5, 1, [126, 100, 72], 14 + k);
-      if (lit) light(x + 6, y + 20, 26, WARM);
+      house(x + 14, y + 6, 9, 8, 8, open(19, 20), [142, 120, 94], 13);
+      if (lit) light(x + 4, y + 20, 24, WARM);
     });
   }
-  { // Days 21–22: Bethlehem, the town and its inn
-    const lit = open(21, 22), x = 80, y = 285;
-    place(x + 8, y + 10, 24, () => {
-      house(x + 18, y + 4, 9, 8, 8, lit, [140, 118, 92], 20);
+  { // Days 21–22: Bethlehem, the town and its inn, under the road where it arrives
+    const lit = open(21, 22), x = 50, y = 322;
+    place(x + 4, y + 8, 22, () => {
       house(x, y, 16, 12, 11, open(22), [156, 132, 100], 19); // the inn
-      house(x - 14, y + 4, 10, 9, 8, lit, [146, 122, 94], 18);
-      if (lit) light(x + 6, y + 22, 30, WARM);
+      house(x + 20, y + 6, 9, 8, 8, lit, [140, 118, 92], 20);
+      house(x - 14, y + 10, 10, 9, 8, lit, [146, 122, 94], 18);
+      if (lit) light(x + 4, y + 22, 28, WARM);
     });
   }
-  { // Days 23–24: the shepherds' field: a fold of stones, sheep, a fire
-    const lit = open(23, 24), x = 112, y = 270;
-    place(x + 12, y + 6, 20, () => {
+  { // Days 23–24: the shepherds' field above the road: a fold of stones, sheep, a fire
+    const lit = open(23, 24), x = 70, y = 280;
+    place(x + 12, y + 6, 18, () => {
       for (let a = 0; a < Math.PI * 2; a += .1) {
-        if (Math.sin(a) > .92) continue;                         // the way in
+        if (Math.sin(a) > .92) continue;                          // the way in
         const sx = x + 12 + Math.cos(a) * 13, sy = y + 6 + Math.sin(a) * 6.5;
         put(sx, sy, [116, 110, 98]); put(sx, sy - 1, [142, 136, 122]);
       }
       for (const [dx, dy] of [[5, 4], [10, 7], [15, 3], [17, 8], [8, 9], [20, 5]]) sheep(x + dx, y + dy);
       if (lit) {
-        const fx = x + 2, fy = y + 22;
+        const fx = x + 28, fy = y + 8;  // the fire, beside the fold
         flames.push([fx, fy]);
         for (const [dx, dy] of [[-2, 1], [2, 1], [0, 2], [-1, 2], [1, 2]]) put(fx + dx, fy + dy, [100, 94, 86]);
         light(fx, fy - 1, 22, [1.4, .82, .42], 1, .2);
@@ -235,7 +255,7 @@
     trees.push([x, y]);
   }
   const scenery = [...trees.map(([x, y]) => ({ y, draw: () => tree(x, y, .7 + hash(x, y) * .4) })), ...places];
-  scenery.sort((a, b) => a.y - b.y).forEach(p => p.draw());
+  scenery.sort((a, b) => a.y - b.y).forEach(p => { inPlace = !!p.place; p.draw(); inPlace = false; });
 
   // each day's lamp: a small stone with a flame on it once the day is open
   for (const x of days) {
@@ -309,7 +329,8 @@
     const li = document.createElement('li'), { n, d } = x;
     li.style.left = (x.at[0] + .5) / LW * 100 + '%';
     li.style.top = (x.at[1] + .5) / LH * 100 + '%';
-    if (n > 1 && n % 5 === 1) li.className = 'below'; // just past a turn: the cap hangs under the lamp, clear of the day before
+    // the cap hangs under the lamp just past a turn (clear of the day before) and by the temple (clear of its steps)
+    if ((n > 1 && RUN_FIRST.includes(n)) || n <= 3) li.className = 'below';
     let door;
     if (x.open && x.built) {
       door = document.createElement('a');
@@ -371,6 +392,8 @@
   }
   fit();
   addEventListener('resize', fit);
+
+  window.__calendar = { LW, LH, placed }; // for the browser check: which picture pixels are buildings
 
   // gently alive: 8 frames a second, like the grass in the scenes; one still frame for reduced motion
   frame(0);
