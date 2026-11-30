@@ -54,25 +54,25 @@
       at: { temple: [64, 36], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
         joseph: [116, 272], bethlehem: [50, 322], fold: [70, 280], stable: [150, 322] },
     };
-    // v3 (Caleb's mock-up of 30 Nov): one soft road traced from his drawing, as points (u across, v down) on the band:
-    // from the temple it drops down the left side, rounds a wide valley at the bottom left, climbs in an S to a broad
-    // hump just under the sky, comes down in a long slope to a flat valley at the bottom right, and climbs the right
-    // side to the stable. v .33 is the top of the hump, v .93 the bottom of the left valley.
+    // v4 (Caleb's notes on v3, 30 Nov): one soft road through a few broad points (u across, v down on the band), not a
+    // literal trace: from the temple it drops down the left side, rounds a wide valley at the bottom left, climbs to a
+    // broad hump just under the sky, and comes down into one round valley on the right that climbs to the stable.
+    // v .33 is the top of the hump, v .93 the bottom of the left valley.
     const hump = 66, low = LH - 20, P = (u, v) => [8 + u * (LW - 16), hump + (v - .33) / .6 * (low - hump)];
-    const trace = [[.05, .405], [.047, .547], [.057, .695], [.082, .811], [.136, .9], [.18, .926], [.239, .91], [.28, .858],
-      [.315, .747], [.348, .547], [.386, .389], [.446, .337], [.5, .332], [.535, .353], [.582, .453], [.642, .621],
-      [.707, .747], [.761, .811], [.826, .842], [.88, .847], [.924, .811], [.946, .663], [.962, .516], [.967, .358]];
+    const trace = [[.05, .4], [.06, .68], [.14, .89], [.24, .925], [.31, .8], [.36, .56], [.43, .38], [.51, .335], [.59, .39],
+      [.65, .58], [.72, .8], [.8, .88], [.88, .82], [.94, .62], [.965, .36]];
     const road = trace.map(([u, v]) => P(u, v)), end = road[road.length - 1], start = road[0];
     const at = (u, v) => P(u, v).map(Math.round);
     return {
       LW, LH, SKY: 26, fade: [10, 12], trees: Math.round(LW * LH / 2300), treeY: [38, LH - 14], spline: true, starHigh: true,
       road,
-      // the temple over Day 1; Jerusalem and Elizabeth's house inside the left descent, Nazareth in the first valley;
-      // Zechariah's house under the hump; Joseph's house above the long descent; Bethlehem's inn and the shepherds'
-      // fold in the right valley and climb; the stable at the end of the road
-      at: { temple: [Math.round(start[0] + 12), Math.round(start[1] - 42)], jerusalem: at(.11, .47), elizabeth: at(.16, .62),
-        nazareth: at(.205, .74), hill: at(.455, .5), joseph: at(.665, .42), bethlehem: at(.78, .58), fold: at(.82, .71),
-        stable: [Math.round(end[0] - 12), Math.round(end[1] - 22)] },
+      // the temple over Day 1; Jerusalem inside the left descent, Nazareth in the first valley, Elizabeth's house in the
+      // hill country below the climb (Days 7–9); Zechariah's house under the hump, a shepherd's hut on the hill above
+      // it, scrub on the open ground by the temple; Joseph's house above the descent; Bethlehem's inn and the
+      // shepherds' fold inside the right valley; the stable at the end of the road
+      at: { temple: [Math.round(start[0] + 12), Math.round(start[1] - 42)], jerusalem: at(.11, .47), nazareth: at(.19, .72),
+        elizabeth: at(.41, .8), hill: at(.46, .52), hut: at(.56, .2), scrub: at(.29, .34), joseph: at(.7, .44),
+        bethlehem: at(.79, .57), fold: at(.81, .7), stable: [Math.round(end[0] - 12), Math.round(end[1] - 22)] },
     };
   }
 
@@ -246,6 +246,12 @@
       },
       nazareth(x, y) { // Days 5–8: Nazareth, Mary's house, just past the turn where Gabriel comes
         const lit = open(5, 6, 7, 8);
+        if (G.spline) return place(x + 8, y + 6, 20, () => { // wide (v4): two houses with room between them
+          house(x, y, 12, 9, 9, open(5, 6, 7, 8), [140, 118, 92], 7);
+          house(x + 20, y + 5, 9, 8, 7, open(6, 7, 8), [154, 130, 98], 6);
+          tree(x - 10, y + 6, .9);
+          if (lit) light(x + 6, y + 20, 28, WARM);
+        });
         place(x + 4, y + 6, 22, () => {
           house(x, y, 12, 9, 9, open(5, 6, 7, 8), [140, 118, 92], 7);
           house(x + 14, y + 8, 10, 9, 8, open(6, 7, 8), [154, 130, 98], 6);
@@ -256,6 +262,12 @@
       },
       hill(x, y) { // Days 9–15: the hill country again: Mary with Elizabeth, and John is born
         const lit = open(9, 10, 11, 12, 13, 14, 15);
+        if (G.spline) return place(x + 4, y + 6, 18, () => { // wide (v4): a little smaller, under the hump
+          house(x, y, 12, 10, 8, lit, [146, 122, 94], 10);
+          house(x + 14, y + 6, 7, 7, 6, open(13, 14, 15), [138, 116, 92], 11);
+          box(x - 14, y + 7, 10, 1.5, 3, [128, 116, 100], 9);     // the courtyard wall
+          if (lit) light(x + 4, y + 20, 24, WARM);
+        });
         place(x + 4, y + 6, 22, () => {
           house(x, y, 14, 11, 10, lit, [146, 122, 94], 10);
           house(x + 16, y + 6, 8, 8, 7, open(13, 14, 15), [138, 116, 92], 11);
@@ -298,14 +310,43 @@
           }
         });
       },
+      hut(x, y) { // wide (v4): a shepherd's stone hut on the hill above the road's hump, smaller than the houses
+        place(x + 2, y + 3, 9, () => {
+          box(x, y, 6, 5, 4, [150, 140, 120], 31);
+          box(x - .5, y - .5, 7, 6, 1, [124, 114, 98], 32);          // its flat stone roof
+          opening(x, y, 6, 5, 'L', 2, 0, 1.5, 2.5, false);            // the low doorway
+          for (const [dx, dy] of [[9, 5], [11, 3], [-6, 6], [8, 8]]) { put(x + dx, y + dy, [128, 122, 110]); put(x + dx + 1, y + dy, [96, 92, 84]); }
+        });
+      },
+      scrub(x, y) { // wide (v4): open ground by the temple: low scrub, grass tufts and a few stones, under everything else
+        keepClear.push([x + 22, y + 8, 22]);
+        for (let k = 0; k < 24; k++) {
+          const sx = x + Math.floor(hash(k, 41) * 46), sy = y + Math.floor(hash(k, 42) * 18), kind = hash(k, 43);
+          if (kind < .3) { // a stone
+            put(sx, sy, [168, 160, 140]); put(sx + 1, sy, [130, 124, 110]); put(sx, sy + 1, [92, 88, 78]); put(sx + 1, sy + 1, [92, 88, 78]);
+          } else if (kind < .65) { // a grass tuft
+            put(sx, sy - 1, [140, 160, 96]); put(sx - 1, sy, [104, 130, 76]); put(sx + 1, sy, [104, 130, 76]); put(sx, sy, [124, 148, 88]);
+          } else { // a low bush
+            for (const [dx, dy] of [[0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [2, 0], [0, 1], [1, 1]]) put(sx + dx, sy + dy, dy < 0 ? [120, 146, 96] : dy ? [56, 80, 58] : [84, 112, 72]);
+          }
+        }
+      },
       stable(x, y) { // Day 25: the stable at the end of the road; on the day, a star over it
         const lit = open(25);
         place(x + 2, y + 8, 16, () => {
           box(x, y, 14, 10, 8, [96, 76, 56], 21);
           box(x - 1, y - 1, 16, 12, 1.5, [134, 110, 70], 22);      // its straw roof
           opening(x, y, 14, 10, 'L', 4, 0, 6, 6, lit);
+          if (lit && G.spline) { // wide (v4): on the 25th the stable is the brightest place on the map
+            light(x + 4, y + 8, 52, [-.2, -.2, -.28]);                  // the night drawn in close around it
+            light(x - 2, y + 16, 40, [1.3, 1, .6], 1.5);                // a stronger, warmer glow
+            light(x - 2, y + 9, 16, [1.5, 1.15, .7], 1.3);              // and at the doorway
+            for (let i = .5; i < 5.5; i += .5) for (let j = .5; j < 5.5; j += .5) put(...P(x, y, 4 + i, 10, j), [255, 232, 170], true);
+            for (let u = 0; u <= 16; u += .5) put(...P(x - 1, y - 1, u, 12, 1.5), [236, 196, 120], true);   // the roof's lit edges
+            for (let v = 0; v <= 12; v += .5) put(...P(x - 1, y - 1, 16, v, 1.5), [214, 172, 100], true);
+          }
           // wide: the star stands high in the sky, a faint dotted trail falling from it to the roof
-          if (lit) { light(x - 2, y + 18, 32, WARM, 1.2); stars.push(G.starHigh ? [x + 6, 8, 'bethlehem', y - 4] : [x + 6, y - 26, 'bethlehem']); }
+          if (lit) { if (!G.spline) light(x - 2, y + 18, 32, WARM, 1.2); stars.push(G.starHigh ? [x + 6, 8, 'bethlehem', y - 4] : [x + 6, y - 26, 'bethlehem']); }
         });
       },
     };
