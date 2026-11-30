@@ -9,19 +9,25 @@
 // One-shots: step (opts.floor: stone, gold, wood or earth), blip, click, tick, whoosh, and angel (a light appearing:
 // one of ANGELS, chosen in the mix; 'shimmer' by default).
 // Loops: fire (a low soft crackle), lamp (a very faint crackle, for ambience).
-// Each sound has its own level (a channel), under a master level. DEFAULTS holds the levels Caleb tunes with the
-// mixer (mixer.js, only with ?mixer=1 in the address); a tuned mix is kept in this browser.
+// Each sound has its own level (a channel), under a master level. DEFAULTS holds the levels Caleb tuned with the
+// mixer (mixer.js, only with ?mixer=1 in the address). A mix tuned in the mixer is kept in that browser, but only
+// the mixer uses it: without ?mixer=1 everyone hears DEFAULTS. Mute is remembered for everyone.
 // For tests: TableauSound.log lists what played ({ name, at }), .loops the loops running, .state the AudioContext's
 // state (null before the first gesture). TableauSound.render(name) renders a sound offline to an AudioBuffer.
 (() => {
   const SCRIPT = document.currentScript;
-  const MASTER = .22, KEY = 'advent-tableaus:muted', MIX_KEY = 'advent-tableaus:mix';
+  const MASTER = .22, KEY = 'advent-tableaus:muted', MIX_KEY = 'advent-tableaus:mix:2';
   const CHANNELS = {
     master: 'Master', step: 'Footsteps', blip: 'Page blip', click: 'Page click', tick: 'Label tick',
     whoosh: 'Fire whoosh', fire: 'Fire crackle', angel: 'Angel', lamp: 'Lamp ambience',
   };
-  // the defaults: 1 is each sound as it was made; the mixer's "Copy settings" gives values to bake in here
-  const DEFAULTS = { levels: Object.fromEntries(Object.keys(CHANNELS).map(k => [k, 1])), angel: 'shimmer' };
+  // the defaults: 1 is each sound as it was made. Tuned by Caleb in the mixer, 30 Nov 2026 (its "Copy settings"
+  // gives the values to bake in here): the whoosh and the fire's crackle down, and the angel as a hum that blooms
+  const DEFAULTS = {
+    levels: { master: 1, step: 1, blip: 1, click: 1, tick: 1, whoosh: .4, fire: .1, angel: 1, lamp: 1 },
+    angel: 'bloom',
+  };
+  const MIXER = new URLSearchParams(location.search).get('mixer') === '1';
   const MAX_LEVEL = 2;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -307,14 +313,15 @@
   }
   function saveMix() {
     const same = Object.keys(DEFAULTS.levels).every(k => mix.levels[k] === DEFAULTS.levels[k]) && mix.angel === DEFAULTS.angel;
-    store.set(MIX_KEY, same ? null : JSON.stringify(mix));
+    if (MIXER) store.set(MIX_KEY, same ? null : JSON.stringify(mix));
   }
   function loadMix(data) {
     if (!data || typeof data !== 'object') return;
     for (const k of Object.keys(CHANNELS)) if (data.levels && k in data.levels) mix.levels[k] = clampLevel(data.levels[k]);
     if (ANGELS[data.angel]) mix.angel = data.angel;
   }
-  try { loadMix(JSON.parse(store.get(MIX_KEY) || 'null')); } catch { /* a broken mix: the defaults */ }
+  // a tuned mix is the mixer's: a visitor (no ?mixer=1) always hears the defaults
+  if (MIXER) try { loadMix(JSON.parse(store.get(MIX_KEY) || 'null')); } catch { /* a broken mix: the defaults */ }
 
   /* ---------- the context ---------- */
   const live = () => !!ctx && !muted && !hidden() && ctx.state === 'running';
@@ -454,7 +461,7 @@
   };
 
   // the mixer, for tuning the levels: only with ?mixer=1 in the address, never for a visitor otherwise
-  if (new URLSearchParams(location.search).get('mixer') === '1' && SCRIPT) {
+  if (MIXER && SCRIPT) {
     const s = document.createElement('script');
     s.src = new URL('mixer.js', SCRIPT.src).href;
     document.head.append(s);

@@ -1,7 +1,8 @@
 'use strict';
 // The sound mixer: a small panel for tuning each sound's level and choosing the angel's sound (Caleb, 30 Nov 2026:
 // "add mixer ui to the scene that i can use to fine tune the levels of each sound effect"). sound.js loads it only
-// with ?mixer=1 in the address, so a visitor never sees it. Changes play live and are kept in this browser;
+// with ?mixer=1 in the address, so a visitor never sees it. Changes play live and are kept in this browser for the
+// mixer only (without ?mixer=1 the page plays sound.js's DEFAULTS);
 // "Copy settings" copies them as JSON, to bake in as sound.js's DEFAULTS. It sits in the bottom-right corner and folds.
 (() => {
   const S = window.TableauSound;
