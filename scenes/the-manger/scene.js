@@ -3,8 +3,8 @@
 // You are one of the shepherds, come in from the field. Walk up to the manger, or tap it: you kneel, the light
 // warms, and the caption gives the verses.
 const VERSES = {
-  found: 'And they came with haste, and found Mary, and Joseph, and the babe lying in a manger. (Luke 2:16, KJV)',
-  laid: 'And she brought forth her firstborn son, and wrapped him in swaddling clothes, and laid him in a manger; because there was no room for them in the inn. (Luke 2:7, KJV)',
+  found: 'And they came with haste, and found Mary, and Joseph, and the babe lying in a manger.', // Luke 2:16
+  laid: 'And she brought forth her firstborn son, and wrapped him in swaddling clothes, and laid him in a manger; because there was no room for them in the inn.', // Luke 2:7
 };
 const MANGER = [-2.6, -2.6];
 

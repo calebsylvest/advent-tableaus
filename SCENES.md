@@ -18,7 +18,7 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 
 ## Rules for the content
 - Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
-- Quote the King James Version (public domain), and end each quoted line with its reference: `(Luke 2:14, KJV)`.
+- Quote the King James Version (public domain). Story lines are the words only: no citation such as `(Luke 2:14, KJV)` in the text, since the day's reference already shows at the bottom left (Caleb, 30 Nov 2026). Keep a line's verse as a comment beside it in `scene.js`.
 - Figures are small, robed and faceless. Nothing should read as cartoonish.
 - A heavenly visitor is shown as light (`show` on a light), never as a drawn figure.
 - No music.

@@ -51,7 +51,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 The site deploys to GitHub Pages straight from `main` (the repo root); `.nojekyll` makes Pages serve the files as they are.
 
 ## Scripture
-Quotations are from the King James Version, which is in the public domain, and each one shows its reference. The scenes show only what the text describes.
+Quotations are from the King James Version, which is in the public domain; each scene shows its day's reference under the picture. The scenes show only what the text describes.
 
 ## Credits and license
 By Caleb Sylvest, under the MIT License (see [LICENSE](LICENSE)).

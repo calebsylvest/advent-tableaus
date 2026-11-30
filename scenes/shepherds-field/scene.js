@@ -3,8 +3,8 @@
 // Walk to the middle of the field, or tap the sky: the glory of the Lord shines round about, and the caption
 // gives the song of the heavenly host. The light stays soft and abstract: no figure is drawn.
 const VERSES = {
-  glory: 'And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid. (Luke 2:9, KJV)',
-  song: 'Glory to God in the highest, and on earth peace, good will toward men. (Luke 2:14, KJV)',
+  glory: 'And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.', // Luke 2:9
+  song: 'Glory to God in the highest, and on earth peace, good will toward men.', // Luke 2:14
 };
 
 window.TABLEAU = {
@@ -53,7 +53,7 @@ window.TABLEAU = {
 
   hooks: [
     { zone: [0, 0, 2], guide: true, enter: t => glory(t), done: t => !!t.state.glory },
-    { prop: 'fire', prompt: 'warm your hands', reach: 1.1, use: t => t.say('And there were in the same country shepherds abiding in the field, keeping watch over their flock by night. (Luke 2:8, KJV)', 6) },
+    { prop: 'fire', prompt: 'warm your hands', reach: 1.1, use: t => t.say('And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.', 6) }, // Luke 2:8
   ],
 
   tapSky: t => glory(t),

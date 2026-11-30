@@ -5,9 +5,9 @@
 // incense at the altar; a light stands at its right side, and the caption gives the angel's words. Nothing is
 // shown beyond what the text describes.
 const VERSES = {
-  lot: 'According to the custom of the priest’s office, his lot was to burn incense when he went into the temple of the Lord. (Luke 1:9, KJV)',
-  appeared: 'And there appeared unto him an angel of the Lord standing on the right side of the altar of incense. (Luke 1:11, KJV)',
-  fear: 'Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John. (Luke 1:13, KJV)',
+  lot: 'According to the custom of the priest’s office, his lot was to burn incense when he went into the temple of the Lord.', // Luke 1:9
+  appeared: 'And there appeared unto him an angel of the Lord standing on the right side of the altar of incense.', // Luke 1:11
+  fear: 'Fear not, Zacharias: for thy prayer is heard; and thy wife Elisabeth shall bear thee a son, and thou shalt call his name John.', // Luke 1:13
 };
 // the stairs and the veil at their top are centred on the back wall; the altar stands on the same axis in front
 const STAIRS = { x0: -2.6, x1: 2.6, front: -4.85, top: 1.4 }, VEIL = 2.05; // the veil spans -VEIL..VEIL
