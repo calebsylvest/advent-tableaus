@@ -10,7 +10,7 @@ window.ADVENT = {
     { day: 1, scene: 'zechariah-temple', title: 'Zechariah in the temple', ref: 'Luke 1:8–13' },
     { day: 2, scene: 'zechariah-question', title: 'Zechariah’s question', ref: 'Luke 1:14–20' },
     { day: 3, scene: 'people-waiting', title: 'The people waiting outside', ref: 'Luke 1:21–23' },
-    { day: 4, scene: null, title: 'Elizabeth hides herself', ref: 'Luke 1:24–25' },
+    { day: 4, scene: 'elizabeth-hides', title: 'Elizabeth hides herself', ref: 'Luke 1:24–25' },
     { day: 5, scene: null, title: 'Gabriel comes to Nazareth', ref: 'Luke 1:26–29' },
     { day: 6, scene: null, title: 'The name Jesus', ref: 'Luke 1:30–33' },
     { day: 7, scene: null, title: 'Mary’s question', ref: 'Luke 1:34–37' },
