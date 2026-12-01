@@ -78,8 +78,39 @@ p.today { display: grid; gap: 4px; margin: 18px 0; padding: 12px 14px; border: 1
 .today a.enter { justify-self: start; margin-top: 6px; color: var(--paper); background: var(--gold); text-decoration: none; padding: 5px 10px 6px; box-shadow: inset 0 -2px 0 #a8873f; }
 .today a.enter::after { content: ' →'; }
 .today a.enter:hover, .today a.enter:focus-visible { background: #f0d18a; outline: none; }
-.credits { font-size: 11px; color: var(--muted); margin: 0; width: 100%; max-width: 540px; }
-.credits a { color: inherit; }
+/* about: a small dark key cap with an "i", bottom right; a 44px target round a 28px cap. Tall layouts: at the end
+   of the page, under the map's right edge (fixed, it would ride over the map while scrolling); wide: fixed in the
+   band kept free under the map (calendar.js leaves 60px there) */
+.info {
+  justify-self: end; width: 44px; height: 44px; margin: -8px -8px 0 0; padding: 0; display: grid; place-items: center;
+  font: inherit; background: none; border: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
+}
+.info span {
+  width: 28px; height: 28px; display: grid; place-items: center; font-size: 13px; font-weight: 700; line-height: 1;
+  color: var(--ink); background: var(--door); border: 1px solid #6c6a7c; box-shadow: inset 0 -2px 0 #0b0f1a;
+}
+.info:hover span { background: #262d47; border-color: var(--muted); }
+.info:focus-visible span { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* the About dialog: a dark panel like the Today card */
+.about {
+  width: min(30em, calc(100vw - 32px)); max-width: none; padding: 0; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-left: 2px solid var(--gold); font: inherit;
+}
+.about::backdrop { background: rgba(6, 8, 15, .72); }
+.about-in { position: relative; padding: 16px 48px 16px 16px; display: grid; gap: 8px; }
+.about p { margin: 0; }
+.about a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.about a:hover, .about a:focus-visible { color: var(--gold); text-decoration-color: currentColor; outline: none; }
+.about .close {
+  position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; padding: 0; font: inherit; font-size: 18px; line-height: 1;
+  color: var(--muted); background: none; border: 0; cursor: pointer; outline: none;
+}
+.about .close:hover, .about .close:focus-visible { color: var(--ink); }
+.about .close:focus-visible span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.about[open], .about[open]::backdrop { animation: about .12s ease-out; }
+@keyframes about { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .about[open], .about[open]::backdrop { animation: none; } }
+html.modal { overflow: hidden; }
 .journey { position: relative; width: 100%; max-width: 540px; }
 .journey canvas { width: 100%; height: auto; cursor: default; touch-action: manipulation; }
 /* a day: a 44px target centred just above its lamp, holding a small key cap with the number */
@@ -109,7 +140,7 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
 @media (min-width: 860px) {
   .calendar { grid-template-columns: minmax(240px, 300px) 540px; align-items: start; gap: 48px; justify-content: center; }
   .intro { position: sticky; top: 40px; }
-  .credits { grid-column: 2; }
+  .info { grid-column: 2; }
 }
 /* wide (calendar.js draws the road left to right; keep this query the same as WIDE there): the heading top left,
    the Today card beside it, the map as a band across the window under them */
@@ -137,6 +168,9 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
   .intro > p { grid-column: 2; margin: 0 0 8px; }
   p.today { grid-column: 3; grid-row: 1 / span 3; width: 22em; margin: 0; }
   .journey { grid-column: 1 / -1; max-width: none; justify-self: center; margin-top: 20px; }
-  .credits { grid-column: 1 / -1; max-width: none; margin-top: 12px; text-align: center; }
+  .info {
+    position: fixed; z-index: 1; margin: 0;
+    right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+  }
 }
 @media (min-width: 2200px) and (orientation: landscape) { .mark img { width: 365.625px; height: 131.25px; } }

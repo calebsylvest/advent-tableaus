@@ -20,9 +20,18 @@
     <canvas id="map" role="img" aria-label="A road at night from the temple in Jerusalem, through Nazareth and the hill country, to a stable in Bethlehem, with a lamp for each day of Advent."></canvas>
     <ol class="doors" id="doors" aria-label="Days of December"></ol>
   </div>
-  <p class="credits">Scripture from the King James Version (public domain). Pixel renderer from
-    <a href="https://github.com/calebsylvest/pixel-plays">Pixel Plays</a> (MIT).</p>
+  <!-- about: a small "i" cap, bottom right; it opens the About dialog (calendar.js) -->
+  <button class="info" id="info" type="button" aria-label="About" aria-haspopup="dialog" aria-controls="about"><span aria-hidden="true">i</span></button>
 </main>
+<dialog class="about" id="about" aria-label="About">
+  <div class="about-in">
+    <button class="close" type="button" aria-label="Close"><span aria-hidden="true">×</span></button>
+    <p>Made by <a href="https://www.calebsylvest.com/" target="_blank" rel="noopener">Caleb Sylvest</a> · <a href="https://x.com/calebsylvest" target="_blank" rel="noopener">@calebsylvest</a></p>
+    <p>Thanks to <a href="https://x.com/AmirMushich" target="_blank" rel="noopener">@AmirMushich</a> and <a href="https://x.com/awwbhi2" target="_blank" rel="noopener">@awwbhi2</a></p>
+    <p><a href="https://loremipsum.ro/" target="_blank" rel="noopener">Cross Stitch</a> font by Levi Szekeres</p>
+    <p>Scripture from the King James Version (public domain)</p>
+  </div>
+</dialog>
 <div class="tag" id="tag" hidden></div>
 <script src="days.js"></script>
 <script src="advent.js"></script>

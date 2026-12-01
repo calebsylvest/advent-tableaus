@@ -594,7 +594,7 @@
     if (wide) {
       const page = wrap.parentElement, cs = getComputedStyle(page);
       const roomW = (page.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * dpr;
-      const roomH = (document.documentElement.clientHeight - (wrap.getBoundingClientRect().top + scrollY) - 60) * dpr; // the credits under it
+      const roomH = (document.documentElement.clientHeight - (wrap.getBoundingClientRect().top + scrollY) - 60) * dpr; // a band under it for the info button
       k = Math.max(1, Math.min(Math.floor(roomW / MIN_W), Math.floor(roomH / MIN_H)));
       LW = Math.min(MAX_W, Math.max(MIN_W, Math.floor(roomW / k)));
       LH = Math.min(MAX_H, Math.max(MIN_H, Math.floor(roomH / k)));
@@ -621,4 +621,22 @@
     };
     requestAnimationFrame(loop);
   }
+})();
+
+// About: the "i" button opens a modal dialog. Escape, the ×, or a click on the backdrop close it; the page behind
+// doesn't scroll while it's open, and focus goes back to the button.
+(() => {
+  const button = document.getElementById('info'), dialog = document.getElementById('about');
+  if (!button || !dialog || !dialog.showModal) return;
+  button.addEventListener('click', () => {
+    document.documentElement.classList.add('modal');
+    dialog.showModal();
+  });
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  // the panel fills the dialog box, so a click whose target is the dialog itself landed on the backdrop
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('modal');
+    button.focus({ preventScroll: true });
+  });
 })();
