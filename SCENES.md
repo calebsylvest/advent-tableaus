@@ -185,20 +185,15 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-8"></a>
 ### Day 8 · The handmaid of the Lord · Luke 1:38
-**Planned** · new folder `scenes/handmaid` · copy `scenes/gabriel-nazareth` (it has the room and the courtyard)
-- **Text** (one verse, as two lines):
-  - "And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word." (1:38)
-  - "And the angel departed from her." (1:38)
-- **Space:** Mary's house as on Day 5, room and courtyard both (`rooms: [MARY_HOUSE.room, MARY_HOUSE.courtyard]`), because the angel leaves the way he came: out through the doorway, across the courtyard, out at the gateway.
-- **Time and light:** evening going into night, after Day 7. A cool dusk ambient (about `[.4, .4, .56]`); the window deep blue-violet (`sky: '#7c74a0'`) with a weak evening `sun`; the oven's embers low (strength about .4); a few stars over the courtyard (`stars: 3`). Gabriel's light standing in the room by the back wall as on Day 7 (`[-.9, -2.5]`). No overshadowing light: that was Day 7.
-- **Characters:** Mary (player), holding the lit lamp from load: in `start(t)`, `t.prop('lamp').taken = true` and `t.carry('lamp')`, the lamp's light following `t.hand` as on Day 7. She starts in the middle of the room (about `[-2.3, .5]`), facing him. Gabriel as light ("Gabriel", labelReach 1.6).
-- **Props and labels:** Day 5's inside and outside props as there (Hand mill, Basket of grain, Storage jars, Sleeping mats, Clay oven, Olive tree, Water jar). The niche's lamp is in her hand, so "Oil lamp" shows only once she has set it back.
-- **Main interaction (the arrow): she sets the lamp back in its niche, then answers.** A zone of radius .6 on the spot before the niche (Day 7's `REACH`, `[-4.2, -.95]`), its centre under the arrow's tip. On enter: `t.walkTo` onto the spot; she faces the niche and holds a moment; `t.carry(null)`, the lamp is back (`taken = false`) and its light returns to the niche. She turns to Gabriel (`t.face`), and both lines are said.
-- **Ending:** when "And the angel departed from her." is on screen, not before, his light moves out along one smooth curve: from where he stands, out through the doorway (`x 1, y -1.3..-.1`), across the courtyard past the oven, to the gateway (`x 2.5..3.7` in the wall at `y -3.5`), over about 8 s, eased, with Day 5's `curve` and `along`. At the gateway it fades out over 2 s (`t.light('angel', 0, 2)`) and its label goes with it. The room is left lit by her lamp in the niche. The curve keeps clear of the hand mill and of Mary.
-- **Hint:** "set the lamp back in its place" (touch: "…, or tap the niche").
-- **Sound:** `floor: 'earth'`, `ambience: 'lamp'`; the lamp set down in the niche (`warm`, as its light settles there). No sound as he departs: the quiet after is the moment (a departing sound would be new in `sound.js`, for Caleb first).
-- **Runtime needed:** none.
-- **Check:** the arrow on the spot before the niche; the lamp back in the niche and its light there; the departure starts with its page and its path is smooth; neither covers the other as she answers; the "Gabriel" label gone once his light is out.
+**Built and live** · `scenes/handmaid` · copied from `scenes/gabriel-nazareth`
+- **Space:** Mary's house as on Day 5, room and courtyard both (`rooms: [MARY_HOUSE.room, MARY_HOUSE.courtyard]`), so the angel can leave the way he came.
+- **Time and light:** evening going into night, after Day 7: dusk ambient `[.4, .4, .56]`, the window deep blue-violet (`sky: '#7c74a0'`) with a weak evening `sun`, the oven's embers low (strength .4), `stars: 3`. Gabriel's light standing in the room by the back wall (`[-.9, -2.5]`), labelled "Gabriel".
+- **Characters:** Mary (player), holding the lit lamp from load (`taken = true`, `t.carry('lamp')` in `start`, its light following `t.hand`). She starts at `[-1.6, .7]`, a little right of the card's `[-2.3, .5]`, because from there the guide arrow stood on her head on screen.
+- **Props and labels:** Day 5's: Hand mill, Basket of grain, Storage jars, Sleeping mats, Clay oven, Olive tree, Water jar; "Oil lamp" only once it is back in the niche.
+- **Main interaction (the arrow):** a zone of radius .6 on the spot before the niche (`[-4.2, -.95]`). On enter she is walked onto it, faces the niche and holds; the lamp goes back (`t.carry(null)`, `taken = false`) and its light eases into the niche (`warm`). She turns to Gabriel and both lines of 1:38 are said. A click or tap on the niche (its wall, or the lamp) does the same, with no arrow (`nichewall` and `lamp` hooks, `walkIn: false`).
+- **Ending:** when "And the angel departed from her." is on screen, his light moves out along one smooth curve (Day 5's way in, reversed): out through the doorway, across the courtyard past the oven, to the gateway, over 8 s, eased; there it fades over 2 s and its label goes with it. The room is left lit by her lamp in the niche.
+- **Sound:** earth floor, lamp ambience; the lamp set down (`warm`). No sound as he departs.
+- **Continuity:** follows Day 7. Day 9 leaves this house for the hill country.
 
 <a id="day-9"></a>
 ### Day 9 · Into the hill country · Luke 1:39–40
