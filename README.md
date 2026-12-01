@@ -1,4 +1,4 @@
-# Advent tableaus
+# Advent Tableau
 
 An advent calendar of small interactive pixel scenes from the Christmas story, one for each day from 1 to 25 December. Each scene is an isometric place you walk into, with one quiet moment: a light, and a verse in the caption. No build step, no dependencies, no image or audio assets.
 

@@ -1,5 +1,5 @@
 // Writes each built scene's title and share tags into its index.html, from days.js: the title
-// "Day N · <title> · Advent Tableaus", a description with the day's title and King James reference, and the Open Graph
+// "Day N · <title> · Advent Tableau", a description with the day's title and King James reference, and the Open Graph
 // and Twitter tags with the shared image (assets/og-image.png). Share previews don't run scripts, so these sit in
 // the page itself, between the two "share" comments. Run it after setting a day's scene in days.js:
 //   node scripts/scene-heads.mjs          writes the blocks (only files that change), prints what it did
@@ -19,7 +19,7 @@ const OPEN = '<!-- share: written by scripts/scene-heads.mjs from days.js; edit 
 const CLOSE = '<!-- /share -->';
 
 const block = d => {
-  const title = 'Day ' + d.day + ' · ' + d.title + ' · Advent Tableaus';
+  const title = 'Day ' + d.day + ' · ' + d.title + ' · Advent Tableau';
   const desc = d.title + ' · ' + d.ref + ' (King James Version)';
   const url = SITE + 'scenes/' + d.scene + '/';
   return [
@@ -27,14 +27,14 @@ const block = d => {
     '<title>' + esc(title) + '</title>',
     '<meta name="description" content="' + esc(desc) + '">',
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Advent Tableaus">',
+    '<meta property="og:site_name" content="Advent Tableau">',
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + url + '">',
     '<meta property="og:image" content="' + SITE + 'assets/og-image.png">',
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Advent Tableaus: a pixel road at night from the temple to a lit stable in Bethlehem, under a star">',
+    '<meta property="og:image:alt" content="Advent Tableau: a pixel road at night from the temple to a lit stable in Bethlehem, under a star">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:creator" content="@calebsylvest">',
     '<meta name="twitter:title" content="' + esc(title) + '">',

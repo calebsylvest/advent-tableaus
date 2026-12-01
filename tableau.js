@@ -883,7 +883,7 @@
   // until Caleb renamed it, 30 Nov 2026; a scene with sound has its speaker beside it), the scene raised,
   // the story centred under it in a box two lines high, and "DAY 1 · LUKE 1:8–13" over the title, bottom left.
   const title = ENTRY ? ENTRY.title : SC.caption || SC.title || '';
-  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent Tableaus'; // the same as the title scripts/scene-heads.mjs writes
+  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent Tableau'; // the same as the title scripts/scene-heads.mjs writes
   canvas.setAttribute('aria-label', SC.alt || title);
   const nav = document.createElement('nav');
   nav.id = 'chrome';
