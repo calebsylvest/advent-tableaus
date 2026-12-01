@@ -90,9 +90,9 @@ Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio
    - reveals come with their page;
    - sound events in `TableauSound.log` (footsteps, blip, the main moment; nothing, and `TableauSound.state` null, before the first gesture);
    - no console errors; replay puts it all back.
-5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar opens the day with `?preview=1`.
+5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/scene-heads.mjs --check` passes (the new scene's title and share tags are written); `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar opens the day with `?preview=1`.
 6. **Screenshots** go in `screenshots/` (gitignored). Look at them: the moment, nothing covered, at phone width.
-7. **Commit** with the noreply author and committer (`4457883+calebsylvest@users.noreply.github.com`). Stage the scene folder and `days.js` only.
+7. **Commit** with the noreply author and committer (`4457883+calebsylvest@users.noreply.github.com`). Stage the scene folder and `days.js` only (the scene's `index.html` carries its share tags, from step 3 of "Steps" in Part 3).
 8. **Leak scan** the commit before any push: no home-folder paths (`/Users/`), user names, personal email addresses, or private project or people names.
 9. **Push or hold:**
    - **A new day's scene** (its folder and its `days.js` line, nothing else) may go to `main` under Caleb's standing approval ("Yes push", 29 Nov 2026): after the checks and the leak scan, fast-forward only, never force.
@@ -441,7 +441,7 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 ## Steps
 1. Copy the scene folder the day's card names (Part 2) to `scenes/<new-id>/`, or the nearest built day if it names none (Days 3–7 follow the newest rules; Days 24 and 25 are older). Keep its `index.html` as it is.
 2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
-3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line.
+3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line. Then run `node scripts/scene-heads.mjs`: it writes the scene's `<title>` ("Day 2 · Zechariah’s question · Advent Tableaus") and its share tags (description, Open Graph and Twitter, with the shared image `assets/og-image.png`) into its `index.html`, between the two "share" comments, from that line. Share previews don't run scripts, so they must be in the page. `node scripts/scene-heads.mjs --check` exits 1 if any built scene's block is missing or stale.
 4. Mark its one interaction `guide: true` with a `done` check (see "How every scene behaves").
 5. Give the few things a visitor would ask about a `label` (see "Props").
 6. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, walking in triggers the moment, labels show on hover and on walking near, and a long verse pages with ▼.

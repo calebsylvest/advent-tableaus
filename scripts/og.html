@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The share image's layout (1200 × 630), screenshotted by scripts/og-image.mjs; not linked from the site.
+     Caleb's wordmark large at the top left, the wide calendar map as of 25 December under it (stable lit, the star
+     up), at 2 screen pixels per picture pixel, and one line under the map. Open it as og.html?today=2026-12-25. -->
+<title>Advent Tableaus share image</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../tableau.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  /* calendar.js sizes the map from this box: the room under the map's top, less 60px kept for the line */
+  .og { position: relative; width: 1200px; height: 630px; padding: 170px 60px 0; }
+  .og .journey { max-width: none; margin: 0; justify-self: start; } /* left-aligned: centring it could land on half a pixel */
+  .og .doors, .og .tag, .og .today { display: none; }
+  /* the wordmark at 5 screen pixels per wordmark pixel, as on very wide screens (tableau.css), whole-pixel placed */
+  .og .mark { position: absolute; left: 60px; top: 22px; margin: 0; line-height: 0; }
+  .og .mark img { display: block; width: 365.625px; height: 131.25px; }
+  .og .line { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-size: 22px; letter-spacing: .02em; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="og">
+  <div class="journey" id="journey">
+    <canvas id="map"></canvas>
+    <ol class="doors" id="doors"></ol>
+  </div>
+  <h1 class="mark"><img src="../assets/advent-tableaus-text.svg" alt="Advent Tableaus" width="234" height="84"></h1>
+  <p class="line">An Advent calendar of pixel scenes</p>
+  <p class="today" id="today"></p>
+</main>
+<div class="tag" id="tag" hidden></div>
+<script src="../days.js"></script>
+<script src="../advent.js"></script>
+<script src="../calendar.js"></script>
+</body>
+</html>
