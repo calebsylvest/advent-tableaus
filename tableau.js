@@ -760,8 +760,9 @@
       shafts.push({ c: span * (.12 + .76 * (s + .5) / n) + (hash(s, 7) - .5) * 24, w: 5 + hash(s, 3) * 9, v: k * breathe });
     }
     for (let iy = 0; iy < H; iy++) {
-      // in from nothing at the top edge, fullest a quarter of the way down, gone by the foot of the picture
-      const fall = Math.min(iy / (H * .25), 1 - (iy - H * .25) / (H * .65));
+      // in from nothing at the top edge (of the window, if the picture is raised past it), fullest a quarter of the
+      // way down, gone by the foot of the picture
+      const fall = Math.min((iy - skyRows) / (H * .25), 1 - (iy - H * .25) / (H * .65));
       if (iy > H * .9) break;
       for (let ix = 0; ix < W; ix++) {
         const i = iy * W + ix;
@@ -1016,12 +1017,33 @@
     if (it) { it.pages = paginate(it.text); it.reads = it.pages.map(readTime); it.page = Math.min(it.page, it.pages.length - 1); }
     shownStory = null;
   }
-  // the box rises into the empty band under the scene, so the story sits just below the floor
+  // The picture rises into the empty sky above it (--rise; Caleb, 2026-12-01: "scenes need to move up 100+ pixels
+  // more"), by about a sixth of the window's height: less if that would bring what is drawn highest (the walls, a
+  // light seen in the sky, and room for a name tag over them) up to the links at the top. On a wide screen the story
+  // box stays put, rising into the empty band under the floor (--lift) so it sits just below where the floor was laid out.
+  let skyRows = 0; // rows at the top of the picture that are above the window, which the rays start under
   function layout() {
-    let low = 0;
+    let low = 0, high = H;
     for (let i = bakedZ.length - 1; i >= 0; i--) if (bakedZ[i] > -1e8) { low = Math.floor(i / W); break; }
-    const band = (H - 1 - low) * canvas.getBoundingClientRect().height / H;
-    document.documentElement.style.setProperty('--lift', Math.max(0, Math.round(band - 30)) + 'px');
+    for (let i = 0; i < bakedZ.length; i++) if (bakedZ[i] > -1e8) { high = Math.floor(i / W); break; }
+    for (const l of lights) {
+      if (!l.show && !l.sky) continue;
+      const p = project(l.at[0], l.at[1], l.at[2] || 0);
+      high = Math.min(high, p.sy - (l.show ? (l.show.h || 2) * S : l.radius * S * (l.squash || .62) * .6));
+    }
+    const root = document.documentElement.style, was = parseFloat(root.getPropertyValue('--rise')) || 0;
+    let box = canvas.getBoundingClientRect();
+    const k = box.height / H;
+    root.setProperty('--lift', Math.max(0, Math.round((H - 1 - low) * k - 30)) + 'px'); // first: it moves the picture
+    box = canvas.getBoundingClientRect();
+    const top = box.top + was; // where the picture sits unraised
+    const bar = document.getElementById('chrome').getBoundingClientRect().bottom, dpr = devicePixelRatio || 1;
+    const room = top + Math.max(0, high) * k - 24 - (bar + 8); // 24: a name tag's height over the highest thing
+    const rise = Math.max(0, Math.round(Math.min(innerHeight * .165, room) * dpr) / dpr);
+    root.setProperty('--rise', rise + 'px');
+    // on a tall screen (a phone) the story box goes up with the picture, or a gap would open between them
+    root.setProperty('--story-rise', PORTRAIT ? rise + 'px' : '0px');
+    skyRows = Math.max(0, (rise - top) / k);
   }
   function hintText() {
     if (me.mode === 'ride') return COARSE ? 'hold the mat as you come down to go higher · tap the grass to get off'

@@ -12,6 +12,10 @@ body.scene { overflow: hidden; }
   padding: 44px max(16px, env(safe-area-inset-right)) 76px max(16px, env(safe-area-inset-left));
 }
 canvas { display: block; flex: none; image-rendering: pixelated; touch-action: none; cursor: pointer; outline: none; }
+/* the picture raised into the empty sky above it (--rise, set by tableau.js); the story box stays where it is, except
+   on a phone, where it goes up with the picture (--story-rise) */
+#stage canvas { transform: translateY(calc(-1 * var(--rise, 0px))); }
+#stage #story { transform: translateY(calc(-1 * var(--story-rise, 0px))); }
 /* the story box rises into the empty band under the floor (--lift, set by tableau.js) */
 #story {
   position: relative; flex: none; width: min(27em, 100%); margin-top: calc(8px - var(--lift, 0px));
@@ -36,7 +40,9 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 #chrome {
   position: fixed; top: max(4px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left));
   right: max(6px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; /* the raised picture's sky runs under the bar: a tap between the links reaches it */
 }
+#chrome > * { pointer-events: auto; }
 #chrome a, #chrome button { font: inherit; color: var(--muted); background: none; border: 0; padding: 10px; cursor: pointer; text-decoration: none; }
 #chrome a.back { display: grid; padding: 8px; }
 #chrome .tools { display: flex; align-items: center; }
