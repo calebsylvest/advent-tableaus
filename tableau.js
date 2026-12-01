@@ -1,7 +1,7 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
 // It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box, replay and, for a scene that has it, sound (sound.js).
-// Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, tableau.js.
+// Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, sound.js, track.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
 // player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks. Later: floors made of
 // rooms (ground.rooms), daylight through windows (light.sun), walking round walls, poses and a carried lamp.
@@ -22,6 +22,11 @@
   // in the scene picks the floor and the ambience; without it the floor follows the ground (Caleb, 30 Nov 2026:
   // "add sound to other scenes")
   const SOUND = window.TableauSound || null, SFX = SC.sound || {};
+  // analytics (track.js; SCENES.md, "Analytics events"): sent only when the page has a GA4 tag, and the
+  // start, first move, moment and end at most once a page view, whatever replay does
+  const TRACK = window.AdventTrack || null, DAY = ENTRY ? { day: ENTRY.day } : { scene: SCENE_ID };
+  const track = (name, params) => { if (TRACK) TRACK(name, { ...DAY, ...params }); };
+  const trackOnce = name => { if (TRACK) TRACK.once(name, { ...DAY }); };
   const FLOOR = SFX.floor || { grass: 'grass', soil: 'earth', flat: 'earth' }[(SC.ground || {}).base] || 'stone';
   let soundAt = {};
   const sfx = (name, gap, opts) => { // at most one `name` every `gap` seconds
@@ -357,6 +362,7 @@
     const u = uses.get(p);
     if (isDone(u)) return;
     if (inReach(p)) u.inside = true; // so walking in doesn't fire it a second time
+    if (guide && u === guide.hook) trackOnce('scene_moment');
     u.use(api);
   }
   function goTo(x, y, prop) {
@@ -540,6 +546,7 @@
       if (inside === z.inside) continue;
       z.inside = inside;
       const fn = inside ? z.enter : z.leave;
+      if (inside && guide && z === guide.hook && !isDone(z)) trackOnce('scene_moment');
       if (fn && (!inside || !isDone(z))) fn(api);
     }
     // walking into a prop hook's reach uses it: no key or click needed
@@ -551,6 +558,7 @@
       if (inside && !isDone(u)) useProp(p);
     }
     if (hasMoved && startHintGone == null) startHintGone = clock;
+    if (hasMoved) trackOnce('scene_first_move');
     if (SC.update) SC.update(api, dt);
     storyStep();
     renderStory();
@@ -905,7 +913,7 @@
     const show = m => { button.setAttribute('aria-pressed', String(!m)); button.title = m ? 'Sound off' : 'Sound on'; };
     show(SOUND.muted);
     SOUND.onMute(show);
-    button.addEventListener('click', () => { SOUND.muted = !SOUND.muted; });
+    button.addEventListener('click', () => { SOUND.muted = !SOUND.muted; track('sound_toggle', { muted: SOUND.muted }); });
     nav.lastChild.prepend(button);
   }
   const storyBox = document.createElement('div');
@@ -919,7 +927,8 @@
   meta.firstChild.textContent = ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.ref : '';
   meta.lastChild.textContent = title;
   document.body.append(nav, meta, labelNode);
-  document.getElementById('reset').addEventListener('click', () => { reset(); canvas.focus({ preventScroll: true }); });
+  const replay = () => { track('scene_replay'); reset(); };
+  document.getElementById('reset').addEventListener('click', () => { replay(); canvas.focus({ preventScroll: true }); });
 
   /* ---------- the story box ---------- */
   // Every t.say line is story. A line longer than the box is cut into pages of two lines; ▼ shows there is more,
@@ -992,6 +1001,8 @@
     storyBox.classList.toggle('hint', !it);
     storyBox.classList.toggle('more', more);
     storyText.textContent = it ? it.pages[it.page] : hint;
+    // the story is told once its last line (the one said with Infinity) shows its last page
+    if (it && it.keep && it.page === it.pages.length - 1 && !story.queue.length) trackOnce('story_complete');
     if (!it && hint !== shownHint) liveNode.textContent = hint;
     shownHint = it ? null : hint;
     if (turned) { storyText.classList.remove('turn'); void storyText.offsetWidth; storyText.classList.add('turn'); }
@@ -1034,7 +1045,7 @@
       if (turnPage()) return; // a story with more to read turns its page first
       if (me.mode === 'ride') keyHold = true;
       else if (me.mode === 'walk') { const p = nearestUsable(); if (p) useProp(p); }
-    } else if (key === 'r') reset();
+    } else if (key === 'r') replay();
   });
   addEventListener('keyup', e => {
     const dir = KEYMAP[e.key.toLowerCase()];
@@ -1100,6 +1111,7 @@
   bake();
   layout();
   reset();
+  trackOnce('scene_start');
   let last = performance.now();
   function frame(now) {
     update(Math.min(.04, (now - last) / 1000));

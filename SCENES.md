@@ -70,6 +70,12 @@ Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio
 - [ ] Nothing plays before the first key, click or tap. Mute is remembered.
 - [ ] A new kind of sound is a change to `sound.js`, the shared runtime: Caleb hears it first.
 
+### Analytics
+A new scene gets its analytics events from the runtime, with nothing to write (Caleb, 1 Dec 2026: analytics through the portfolio's GA4, with Advent events). Part 3, "Analytics events", lists them.
+- [ ] `index.html` loads `track.js` before `tableau.js` (copy a built scene's `index.html`).
+- [ ] The guide hook (`guide: true`) is the scene's moment, and the line said with `Infinity` its ending: the runtime reports both from those.
+- [ ] Never load GA, set cookies or send anything yourself.
+
 ### Never
 - [ ] Outside assets: images, fonts or audio files. Everything is drawn or made in code.
 - [ ] Music.
@@ -477,6 +483,23 @@ Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtim
    | 25 | earth, night | the shepherd kneels (`rustle`); the light at the manger warms (`warm`) |
 
    **Tuning the levels:** add `?mixer=1` to a scene's address (e.g. `scenes/zechariah-temple/?preview=1&mixer=1`) for a mixer in the bottom-right corner: a level for each sound and the master, each with ▶ to hear it, and a choice of the angel's sound (`'shimmer'`, a rising chord; `'chimes'`, soft bells; `'choir'`, a swell of voices; `'bloom'`, a low hum opening into a bright tone). It plays live and is kept in that browser, for the mixer only (without `?mixer=1` the scene plays the defaults); "Copy settings" copies the levels as JSON, to bake in as `DEFAULTS` in `sound.js`. Visitors never see it. The defaults are Caleb's tuning of 30 Nov 2026: the whoosh at 0.4, the fire's crackle at 0.1, everything else at 1, and the angel as `'bloom'`.
+
+## Analytics events
+Analytics go through the GA4 tag of Caleb's portfolio (Caleb, 1 Dec 2026). The portfolio's proxy injects its gtag tag into the pages it serves at calebsylvest.com/experiments/advent-tableaus/; Advent never loads GA itself. `track.js` sends each event with `window.gtag('event', name, params)` only when `window.gtag` is a function, so on GitHub Pages and locally it does nothing. It keeps no cookies or storage of its own and sends no personal data, and it never throws. The calendar page and every scene page load it (`track.js` before `calendar.js` or `tableau.js`).
+
+| Event | Params | When |
+|---|---|---|
+| `day_open` | `day`, `title`, `from` | A day's link is followed on the calendar: `from: 'calendar'` for a lamp on the road, `'today'` for "Walk in" under the newest day |
+| `info_open` | none | The About dialog opens (the "i" button) |
+| `outbound_click` | `link_url` | A link in the About dialog is clicked |
+| `scene_start` | `day` | A scene loads (once a page view) |
+| `scene_first_move` | `day` | The first move: a key, a click or a tap (once a page view) |
+| `scene_moment` | `day` | The guide hook (`guide: true`) fires: the scene's main interaction (once a page view) |
+| `story_complete` | `day` | The last page of the line said with `Infinity` shows, with nothing queued after it (once a page view) |
+| `scene_replay` | `day` | Replay, by the button or R |
+| `sound_toggle` | `day`, `muted` | The speaker is pressed; `muted` is the new state |
+
+The scene events come from `tableau.js`, so every scene, and every new one, sends them with nothing in `scene.js`. Replay doesn't send the once-a-page-view events again. A scene page not in `days.js` sends `scene` (its folder) in place of `day`. To check them, stub `window.gtag` before the page loads and record its calls.
 
 ## The grid
 The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.

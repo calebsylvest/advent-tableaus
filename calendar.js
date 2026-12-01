@@ -536,6 +536,7 @@
       door.className = 'door';
       door.setAttribute('aria-label', 'Day ' + n + ': ' + d.title + ', ' + d.ref);
       door.dataset.tip = d.title;
+      door.dataset.day = n;
     } else {
       door = document.createElement('span');
       door.className = 'door ' + (x.open ? 'coming' : 'locked');
@@ -563,6 +564,12 @@
   list.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && tagFor && !tagFor.matches(':focus')) showTag(null); });
   list.addEventListener('focusin', e => showTag(e.target.closest('.door')));
   list.addEventListener('focusout', () => showTag(null));
+  // analytics (track.js): a day followed from the road
+  const track = window.AdventTrack || (() => {});
+  list.addEventListener('click', e => {
+    const a = e.target.closest('a.door');
+    if (a) track('day_open', { day: +a.dataset.day, title: a.dataset.tip, from: 'calendar' });
+  });
   list.addEventListener('pointerdown', e => {
     const el = e.target.closest('.door');
     if (el && e.pointerType !== 'mouse') { showTag(el); clearTimeout(tagTimer); tagTimer = setTimeout(() => showTag(null), 2200); }
@@ -579,6 +586,7 @@
     card.children[1].textContent = latest.d.title;
     card.children[2].href = 'scenes/' + latest.d.scene + '/' + Advent.search;
     card.children[2].textContent = 'Walk in';
+    card.children[2].addEventListener('click', () => track('day_open', { day: latest.n, title: latest.d.title, from: 'today' }));
   } else card.hidden = true;
 
   /* ---------- size: whole device pixels per picture pixel ---------- */
@@ -628,10 +636,13 @@
 (() => {
   const button = document.getElementById('info'), dialog = document.getElementById('about');
   if (!button || !dialog || !dialog.showModal) return;
+  const track = window.AdventTrack || (() => {});
   button.addEventListener('click', () => {
     document.documentElement.classList.add('modal');
     dialog.showModal();
+    track('info_open');
   });
+  for (const a of dialog.querySelectorAll('a[href]')) a.addEventListener('click', () => track('outbound_click', { link_url: a.href }));
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
   // the panel fills the dialog box, so a click whose target is the dialog itself landed on the backdrop
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
