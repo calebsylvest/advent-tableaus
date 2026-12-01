@@ -1,15 +1,20 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
 // It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box, replay and, for a scene that has it, sound (sound.js).
-// Load order on a scene page: days.js, advent.js, scene.js, engine.js, props.js, sound.js, track.js, tableau.js.
+// Load order on a day page (day-N/index.html, written by scripts/day-pages.mjs): days.js, advent.js, the scene's
+// scene.js (from scenes/<id>/), engine.js, props.js, sound.js, track.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
 // player, the advent caption and date lock, sky taps, and t.light / t.pose / t.face for hooks. Later: floors made of
 // rooms (ground.rooms), daylight through windows (light.sun), walking round walls, poses and a carried lamp.
 (() => {
-  const AD = window.Advent, SCENE_ID = location.pathname.split('/').filter(Boolean).pop();
-  const ENTRY = AD ? AD.byScene(SCENE_ID) : null;
+  // which day this is: a day page (day-N/, one folder down) says so with <body data-day="N">; a page without it
+  // (a scene under test in its own folder, two down) is looked up by its folder's name
+  const AD = window.Advent, DAY_N = Number(document.body.dataset.day) || 0;
+  const ENTRY = AD ? (DAY_N ? AD.byDay(DAY_N) : AD.byScene(location.pathname.split('/').filter(Boolean).pop())) : null;
+  const SCENE_ID = ENTRY && ENTRY.scene || location.pathname.split('/').filter(Boolean).pop();
+  const HOME = DAY_N ? '../' : '../../'; // the calendar, relative, so it works on GitHub Pages and through the portfolio
   // a door that hasn't opened yet sends you back to the calendar
-  if (ENTRY && !AD.isOpen(ENTRY.day)) { location.replace('../../' + AD.search); return; }
+  if (ENTRY && !AD.isOpen(ENTRY.day)) { location.replace(HOME + AD.search); return; }
   const SC = window.TABLEAU, LIB = window.TableauProps, col = LIB.col;
   const PAGE = SC.page || {}, BG = col(PAGE.bg, '#ffffff');
   for (const [k, v] of [['--paper', PAGE.bg], ['--ink', PAGE.ink], ['--muted', PAGE.muted]]) if (v) document.documentElement.style.setProperty(k, v);
@@ -17,7 +22,7 @@
   const COARSE = matchMedia('(pointer: coarse)').matches;
   const owner = new Uint8Array(W * H), prevZ = new Float32Array(W * H), frameZ = new Float32Array(W * H);
   const KIND_STONE = 1, KIND_SOIL = 2, KIND_FLAT = 4;
-  // sound (sound.js, loaded by every scene page): footsteps, a blip as a page of the story comes in, a click when
+  // sound (sound.js, loaded by every day's page): footsteps, a blip as a page of the story comes in, a click when
   // you turn one, a tick when a name tag shows; the scene adds its own moments with t.sound and t.loop. `sound`
   // in the scene picks the floor and the ambience; without it the floor follows the ground (Caleb, 30 Nov 2026:
   // "add sound to other scenes")
@@ -891,14 +896,14 @@
   // until Caleb renamed it, 30 Nov 2026; a scene with sound has its speaker beside it), the scene raised,
   // the story centred under it in a box two lines high, and "DAY 1 · LUKE 1:8–13" over the title, bottom left.
   const title = ENTRY ? ENTRY.title : SC.caption || SC.title || '';
-  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent Tableau'; // the same as the title scripts/scene-heads.mjs writes
+  document.title = (ENTRY ? 'Day ' + ENTRY.day + ' · ' + ENTRY.title : title) + ' · Advent Tableau'; // the same as the title scripts/day-pages.mjs writes
   canvas.setAttribute('aria-label', SC.alt || title);
   const nav = document.createElement('nav');
   nav.id = 'chrome';
   nav.innerHTML = '<a class="back" aria-label="Back to the calendar" title="Calendar">'
     + '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
     + '</a><span class="tools"><button type="button" id="reset" aria-label="Replay the scene">replay</button></span>';
-  nav.firstChild.href = '../../' + (AD ? AD.search : ''); // keeps ?preview=1 on the way back
+  nav.firstChild.href = HOME + (AD ? AD.search : ''); // keeps ?preview=1 on the way back
   // a scene with sound gets a speaker beside "replay": a toggle, remembered (sound.js keeps it)
   if (SOUND) {
     const px = rs => rs.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');

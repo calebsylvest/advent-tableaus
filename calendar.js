@@ -532,7 +532,7 @@
     let door;
     if (x.open && x.built) {
       door = document.createElement('a');
-      door.href = 'scenes/' + d.scene + '/' + Advent.search;
+      door.href = 'day-' + n + '/' + Advent.search; // a day lives at day-N/ (scripts/day-pages.mjs writes it)
       door.className = 'door';
       door.setAttribute('aria-label', 'Day ' + n + ': ' + d.title + ', ' + d.ref);
       door.dataset.tip = d.title;
@@ -584,7 +584,7 @@
     card.innerHTML = '<small></small><b></b><a class="enter"></a>';
     card.children[0].textContent = (latest.n === todayN ? 'Today · ' : 'Newest · ') + 'Day ' + latest.n + ' · ' + latest.d.ref;
     card.children[1].textContent = latest.d.title;
-    card.children[2].href = 'scenes/' + latest.d.scene + '/' + Advent.search;
+    card.children[2].href = 'day-' + latest.n + '/' + Advent.search;
     card.children[2].textContent = 'Walk in';
     card.children[2].addEventListener('click', () => track('day_open', { day: latest.n, title: latest.d.title, from: 'today' }));
   } else card.hidden = true;

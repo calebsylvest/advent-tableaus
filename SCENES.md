@@ -6,6 +6,11 @@
 
 ## Part 1: the rules for every scene
 
+### Address
+- [ ] A day lives at `/day-N/`: `day-8/` is Day 8, e.g. https://www.calebsylvest.com/experiments/advent-tableaus/day-8/ (Caleb, 1 Dec 2026: "yes, switch to /day-N"). Its code stays in its scene folder, `scenes/<id>/scene.js`.
+- [ ] `day-N/index.html` and the old address `scenes/<id>/index.html` (which sends you on to `../../day-N/`, keeping `?preview=1` and `?today=`) are written by `node scripts/day-pages.mjs` from `days.js`. Never write or edit them by hand.
+- [ ] Every link to a day, and its share tags and canonical address, use `day-N/`, never `scenes/<id>/`. Every path in a page is relative, so it works on GitHub Pages and through calebsylvest.com.
+
 ### Text
 - [ ] King James Version only, quoted word for word from the public-domain text. Check each line against a KJV before it goes in. No other translation, no paraphrase.
 - [ ] No verse citations inside the story text. The reference shows only in the bottom-left meta ("DAY 4 · LUKE 1:24–25"). Keep each line's verse as a comment beside it in `scene.js` (Caleb, 30 Nov 2026).
@@ -61,7 +66,7 @@
 
 ### Sound
 Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio files, no music (Caleb, 30 Nov 2026: "add sound to other scenes"). Part 3, "How every scene behaves" 7, has the names, the per-day table and the mixer.
-- [ ] `index.html` loads `sound.js` before `tableau.js` (copy a built scene's `index.html`).
+- [ ] The day's page loads `sound.js` before `tableau.js` (`scripts/day-pages.mjs` writes it so).
 - [ ] `sound: { floor, ambience }`. The floor fits the ground: `'gold'`, `'stone'`, `'plaster'`, `'wood'`, `'earth'` or `'grass'`. The ambience is barely there: `'lamp'` (indoors at night), `'breeze'` (a court or house by day), `'wind'` (a hillside at night), `'night'` (a stable).
 - [ ] The page blip, the page-turn click, the label tick and the footsteps: the runtime plays these.
 - [ ] One or two gentle sounds for the moment, no more: `'warm'` for a light warming, `'rustle'` for kneeling, `'lift'` for a lamp taken up, `'murmur'` for a crowd's low voices, `'whoosh'` then `t.loop('fire')` for a fire, `t.loop('quern')` for a hand mill.
@@ -72,7 +77,7 @@ Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio
 
 ### Analytics
 A new scene gets its analytics events from the runtime, with nothing to write (Caleb, 1 Dec 2026: analytics through the portfolio's GA4, with Advent events). Part 3, "Analytics events", lists them.
-- [ ] `index.html` loads `track.js` before `tableau.js` (copy a built scene's `index.html`).
+- [ ] The day's page loads `track.js` before `tableau.js` (`scripts/day-pages.mjs` writes it so).
 - [ ] The guide hook (`guide: true`) is the scene's moment, and the line said with `Infinity` its ending: the runtime reports both from those.
 - [ ] Never load GA, set cookies or send anything yourself.
 
@@ -96,12 +101,12 @@ A new scene gets its analytics events from the runtime, with nothing to write (C
    - reveals come with their page;
    - sound events in `TableauSound.log` (footsteps, blip, the main moment; nothing, and `TableauSound.state` null, before the first gesture);
    - no console errors; replay puts it all back.
-5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/scene-heads.mjs --check` passes (the new scene's title and share tags are written); `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar opens the day with `?preview=1`.
+5. **Repo checks:** `node --check` on every changed `.js`; `node scripts/day-pages.mjs --check` passes (the new day's page `day-N/index.html` and its old address are written); `node scripts/next-day.mjs` moves on to the next day once the scene is in `days.js`; the calendar's lamp opens `day-N/` with `?preview=1`.
 6. **Screenshots** go in `screenshots/` (gitignored). Look at them: the moment, nothing covered, at phone width.
-7. **Commit** with the noreply author and committer (`4457883+calebsylvest@users.noreply.github.com`). Stage the scene folder and `days.js` only (the scene's `index.html` carries its share tags, from step 3 of "Steps" in Part 3).
+7. **Commit** with the noreply author and committer (`4457883+calebsylvest@users.noreply.github.com`). Stage the scene folder, the day's `day-N/` folder and `days.js` only (`day-N/index.html` carries the title and share tags, from step 3 of "Steps" in Part 3).
 8. **Leak scan** the commit before any push: no home-folder paths (`/Users/`), user names, personal email addresses, or private project or people names.
 9. **Push or hold:**
-   - **A new day's scene** (its folder and its `days.js` line, nothing else) may go to `main` under Caleb's standing approval ("Yes push", 29 Nov 2026): after the checks and the leak scan, fast-forward only, never force.
+   - **A new day's scene** (its folder, its `day-N/` page and its `days.js` line, nothing else) may go to `main` under Caleb's standing approval ("Yes push", 29 Nov 2026): after the checks and the leak scan, fast-forward only, never force.
    - **Anything else** (an edit to a live scene, `tableau.js`, `props.js`, `sound.js`, `engine.js`, the calendar, this file) stays on a local branch for Caleb to look at first. If a new day needs a new prop, pose or sound, build that on a branch for Caleb and build the scene without it, or hold the scene too.
 
 ---
@@ -431,21 +436,21 @@ Each card gives the setting and the shape of the space, the time and light, the 
 # Part 3: the technical format
 How a scene is made: the folder, the description, the grid, props, labels, lights, rooms and hooks.
 
-Each day is self-contained: one folder under `scenes/` and one line in `days.js`. Any day can be swapped or moved without touching the others.
+Each day is self-contained: one folder under `scenes/` (its `scene.js`) and one line in `days.js`. The day is served at `day-N/`, a page `scripts/day-pages.mjs` writes from that line: it loads the shared runtime and `../scenes/<id>/scene.js`. The scene folder's own `index.html` is only the old address, which sends you on to `day-N/`. Any day can be swapped or moved without touching the others: change its line in `days.js` and run `node scripts/day-pages.mjs`.
 
 ## Which day is next
 ```bash
 node scripts/next-day.mjs
 ```
-It prints the lowest day, 1 to 25, that isn't built yet, with its planned title and reference (`Day 2 · Zechariah’s question · Luke 1:14–20`), then the link to that day's card in Part 2 (`SCENES.md#day-2`), and exits 0. When all 25 are built it prints `all built` and exits 1. A day counts as built when its `days.js` line names a scene folder that exists and holds an `index.html`. Planned days have `scene: null`; titles and references come from `days.js`, or from `DAYS.md` if `days.js` has no line for that day.
+It prints the lowest day, 1 to 25, that isn't built yet, with its planned title and reference (`Day 2 · Zechariah’s question · Luke 1:14–20`), the address it will have (`Page: day-2/`), then the link to that day's card in Part 2 (`SCENES.md#day-2`), and exits 0. When all 25 are built it prints `all built` and exits 1. A day counts as built when its `days.js` line names a scene folder that exists and holds a `scene.js`. Before printing, it writes any built day's page that is missing or stale (as `node scripts/day-pages.mjs` does) and prints "wrote day-N/index.html" for each. Planned days have `scene: null`; titles and references come from `days.js`, or from `DAYS.md` if `days.js` has no line for that day.
 
 ## Steps
-1. Copy the scene folder the day's card names (Part 2) to `scenes/<new-id>/`, or the nearest built day if it names none (Days 3–7 follow the newest rules; Days 24 and 25 are older). Keep its `index.html` as it is.
+1. Copy the scene folder the day's card names (Part 2) to `scenes/<new-id>/`, or the nearest built day if it names none (Days 3–7 follow the newest rules; Days 24 and 25 are older). Its `index.html` is rewritten in step 3.
 2. Rewrite `scene.js`: the place, the people, the one moment, and its verses.
-3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line. Then run `node scripts/scene-heads.mjs`: it writes the scene's `<title>` ("Day 2 · Zechariah’s question · Advent Tableau") and its share tags (description, Open Graph and Twitter, with the shared image `assets/og-image.png`) into its `index.html`, between the two "share" comments, from that line. Share previews don't run scripts, so they must be in the page. `node scripts/scene-heads.mjs --check` exits 1 if any built scene's block is missing or stale.
+3. In `days.js`, set `scene: '<new-id>'` on that day's line. The calendar, the day and title at the bottom left ("DAY 2 · LUKE 1:14–20", "Zechariah’s question") and the lock all come from that line. Then run `node scripts/day-pages.mjs`: from that line it writes the day's page `day-N/index.html`, with its `<title>` ("Day 2 · Zechariah’s question · Advent Tableau"), its canonical address and share tags (description, Open Graph and Twitter, `og:url` at `day-N/`, with the shared image `assets/og-image.png`), and the scripts in the order `tableau.js` expects; and it rewrites `scenes/<new-id>/index.html` as the old address, sending you on to `day-N/`. Share previews don't run scripts, so the tags must be in the page. `node scripts/day-pages.mjs --check` exits 1 if any built day's page or old address is missing or stale. (`scripts/scene-heads.mjs` is its old name and still runs it.)
 4. Mark its one interaction `guide: true` with a `done` check (see "How every scene behaves").
 5. Give the few things a visitor would ask about a `label` (see "Props").
-6. Check it with `?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, walking in triggers the moment, labels show on hover and on walking near, and a long verse pages with ▼.
+6. Check it at `day-N/?preview=1`. Run the browser check if you have it, and look at it on a phone width: the walking hint shows then goes, the arrow shows then goes, walking in triggers the moment, labels show on hover and on walking near, and a long verse pages with ▼.
 
 ## Rules for the content
 - Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
@@ -463,7 +468,7 @@ Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtim
 4. **Labels name things.** Set by Caleb on 29 Nov 2026. A prop with `label` (and a seen light with `label`) shows its name in a small tag just above it while the mouse is over it, while the player stands near it (once they have started walking: no label shows on load, Caleb, 30 Nov 2026), or for a moment after a tap. Labels never draw the yellow arrow and never fire anything: a hook still fires on walk-in, and its label can show at the same time. Label the few things a visitor would ask about; leave out walls, posts and floor.
 5. **The page.** Set by Caleb on 29 Nov 2026. A back arrow to the calendar at the top left and "replay" at the top right (it starts the scene over, as R does; it read "reset" until Caleb renamed it on 30 Nov 2026); the scene raised, with the story centred under it in a box two lines high; the day and reference ("DAY 1 · LUKE 1:8–13") over the title at the bottom left. A scene with sound (7, below) has a speaker beside "replay". On a phone the story box runs the full width under the scene. Every `t.say` line goes into the story box, wrapped so no word sits alone on the last line: a longer line pages, with ▼ to show there is more, and a click or tap on the box, or space, turns the page (pages also turn by themselves after a reading time). Nothing to write in the scene.
 6. **Light strength.** Lamps and holy light take `strength` (default 1) for how bright they are, besides `radius` for how far they reach. Tune a light with these two rather than its colour. A holy light seen as light (`show`) takes `core`: the bright centre's height in tiles, where 2 is about a grown-up's height.
-7. **Sound, in every scene.** Caleb tried it on Day 1, then (30 Nov 2026) "add sound to other scenes". Small sounds made in code with Web Audio (`sound.js`), no audio files and no music. Every scene's `index.html` loads `<script src="../../sound.js"></script>` before `tableau.js` (copy an existing scene's `index.html` and it does), and the runtime then plays a soft footstep every other step, a quiet blip as each page of the story comes in, a tiny click when you turn a page (▼), and a faint tick when a name tag shows. **A new scene gives `sound: { floor, ambience }`** and a sound for its moment (below). `floor` is `'gold'`, `'stone'`, `'plaster'`, `'wood'`, `'earth'` or `'grass'` (left out, it follows `ground.base`); `ambience` is a loop kept barely there: `'lamp'` (a faint crackle, indoors at night), `'breeze'` (air in a court or house by day), `'wind'` (a hillside at night), `'night'` (a stable: a lamp and a few crickets far off). The scene plays its own moments with `t.sound(name)` and `t.loop(name, on)` (see "What a hook can do"): **wherever the angel appears or speaks, `t.sound('angel')`** (Caleb's choice, the low hum that blooms into a bright tone); a light warming, `'warm'`; someone kneeling, `'rustle'`; a crowd's low voices, `'murmur'`; a lamp taken up, `'lift'`; a fire, `'whoosh'` then `t.loop('fire')`; a hand mill, `t.loop('quern', on)`. One or two moments a scene, no more. Nothing plays on load: the sound starts with the first key, click or tap. The speaker at the top right mutes it, and the browser remembers that. Muting, or hiding the tab, stops every loop; replay stops the scene's loops and starts its ambience again.
+7. **Sound, in every scene.** Caleb tried it on Day 1, then (30 Nov 2026) "add sound to other scenes". Small sounds made in code with Web Audio (`sound.js`), no audio files and no music. Every day's page loads `<script src="../sound.js"></script>` before `tableau.js` (`scripts/day-pages.mjs` writes it so), and the runtime then plays a soft footstep every other step, a quiet blip as each page of the story comes in, a tiny click when you turn a page (▼), and a faint tick when a name tag shows. **A new scene gives `sound: { floor, ambience }`** and a sound for its moment (below). `floor` is `'gold'`, `'stone'`, `'plaster'`, `'wood'`, `'earth'` or `'grass'` (left out, it follows `ground.base`); `ambience` is a loop kept barely there: `'lamp'` (a faint crackle, indoors at night), `'breeze'` (air in a court or house by day), `'wind'` (a hillside at night), `'night'` (a stable: a lamp and a few crickets far off). The scene plays its own moments with `t.sound(name)` and `t.loop(name, on)` (see "What a hook can do"): **wherever the angel appears or speaks, `t.sound('angel')`** (Caleb's choice, the low hum that blooms into a bright tone); a light warming, `'warm'`; someone kneeling, `'rustle'`; a crowd's low voices, `'murmur'`; a lamp taken up, `'lift'`; a fire, `'whoosh'` then `t.loop('fire')`; a hand mill, `t.loop('quern', on)`. One or two moments a scene, no more. Nothing plays on load: the sound starts with the first key, click or tap. The speaker at the top right mutes it, and the browser remembers that. Muting, or hiding the tab, stops every loop; replay stops the scene's loops and starts its ambience again.
 
    | Day | Floor, ambience | Its moments |
    |---|---|---|
@@ -477,10 +482,10 @@ Set by Caleb on Day 1 (29 Nov 2026), so every day plays the same way. The runtim
    | 24 | grass, wind; the shepherds' `fire` | the glory (`angel`); the heavenly host (`angel` with `{ variant: 'choir' }`) |
    | 25 | earth, night | the shepherd kneels (`rustle`); the light at the manger warms (`warm`) |
 
-   **Tuning the levels:** add `?mixer=1` to a scene's address (e.g. `scenes/zechariah-temple/?preview=1&mixer=1`) for a mixer in the bottom-right corner: a level for each sound and the master, each with ▶ to hear it, and a choice of the angel's sound (`'shimmer'`, a rising chord; `'chimes'`, soft bells; `'choir'`, a swell of voices; `'bloom'`, a low hum opening into a bright tone). It plays live and is kept in that browser, for the mixer only (without `?mixer=1` the scene plays the defaults); "Copy settings" copies the levels as JSON, to bake in as `DEFAULTS` in `sound.js`. Visitors never see it. The defaults are Caleb's tuning of 30 Nov 2026: the whoosh at 0.4, the fire's crackle at 0.1, everything else at 1, and the angel as `'bloom'`.
+   **Tuning the levels:** add `?mixer=1` to a day's address (e.g. `day-1/?preview=1&mixer=1`) for a mixer in the bottom-right corner: a level for each sound and the master, each with ▶ to hear it, and a choice of the angel's sound (`'shimmer'`, a rising chord; `'chimes'`, soft bells; `'choir'`, a swell of voices; `'bloom'`, a low hum opening into a bright tone). It plays live and is kept in that browser, for the mixer only (without `?mixer=1` the scene plays the defaults); "Copy settings" copies the levels as JSON, to bake in as `DEFAULTS` in `sound.js`. Visitors never see it. The defaults are Caleb's tuning of 30 Nov 2026: the whoosh at 0.4, the fire's crackle at 0.1, everything else at 1, and the angel as `'bloom'`.
 
 ## Analytics events
-Analytics go through the GA4 tag of Caleb's portfolio (Caleb, 1 Dec 2026). The portfolio's proxy injects its gtag tag into the pages it serves at calebsylvest.com/experiments/advent-tableaus/; Advent never loads GA itself. `track.js` sends each event with `window.gtag('event', name, params)` only when `window.gtag` is a function, so on GitHub Pages and locally it does nothing. It keeps no cookies or storage of its own and sends no personal data, and it never throws. The calendar page and every scene page load it (`track.js` before `calendar.js` or `tableau.js`).
+Analytics go through the GA4 tag of Caleb's portfolio (Caleb, 1 Dec 2026). The portfolio's proxy injects its gtag tag into the pages it serves at calebsylvest.com/experiments/advent-tableaus/; Advent never loads GA itself. `track.js` sends each event with `window.gtag('event', name, params)` only when `window.gtag` is a function, so on GitHub Pages and locally it does nothing. It keeps no cookies or storage of its own and sends no personal data, and it never throws. The calendar page and every day's page load it (`track.js` before `calendar.js` or `tableau.js`).
 
 | Event | Params | When |
 |---|---|---|
@@ -494,7 +499,7 @@ Analytics go through the GA4 tag of Caleb's portfolio (Caleb, 1 Dec 2026). The p
 | `scene_replay` | `day` | Replay, by the button or R |
 | `sound_toggle` | `day`, `muted` | The speaker is pressed; `muted` is the new state |
 
-The scene events come from `tableau.js`, so every scene, and every new one, sends them with nothing in `scene.js`. Replay doesn't send the once-a-page-view events again. A scene page not in `days.js` sends `scene` (its folder) in place of `day`. To check them, stub `window.gtag` before the page loads and record its calls.
+The scene events come from `tableau.js`, so every scene, and every new one, sends them with nothing in `scene.js`. Replay doesn't send the once-a-page-view events again. A scene page not in `days.js` (one opened from its own folder, under test) sends `scene` (its folder) in place of `day`. To check them, stub `window.gtag` before the page loads and record its calls.
 
 ## The grid
 The ground is a square seen from a fixed isometric camera. Coordinates are `[x, y]` in tiles, with `[0, 0]` in the middle and the edges at ± `ground.half` (9.7 by default). One tile is about 60 cm; a grown-up is about 2 tiles tall.

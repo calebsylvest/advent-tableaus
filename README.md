@@ -18,7 +18,9 @@ node serve.mjs
 Then open http://127.0.0.1:5310/ (set `PORT` to change it). Any static file server works, served from the root or from a subfolder: every path in the site is relative.
 
 ## The date lock and preview
-Door N opens on N December (`year` in `days.js`) at midnight in the viewer's time zone. Before then its lamp is dark and its number says "Opens 1 Dec", and its scene page sends you back to the calendar.
+Door N opens on N December (`year` in `days.js`) at midnight in the viewer's time zone. Before then its lamp is dark and its number says "Opens 1 Dec", and its page sends you back to the calendar.
+
+Each day has its own address, `/day-N/`: Day 8 is https://www.calebsylvest.com/experiments/advent-tableaus/day-8/ (or http://127.0.0.1:5310/day-8/ locally). The scene folders' old addresses (`/scenes/<id>/`, shared before 1 December) still work and send you on to `/day-N/`.
 
 - **Preview** (every door open): add `?preview=1`, e.g. http://127.0.0.1:5310/?preview=1, or set `preview: true` in `days.js`. Off by default.
 - **Pretend it's another day** (to check the lock): add `?today=2026-12-01`.
@@ -45,10 +47,12 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `props.js` | Props a scene places: people, animals, a stable, a fire, the temple furniture, walls with windows and doors, and the things of a house |
 | `tableau.js` | Scene runtime: ground, player, lights, touch, hooks, labels, the story box, replay |
 | `sound.js` | Small sounds made with Web Audio for every scene (footsteps, story blips, ambience, each scene's moments); mute is remembered |
-| `mixer.js` | A mixer for tuning the sound levels, loaded only with `?mixer=1` in a scene's address |
+| `mixer.js` | A mixer for tuning the sound levels, loaded only with `?mixer=1` in a day's address |
 | `tableau.css` | Page style for the scenes and the calendar |
-| `scenes/<id>/` | One scene: `index.html` (the same for every scene) and `scene.js` (the description) |
-| `scripts/next-day.mjs` | Prints the next day to build |
+| `day-N/` | Day N's page, at `/day-N/`: written by `scripts/day-pages.mjs` from `days.js`; it loads the shared runtime and the day's `scene.js` |
+| `scenes/<id>/` | One scene's code: `scene.js` (the description). Its `index.html` is the old address and sends you on to `day-N/`, keeping the query |
+| `scripts/day-pages.mjs` | Writes every built day's page and old address, with the title and share tags (`--check` only checks) |
+| `scripts/next-day.mjs` | Prints the next day to build, after writing any built day's page that is missing |
 | `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
 | `serve.mjs` | A tiny local static server |
 
