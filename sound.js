@@ -575,7 +575,9 @@
   // the mixer, for tuning the levels: only with ?mixer=1 in the address, never for a visitor otherwise
   if (MIXER && SCRIPT) {
     const s = document.createElement('script');
-    s.src = new URL('mixer.js', SCRIPT.src).href;
+    const url = new URL('mixer.js', SCRIPT.src);
+    url.search = new URL(SCRIPT.src).search; // the same ?v= as this file (scripts/stamp-assets.mjs)
+    s.src = url.href;
     document.head.append(s);
   }
 })();

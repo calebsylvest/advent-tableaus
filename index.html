@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="Advent Tableau">
 <meta name="twitter:description" content="Walk in, and stay a moment">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="tableau.css">
+<link rel="stylesheet" href="tableau.css?v=1e17f797">
 </head>
 <body>
 <main class="calendar">
@@ -47,9 +47,9 @@
   </div>
 </dialog>
 <div class="tag" id="tag" hidden></div>
-<script src="days.js"></script>
-<script src="advent.js"></script>
-<script src="track.js"></script>
+<script src="days.js?v=1e17f797"></script>
+<script src="advent.js?v=1e17f797"></script>
+<script src="track.js?v=1e17f797"></script>
 <script>
   // preview and pretend-date notes (the lock itself is in advent.js)
   const note = document.getElementById('note');
@@ -61,6 +61,6 @@
     note.textContent = 'Showing the calendar as of ' + Advent.today.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '.';
   }
 </script>
-<script src="calendar.js"></script>
+<script src="calendar.js?v=1e17f797"></script>
 </body>
 </html>

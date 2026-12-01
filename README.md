@@ -52,6 +52,7 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `day-N/` | Day N's page, at `/day-N/`: written by `scripts/day-pages.mjs` from `days.js`; it loads the shared runtime and the day's `scene.js` |
 | `scenes/<id>/` | One scene's code: `scene.js` (the description). Its `index.html` is the old address and sends you on to `day-N/`, keeping the query |
 | `scripts/day-pages.mjs` | Writes every built day's page and old address, with the title and share tags (`--check` only checks) |
+| `scripts/stamp-assets.mjs` | Adds `?v=<hash>` to every script and stylesheet link in the pages, one version for the whole bundle, so a cache never mixes old and new files (`--check` only checks) |
 | `scripts/next-day.mjs` | Prints the next day to build, after writing any built day's page that is missing |
 | `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
 | `serve.mjs` | A tiny local static server |
