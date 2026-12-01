@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <!-- The share image's layout (1200 × 630), screenshotted by scripts/og-image.mjs; not linked from the site.
-     Caleb's wordmark large at the top left, the wide calendar map as of 25 December under it (stable lit, the star
-     up), at 2 screen pixels per picture pixel, and one line under the map. Open it as og.html?today=2026-12-25. -->
+     Caleb's wordmark (with its tagline) at the top left, the wide calendar map as of 25 December under it (stable lit,
+     the star up), at 2 screen pixels per picture pixel, the two centred top to bottom. Open it as og.html?today=2026-12-25. -->
 <title>Advent Tableaus share image</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../tableau.css">
 <style>
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  /* calendar.js sizes the map from this box: the room under the map's top, less 60px kept for the line */
-  .og { position: relative; width: 1200px; height: 630px; padding: 170px 60px 0; }
+  /* calendar.js sizes the map from this box: the room under the map's top, less the 60px it keeps for the info button;
+     the script at the end then moves everything down so the margins above and below match */
+  .og { position: relative; width: 1200px; height: 630px; padding: 208px 60px 0; }
   .og .journey { max-width: none; margin: 0; justify-self: start; } /* left-aligned: centring it could land on half a pixel */
   .og .doors, .og .tag, .og .today { display: none; }
-  /* the wordmark at 5 screen pixels per wordmark pixel, as on very wide screens (tableau.css), whole-pixel placed */
-  .og .mark { position: absolute; left: 60px; top: 22px; margin: 0; line-height: 0; }
-  .og .mark img { display: block; width: 365.625px; height: 131.25px; }
-  .og .line { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; text-align: center; font-size: 22px; letter-spacing: .02em; color: var(--muted); }
+  /* the wordmark at 2 screen pixels per unit, as on wide screens (tableau.css), whole-pixel placed; its tagline
+     stands in for a caption */
+  .og .mark { position: absolute; left: 60px; top: 24px; margin: 0; line-height: 0; }
+  .og .mark img { display: block; width: 372px; height: 170px; }
 </style>
 </head>
 <body>
@@ -26,13 +27,20 @@
     <canvas id="map"></canvas>
     <ol class="doors" id="doors"></ol>
   </div>
-  <h1 class="mark"><img src="../assets/advent-tableaus-text.svg" alt="Advent Tableaus" width="234" height="84"></h1>
-  <p class="line">An Advent calendar of pixel scenes</p>
+  <h1 class="mark"><img src="../assets/advent-tableau-tagline.svg" alt="Advent tableau: Walk the story, December 1 to 25" width="186" height="85"></h1>
   <p class="today" id="today"></p>
 </main>
 <div class="tag" id="tag" hidden></div>
 <script src="../days.js"></script>
 <script src="../advent.js"></script>
 <script src="../calendar.js"></script>
+<script>
+  // once the map is sized, centre the wordmark and map top to bottom (a whole-pixel move, so both stay crisp)
+  {
+    const og = document.querySelector('.og'), markTop = og.querySelector('.mark').getBoundingClientRect().top;
+    const mapBottom = document.getElementById('map').getBoundingClientRect().bottom;
+    og.style.transform = 'translateY(' + Math.round((630 - mapBottom - markTop) / 2) + 'px)';
+  }
+</script>
 </body>
 </html>

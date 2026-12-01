@@ -63,10 +63,13 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 }
 .intro { width: 100%; max-width: 540px; }
 .calendar h1 { font: inherit; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-/* Caleb's wordmark (assets/advent-tableaus-text.svg). Its pixels are 3.2 units on a 234 × 84 box, so it is shown at a
-   whole number of screen pixels per wordmark pixel, to stay crisp: 3 here, 4 on wide screens, 5 on very wide ones */
+/* Caleb's wordmark (assets/advent-tableau-tagline.svg, a 186 × 85 box). Its small tagline is drawn one unit per pixel,
+   so it is shown at --s CSS px per unit, chosen to be a whole number of device pixels: 3 on 2× phones (1.5), 5 on 3×
+   phones (5/3), 2 on 1× screens wide enough. (The blackletter's pixels are about 2.1 units, so it can't be exact.) */
 .calendar h1.mark { margin: 0 0 12px; line-height: 0; }
-.mark img { display: block; width: 219.375px; height: 78.75px; }
+.mark img { --s: 1.5; display: block; width: calc(186px * var(--s)); height: calc(85px * var(--s)); }
+@media (min-resolution: 3dppx) { .mark img { --s: calc(5 / 3); } }
+@media (max-resolution: 1.5dppx) and (min-width: 404px) { .mark img { --s: 2; } }
 .intro > p { color: var(--muted); margin: 0 0 14px; }
 .note { color: var(--gold) !important; }
 .note a { color: inherit; }
@@ -140,6 +143,9 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
 @media (min-width: 860px) {
   .calendar { grid-template-columns: minmax(240px, 300px) 540px; align-items: start; gap: 48px; justify-content: center; }
   .intro { position: sticky; top: 40px; }
+  /* the heading's column is 240–300px: 3 device px per tagline pixel on 2× screens (1.5), 4 on 3× (4/3) */
+  .calendar .mark img { --s: 1.5; }
+  @media (min-resolution: 3dppx) { .calendar .mark img { --s: calc(4 / 3); } }
   .info { grid-column: 2; }
 }
 /* wide (calendar.js draws the road left to right; keep this query the same as WIDE there): the heading top left,
@@ -156,21 +162,21 @@ a.door:hover .n { background: #fff6e0; transform: translateY(-1px); }
 .left .door { left: -48px; justify-content: flex-end; }
 @media (min-width: 900px) and (orientation: landscape) {
   .calendar {
-    max-width: none; grid-template-columns: auto minmax(0, 26em) auto minmax(0, 1fr); column-gap: 32px; row-gap: 0; align-items: start;
-    justify-items: stretch; padding: max(28px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 24px max(32px, env(safe-area-inset-left));
+    max-width: none; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 48px; row-gap: 0; align-items: start;
+    justify-items: stretch; padding: max(24px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 24px max(32px, env(safe-area-inset-left));
   }
   .intro { display: contents; }
-  /* the wordmark top left, the intro and the date note in a column beside it (under it, they would push the map
-     down a whole scale step on a laptop), then the Today card: the top right is open sky, where the star stands on
-     the 25th */
-  .calendar h1.mark { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
-  .mark img { width: 292.5px; height: 105px; }
-  .intro > p { grid-column: 2; margin: 0 0 8px; }
-  p.today { grid-column: 3; grid-row: 1 / span 3; width: 22em; margin: 0; }
-  .journey { grid-column: 1 / -1; max-width: none; justify-self: center; margin-top: 20px; }
+  /* the wordmark top left (its tagline is the intro), then the Today card beside it with the date note, if any, under
+     the card (under the wordmark, it would push the map down a whole scale step on a laptop): the top right is open
+     sky, where the star stands on the 25th */
+  .calendar h1.mark { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .calendar .mark img { --s: 2; } /* 2 CSS px per unit: whole on every whole-number screen */
+  .intro > p { grid-column: 2; grid-row: 2; width: 22em; margin: 8px 0 0; }
+  p.today { grid-column: 2; grid-row: 1; width: 22em; margin: 0; }
+  /* 24 + 170 (the heading) + 14 keeps a 1280 × 800 laptop's map at 3 device px per picture pixel (calendar.js) */
+  .journey { grid-column: 1 / -1; max-width: none; justify-self: center; margin-top: 14px; }
   .info {
     position: fixed; z-index: 1; margin: 0;
     right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
-@media (min-width: 2200px) and (orientation: landscape) { .mark img { width: 365.625px; height: 131.25px; } }
