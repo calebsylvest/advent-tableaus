@@ -8,7 +8,7 @@
 // out of the household's day into the quiet room, is what "hid herself" looks like here. Nothing is shown beyond
 // what the text describes. The house is written to be copied by later days at her house (Days 9–15).
 const VERSES = {
-  hid: 'And after those days his wife Elisabeth conceived, and hid herself five months, saying,', // Luke 1:24
+  hid: 'And after those days his wife Elizabeth conceived, and hid herself five months, saying,', // Luke 1:24
   dealt: 'Thus hath the Lord dealt with me in the days wherein he looked on me, to take away my reproach among men.', // Luke 1:25
 };
 

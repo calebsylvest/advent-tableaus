@@ -8,7 +8,7 @@
 const VERSES = {
   how: 'Then said Mary unto the angel, How shall this be, seeing I know not a man?', // Luke 1:34
   overshadow: 'And the angel answered and said unto her, The Holy Ghost shall come upon thee, and the power of the Highest shall overshadow thee: therefore also that holy thing which shall be born of thee shall be called the Son of God.', // Luke 1:35
-  elisabeth: 'And, behold, thy cousin Elisabeth, she hath also conceived a son in her old age: and this is the sixth month with her, who was called barren.', // Luke 1:36
+  elizabeth: 'And, behold, thy cousin Elizabeth, she hath also conceived a son in her old age: and this is the sixth month with her, who was called barren.', // Luke 1:36
   nothing: 'For with God nothing shall be impossible.', // Luke 1:37
 };
 
@@ -111,7 +111,7 @@ window.TABLEAU = {
       t.hold(1.5);
       t.say(VERSES.how, 1);
       t.say(VERSES.overshadow, 1);
-      t.say(VERSES.elisabeth, 1);
+      t.say(VERSES.elizabeth, 1);
       t.say(VERSES.nothing, Infinity);
     }
     if (s.asked && !s.q && showing(VERSES.how)) s.q = t.time;

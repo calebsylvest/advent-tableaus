@@ -6,7 +6,7 @@
 // it, the dots coming one by one, and the people murmur among themselves. Nothing is shown beyond what the text
 // describes.
 const VERSES = {
-  waited: 'And the people waited for Zacharias, and marvelled that he tarried so long in the temple.', // Luke 1:21
+  waited: 'And the people waited for Zechariah, and marvelled that he tarried so long in the temple.', // Luke 1:21
   speechless: 'And when he came out, he could not speak unto them: and they perceived that he had seen a vision in the temple: for he beckoned unto them, and remained speechless.', // Luke 1:22
   departed: 'And it came to pass, that, as soon as the days of his ministration were accomplished, he departed to his own house.', // Luke 1:23
 };

@@ -9,7 +9,7 @@ const VERSES = {
   great: 'For he shall be great in the sight of the Lord, … and he shall be filled with the Holy Ghost, even from his mother’s womb.', // Luke 1:15, abridged
   turn: 'And many of the children of Israel shall he turn to the Lord their God.', // Luke 1:16
   elias: 'And he shall go before him in the spirit and power of Elias, … to make ready a people prepared for the Lord.', // Luke 1:17, abridged
-  question: 'And Zacharias said unto the angel, Whereby shall I know this? for I am an old man, and my wife well stricken in years.', // Luke 1:18
+  question: 'And Zechariah said unto the angel, Whereby shall I know this? for I am an old man, and my wife well stricken in years.', // Luke 1:18
   gabriel: 'And the angel answering said unto him, I am Gabriel, that stand in the presence of God; and am sent to speak unto thee, and to shew thee these glad tidings.', // Luke 1:19
   dumb: 'And, behold, thou shalt be dumb, and not able to speak, until the day that these things shall be performed, because thou believest not my words, which shall be fulfilled in their season.', // Luke 1:20
 };

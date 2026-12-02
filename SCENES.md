@@ -14,6 +14,7 @@
 
 ### Text
 - [ ] King James Version only, quoted word for word from the public-domain text. Check each line against a KJV before it goes in. No other translation, no paraphrase.
+- [ ] One exception: use the modern spellings **Zechariah** and **Elizabeth** for those two names, in every form, possessives too (the KJV has "Zacharias" and "Elisabeth"). Every other word stays exactly KJV (Caleb, 1 Dec 2026: "i prefer the modern spellings for the names").
 - [ ] No verse citations inside the story text. The reference shows only in the bottom-left meta ("DAY 4 · LUKE 1:24–25"). Keep each line's verse as a comment beside it in `scene.js` (Caleb, 30 Nov 2026).
 - [ ] Keep to the Gospel text (Luke 1–2, Matthew 1–2) and stay respectful. Show what the verses describe and nothing more: no invented events, no comedy, nothing cartoonish. A long verse may be shortened with "…" (Day 2 does), never reworded.
 - [ ] Quote only verses within the day's reference. The story box pages a long line by itself.
@@ -206,9 +207,9 @@ Each card gives the setting and the shape of the space, the time and light, the 
 **Planned** · new folder `scenes/hill-country` · take the plaster and wood colours from `scenes/elizabeth-hides`
 - **Text:**
   - "And Mary arose in those days, and went into the hill country with haste, into a city of Juda;" (1:39), on load
-  - "And entered into the house of Zacharias, and saluted Elisabeth." (1:40)
+  - "And entered into the house of Zechariah, and saluted Elizabeth." (1:40)
 - **Space:** no room: the last stretch of a path up through the hill country to the door of Zechariah's house. Shape the floor as the path itself with `ground.rooms`: three or four overlapping rectangles that step up from the front right to the back left, a little wider at the top where the house stands. Pale earth (`base: 'soil'`, a limestone-dust colour) with a worn path of `stone` patches up the middle, and small terraces either side held by low dry-stone walls (`stones`). No back wall but the house.
-- **The house:** Elizabeth's house of Day 4 from outside: a whitewashed plaster wall (`PLASTER '#e8dcc4'`, `WOOD '#6a4c36'`) on the back edge at the top of the path, about 6 tiles long, with a dark open doorway (a dark box with wooden posts and a lintel, as Day 3's temple door) and a lattice window whose `sky` is a dark warm colour, the room within. A water jar by the door. The doorway is labelled "House of Zacharias".
+- **The house:** Elizabeth's house of Day 4 from outside: a whitewashed plaster wall (`PLASTER '#e8dcc4'`, `WOOD '#6a4c36'`) on the back edge at the top of the path, about 6 tiles long, with a dark open doorway (a dark box with wooden posts and a lintel, as Day 3's temple door) and a lattice window whose `sky` is a dark warm colour, the room within. A water jar by the door. The doorway is labelled "House of Zechariah".
 - **Time and light:** day (the text gives no hour, and haste reads as travelling by day). Near-white ambient with Day 3's slanting `rays`. One warm light just inside the doorway, off at first (`id: 'within'`).
 - **Characters:** Mary (player), dressed as on Days 5–7, at the foot of the path (front right). No one else in sight: Elizabeth is within.
 - **Props and labels:** two olive trees on the terraces ("Olive tree"), rocks, a bush or two, the terrace walls (unlabelled), the water jar ("Water jar").
@@ -224,7 +225,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 ### Day 10 · Elizabeth's greeting · Luke 1:41–45
 **Planned** · new folder `scenes/elizabeths-greeting` · copy `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text** (five lines, each in full):
-  - "And it came to pass, that, when Elisabeth heard the salutation of Mary, the babe leaped in her womb; and Elisabeth was filled with the Holy Ghost:" (1:41)
+  - "And it came to pass, that, when Elizabeth heard the salutation of Mary, the babe leaped in her womb; and Elizabeth was filled with the Holy Ghost:" (1:41)
   - "And she spake out with a loud voice, and said, Blessed art thou among women, and blessed is the fruit of thy womb." (1:42)
   - "And whence is this to me, that the mother of my Lord should come to me?" (1:43)
   - "For, lo, as soon as the voice of thy salutation sounded in mine ears, the babe leaped in my womb for joy." (1:44)
@@ -286,7 +287,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-13"></a>
 ### Day 13 · John is born · Luke 1:57–58
 **Planned** · copy `ELIZABETH_HOUSE`
-- **Text:** "Now Elisabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had shewed great mercy upon her; and they rejoiced with her." (1:58)
+- **Text:** "Now Elizabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had shewed great mercy upon her; and they rejoiced with her." (1:58)
 - **Space:** Elizabeth's house, with the inner room at its heart: the bed, and the child swaddled beside her.
 - **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
 - **Characters:** a neighbour (player), come from the next house. Elizabeth (`person`, `pose: 'kneel'`) by the bed with the child; a few neighbours and cousins standing in the main room, unlabelled.
@@ -297,7 +298,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-14"></a>
 ### Day 14 · "His name is John" · Luke 1:59–66
 **Planned** · copy `ELIZABETH_HOUSE`
-- **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning.
+- **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning. Modern names (Part 1, Text): 1:59 "…they called him Zechariah, after the name of his father."
 - **Space:** Elizabeth's house, the main room, the door open, neighbours inside.
 - **Time and light:** the eighth day, by day.
 - **Characters:** Zechariah (player), silent since Day 2. Elizabeth (`person`) with the child; neighbours, unlabelled.
@@ -309,7 +310,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-15"></a>
 ### Day 15 · Zechariah's song · Luke 1:67–80
 **Planned** · copy `ELIZABETH_HOUSE`, from outside
-- **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…".
+- **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…". Modern names (Part 1, Text): 1:67 "And his father Zechariah was filled with the Holy Ghost, and prophesied, saying,"
 - **Space:** the courtyard before Elizabeth's house, facing east over the hills.
 - **Time and light:** the end of the night: dark, one lamp. When "the dayspring from on high hath visited us" (1:78) is on screen, dawn comes: a light low in the east (`sky: true`) rises over the courtyard.
 - **Characters:** Zechariah (player) with a lit lamp (`t.carry('lamp')`). Elizabeth (`person`) with the child in the doorway.
