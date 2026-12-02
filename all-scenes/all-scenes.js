@@ -1,25 +1,38 @@
 'use strict';
-// All scenes, stacked: every day in order, each built day in its own frame. Dev page, local only (see README, "dev/").
+// All scenes (all-scenes/): every day in order, each open, built day playing in its own frame. Behind the scenes,
+// for sharing (Caleb, 2026-12-02). Days not yet open (advent.js: the same lock as the calendar, with ?today= and
+// ?preview=1) show only their title and the date they open.
 //
 // How a scene is mounted: the day's own page (day-N/index.html, as scripts/day-pages.mjs writes it) is fetched and
 // run in an iframe through srcdoc, with a few lines put in before its scripts run:
 //   - <base href="…/day-N/"> so its relative links load the same files as the real page;
+//   - the portfolio's analytics tag (which calebsylvest.com adds to every page it serves) taken out, so a scene in
+//     this page is never counted as a page view of its day;
 //   - a frame clock (window.__embed) that wraps requestAnimationFrame, so this page can pause and resume the
 //     runtime's loop, and counts the frames it lets through (the tests read that count);
-//   - ADVENT.preview = true after days.js, so the date lock never sends a future day back to the calendar;
+//   - ADVENT.preview = true after days.js, so the frame's own lock never sends it back to the calendar (only open
+//     days are mounted, unless this page itself is in preview);
 //   - AdventTrack = null after track.js (and window.gtag locked to undefined), so no analytics event is sent;
 //   - TableauSound.muted from this page's sound switch, after sound.js;
 //   - a style that hides the page chrome (back arrow, replay and speaker, day and title): this page has its own.
-// The scenes, the runtime and the day pages stay exactly as they are: nothing here is loaded by the real site,
-// and the bundle's ?v= version (scripts/stamp-assets.mjs) doesn't change.
+// The scenes, the runtime and the day pages stay exactly as they are.
 //
 // A scene runs only while at least a third of it is in view (or once Play is pressed), pauses when it leaves, and
 // is unloaded when it is more than a screen and a half away. Before that it shows a still: its first frame,
 // taken once from a paused frame.
 (() => {
-  const ROOT = '../../';
+  const ROOT = '../';
   const REPO = 'https://github.com/calebsylvest/advent-tableaus/blob/main/SCENES.md#day-';
-  const A = window.ADVENT;
+  const A = window.ADVENT, AD = window.Advent;
+  // the links keep ?preview=1 and ?today= (as the calendar's do)
+  for (const [id, href] of [['home', ROOT], ['calendar', ROOT]]) document.getElementById(id).href = href + AD.search;
+  document.querySelector('.bar nav a[href="../parts/"]').href = ROOT + 'parts/' + AD.search;
+  const note = document.getElementById('note');
+  if (AD.preview) { note.hidden = false; note.innerHTML = 'Preview: every day is open. <a href="./">Leave preview</a>'; }
+  else if (new URLSearchParams(location.search).get('today')) {
+    note.hidden = false;
+    note.textContent = 'Showing the days as of ' + AD.today.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '.';
+  }
   const list = document.getElementById('days');
   const soundButton = document.getElementById('sound');
   let soundOn = false;
@@ -58,6 +71,9 @@
       if (!re.test(html)) throw new Error('day-' + n + ' has no ' + file);
       html = html.replace(re, '$1<script>' + code + '</script>');
     };
+    // the analytics tag calebsylvest.com adds to the pages it serves: the gtag.js loader and its config script
+    html = html.replace(/<script[^>]*googletagmanager\.com[^>]*><\/script>/gi, '')
+      .replace(/<script>(?:(?!<\/script>)[\s\S])*?(?:dataLayer|gtag\()(?:(?!<\/script>)[\s\S])*?<\/script>/gi, '');
     html = html.replace(/<head>/i, '<head><base href="' + base + '"><script>' + HARNESS + '</script><style>' + EMBED_CSS + '</style>');
     after('days.js', 'window.ADVENT.preview = true;');
     after('track.js', 'window.AdventTrack = null;');
@@ -71,7 +87,15 @@
     const el = document.createElement('section');
     el.className = 'day';
     el.id = 'day-' + d.day;
-    const page = ROOT + 'day-' + d.day + '/?preview=1';
+    if (!AD.isOpen(d.day)) {
+      // not open yet: its title and the day it opens, nothing more
+      el.classList.add('locked');
+      el.innerHTML = `<header><h2><small>Day ${d.day}</small>${esc(d.title)}</h2><span class="tools"><span class="opens">opens Dec ${d.day}</span></span></header>`;
+      list.append(el);
+      cards.push({ day: d.day, entry: d, el, state: 'locked' });
+      continue;
+    }
+    const page = ROOT + 'day-' + d.day + '/' + AD.search;
     el.innerHTML = `<header>
         <h2><small>Day ${d.day} · ${esc(d.ref)}</small>${esc(d.title)}</h2>
         <span class="links">${d.scene ? `<a href="${page}">day-${d.day}/</a>` : ''}<a href="${REPO}${d.day}">card</a></span>
@@ -100,7 +124,8 @@
     cards.push(card);
   }
   const built = cards.filter(c => c.stage);
-  document.getElementById('count').textContent = built.length + ' of 25 built';
+  const openN = cards.filter(c => c.state !== 'locked').length;
+  document.getElementById('count').textContent = openN === 25 ? 'all 25 days' : openN + ' of 25 days open';
 
   function setState(card, state) {
     card.state = state;

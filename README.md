@@ -56,7 +56,9 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `scripts/next-day.mjs` | Prints the next day to build, after writing any built day's page that is missing |
 | `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
 | `serve.mjs` | A tiny local static server |
-| `dev/` | Build and test pages, run locally and not linked from the calendar: `dev/scenes/` (every built day stacked down one page, each playing only while in view) and `dev/parts/` (everything drawn and reused: characters and poses, props, floors and walls, lights, the calendar's places and lamps). They show days before they open |
+| `all-scenes/` | Behind the scenes: every open day stacked down one page, each scene playing only while in view (days still to come show only their title and date; `?preview=1` shows all). Linked from the calendar's About dialog |
+| `parts/` | Behind the scenes: everything the scenes draw and reuse (people and poses, props, walls and floors, lights, the calendar's places and lamps), each drawn on its own by the real runtime, with the days that use it |
+| `views.css` | Page style for `all-scenes/` and `parts/` |
 
 The site deploys to GitHub Pages straight from `main` (the repo root); `.nojekyll` makes Pages serve the files as they are.
 

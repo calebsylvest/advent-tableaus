@@ -1,19 +1,29 @@
 'use strict';
-// The parts gallery: everything the scenes draw and reuse, each on its own. Dev page, local only (see README, "dev/").
+// Parts (parts/): everything the scenes draw and reuse, each on its own. Behind the scenes, for sharing (Caleb,
+// 2026-12-02). It shows every part, whatever day it is.
 //
-// Every part is drawn by the real runtime, so it always matches the scenes: render.html runs engine.js, props.js
-// and tableau.js on a one-part scene description that this file makes (a prop on a small floor, a figure in a
-// pose, a light at night), and this file reads the picture off its canvas and crops it. The calendar's places and
-// lamps are cut from the calendar itself (index.html in a hidden frame), using the building mask calendar.js keeps
-// for its browser check (window.__calendar.placed).
+// Every part is drawn by the real runtime, so it always matches the scenes: a hidden frame (built here, through
+// srcdoc, so no extra page is loaded or counted as a page view) runs engine.js, props.js and tableau.js on a
+// one-part scene description that this file makes (a prop on a small floor, a figure in a pose, a light at night),
+// and this file reads the picture off its canvas and crops it. The calendar's places and lamps are cut from the
+// calendar itself (index.html, fetched and run in a hidden frame without its analytics tag, at a set date), using
+// the building mask calendar.js keeps for its browser check (window.__calendar.placed).
 //
 // What's in the gallery comes from the scenes: each built day's scene.js is read (fetched and run on its own, so
 // nothing leaks into this page), and its props, people, poses, lights and floors become the variants on the cards,
 // with the days that use them. A few states no scene starts in (a lamp put out, a cold oven, the altar burning) and
 // the life-tableaus props no advent scene uses are added by hand below.
 (() => {
-  const ROOT = '../../';
-  const KEY = '#ff00ff';                // page colour of a transparent render: these pixels are cut out
+  const ROOT = '../';
+  const ROOT_URL = new URL(ROOT, location.href).href;
+  // the bundle's version, from this page's own stamped link (scripts/stamp-assets.mjs), for the frames' scripts
+  const V = (document.querySelector('script[src*="parts.js"]').getAttribute('src').match(/\?v=(\w+)/) || [])[1];
+  const ver = path => path + (V ? '?v=' + V : '');
+  // the analytics tag calebsylvest.com adds to the pages it serves, taken out of a page run in a hidden frame
+  const noAnalytics = html => html.replace(/<script[^>]*googletagmanager\.com[^>]*><\/script>/gi, '')
+    .replace(/<script>(?:(?!<\/script>)[\s\S])*?(?:dataLayer|gtag\()(?:(?!<\/script>)[\s\S])*?<\/script>/gi, '');
+  for (const a of document.querySelectorAll('a[data-keep]')) a.href = a.getAttribute('href') + (window.Advent ? Advent.search : '');
+  const KEY = '#ff00ff';               // page colour of a transparent render: these pixels are cut out
   const NIGHT = '#131521';              // page colour of the night renders (lights)
   const FLOOR = '#8c8474';              // the plain floor a prop stands on
   const A = window.ADVENT;
@@ -265,7 +275,19 @@
     hill: ['The hill country', [9, 10, 11, 12, 13, 14, 15]], joseph: ['Joseph\'s house', [16, 17, 18, 19, 20]], bethlehem: ['Bethlehem and the inn', [21, 22]],
     fold: ['The shepherds\' fold', [23, 24]], stable: ['The stable (and the star)', [25]],
   };
-  function loadCalendar(query) {
+  // the calendar, run in a hidden frame: with every day open (preview), or as on a given day of December 2026
+  let calendarPage = null;
+  async function loadCalendar({ preview = false, on = null }) {
+    if (!calendarPage) calendarPage = fetch(ROOT).then(r => r.text());
+    let html = noAnalytics(await calendarPage);
+    // before advent.js: preview on, or the clock set to noon on that day (advent.js reads new Date())
+    const set = preview ? 'window.ADVENT.preview = true;'
+      : `(function () { var D = Date, t = new D(${on[0]}, ${on[1] - 1}, ${on[2]}, 12).getTime();
+          function F() { return arguments.length ? new (Function.prototype.bind.apply(D, [null].concat([].slice.call(arguments))))() : new D(t); }
+          F.prototype = D.prototype; F.now = function () { return t; }; F.UTC = D.UTC; F.parse = D.parse; window.Date = F; })();`;
+    html = html.replace(/(<script src="days\.js[^"]*"><\/script>)/, '$1<script>' + set + '</script>')
+      .replace(/(<script src="track\.js[^"]*"><\/script>)/, '$1<script>window.AdventTrack = null;</script>')
+      .replace(/<head>/i, '<head><base href="' + ROOT_URL + '">');
     return new Promise((resolve, reject) => {
       const f = document.createElement('iframe');
       f.className = 'render';
@@ -279,7 +301,7 @@
         f.remove();
         resolve(out);
       }, { once: true });
-      f.src = ROOT + 'index.html' + query;
+      f.srcdoc = html;
       document.body.append(f);
     });
   }
@@ -288,7 +310,7 @@
     // the tall layout's anchors (the first `at: { temple: … }` in calendar.js)
     const m = src.match(/at: \{ (temple: \[\d+, \d+\][^}]*)\}/);
     const anchors = m ? [...m[1].matchAll(/(\w+): \[(\d+), (\d+)\]/g)].map(a => [a[1], +a[2], +a[3]]) : [];
-    const lit = await loadCalendar('?preview=1'), dark = await loadCalendar('?today=2026-11-30'), today = await loadCalendar('?today=2026-12-02');
+    const lit = await loadCalendar({ preview: true }), dark = await loadCalendar({ on: [2026, 11, 30] }), today = await loadCalendar({ on: [2026, 12, 2] });
     const { LW, LH } = lit;
     // the buildings: grow the mask a little, find its pieces, and give each piece to the nearest place
     const mask = new Uint8Array(LW * LH);
@@ -352,6 +374,14 @@
     failed: [],
     done: null,
   };
+  // the page a part is drawn in: the shared runtime on the one-part scene, its clock stopped (drawn with step)
+  const renderPage = key => `<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${ROOT_URL}">
+<link rel="stylesheet" href="${ver('tableau.css')}">
+<style>#chrome, #meta, #story, #label { display: none !important; }</style>
+<script>window.requestAnimationFrame = function () { return 0; }; window.TABLEAU = parent.__parts.scene(${JSON.stringify(key)});</script>
+</head><body class="scene"><main id="stage"><canvas id="c"></canvas></main>
+<script src="${ver('engine.js')}"></script><script src="${ver('props.js')}"></script><script src="${ver('tableau.js')}"></script>
+</body></html>`;
   function renderVariant(v) {
     return new Promise(resolve => {
       specs.set(v.key, v);
@@ -375,7 +405,7 @@
         f.remove();
         resolve();
       }, { once: true });
-      f.src = 'render.html?k=' + encodeURIComponent(v.key);
+      f.srcdoc = renderPage(v.key);
       document.body.append(f);
     });
   }
@@ -500,7 +530,7 @@
         f.remove();
         if (t) resolve(Object.fromEntries(Object.keys(t.types).map(k => [k, true]))); else reject(new Error('props.js did not load'));
       }, { once: true });
-      f.src = 'render.html?k=types';
+      f.srcdoc = renderPage('types');
       document.body.append(f);
     });
   }

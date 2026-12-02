@@ -640,7 +640,10 @@
     dialog.showModal();
     track('info_open');
   });
-  for (const a of dialog.querySelectorAll('a[href]')) a.addEventListener('click', () => track('outbound_click', { link_url: a.href }));
+  // the behind-the-scenes pages (All scenes, Parts) keep ?preview=1 and ?today=, as the days do; only the links that
+  // leave the site are outbound clicks
+  for (const a of dialog.querySelectorAll('a[data-keep]')) a.href = a.getAttribute('href') + Advent.search;
+  for (const a of dialog.querySelectorAll('a[href]:not([data-keep])')) a.addEventListener('click', () => track('outbound_click', { link_url: a.href }));
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
   // the panel fills the dialog box, so a click whose target is the dialog itself landed on the backdrop
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });

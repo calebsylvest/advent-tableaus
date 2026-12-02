@@ -2,11 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Parts · Advent Tableau dev</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parts · Advent Tableau</title>
+<meta name="description" content="Behind the scenes: the figures, props, walls, floors and lights the Advent Tableau scenes are built from, each drawn on its own, with the days that use it.">
+<link rel="canonical" href="https://www.calebsylvest.com/experiments/advent-tableaus/parts/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Advent Tableau">
+<meta property="og:title" content="Parts · Advent Tableau">
+<meta property="og:description" content="Behind the scenes: the figures, props, walls, floors and lights the Advent Tableau scenes are built from, each drawn on its own, with the days that use it.">
+<meta property="og:url" content="https://www.calebsylvest.com/experiments/advent-tableaus/parts/">
+<meta property="og:image" content="https://www.calebsylvest.com/experiments/advent-tableaus/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Advent Tableau: a pixel road at night from the temple to a lit stable in Bethlehem, under a star">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@calebsylvest">
+<meta name="twitter:title" content="Parts · Advent Tableau">
+<meta name="twitter:description" content="Behind the scenes: the figures, props, walls, floors and lights the Advent Tableau scenes are built from, each drawn on its own, with the days that use it.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../dev.css">
+<link rel="stylesheet" href="../views.css?v=96140492">
 <style>
   .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 16px; }
   #filters { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -33,13 +47,18 @@
 </style>
 </head>
 <body>
+<header class="top">
+  <a class="mark" href="../" data-keep aria-label="Advent Tableau: back to the calendar"><img src="../assets/advent-tableau-tagline.svg" alt="Advent tableau: Walk the story, December 1 to 25" width="186" height="85"></a>
+  <div class="intro">
+    <h1>Behind the scenes: parts</h1>
+    <p>Everything the scenes are built from: the people and their poses, the props, walls and floors, the lights, and the calendar's places. Each is drawn on its own by the same code that draws the scenes, with the days that use it.</p>
+  </div>
+</header>
 <div class="bar">
-  <h1><span class="dev">DEV</span>Advent Tableau · parts</h1>
-  <nav><a href="../scenes/">Scenes</a><a href="./" aria-current="page">Parts</a></nav>
+  <nav><a href="../all-scenes/" data-keep>All scenes</a><a href="./" aria-current="page">Parts</a><a href="../" data-keep>Calendar</a></nav>
   <span class="muted" id="status">reading the scenes…</span>
 </div>
-<main class="dev">
-  <p class="muted">Everything the scenes draw and reuse, each drawn on its own by the real runtime (engine.js, props.js, tableau.js) and cut from the calendar. Variants come from the built scenes, with the days that use them.</p>
+<main class="views">
   <div class="controls">
     <div id="filters" role="group" aria-label="Type">
       <button type="button" data-cat="all" aria-pressed="true">All</button>
@@ -54,7 +73,8 @@
   </div>
   <div id="grid"></div>
 </main>
-<script src="../../days.js"></script>
-<script src="parts.js"></script>
+<script src="../days.js?v=96140492"></script>
+<script src="../advent.js?v=96140492"></script>
+<script src="parts.js?v=96140492"></script>
 </body>
 </html>

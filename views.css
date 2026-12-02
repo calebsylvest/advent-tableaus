@@ -1,0 +1,32 @@
+/* Behind the scenes: the All scenes page (all-scenes/) and the Parts page (parts/). Night colours from tableau.css;
+   Caleb's wordmark at its own size at the top, linking back to the calendar. */
+:root { --ink: #ece4d2; --muted: #8f93a6; --paper: #121726; --gold: #e2bd6a; --door: #1a2034; --line: #2c3450; --card: #161c2e; }
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+a { color: var(--ink); text-decoration-color: var(--muted); text-underline-offset: 2px; }
+a:hover, a:focus-visible { color: var(--gold); }
+button {
+  font: inherit; color: var(--ink); background: var(--door); border: 1px solid #4a5070; padding: 4px 10px 5px;
+  cursor: pointer; box-shadow: inset 0 -2px 0 #0b0f1a;
+}
+button:hover { border-color: var(--muted); background: #262d47; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button[aria-pressed="true"] { color: var(--paper); background: var(--gold); border-color: #a8873f; box-shadow: inset 0 -2px 0 #a8873f; }
+.top { max-width: 1040px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 4px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; }
+.top .mark { display: block; line-height: 0; }
+.top .mark img { display: block; width: 186px; height: 85px; }
+.top .intro { flex: 1 1 280px; padding-bottom: 6px; }
+.top h1 { font: inherit; font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.top p { margin: 0; color: var(--muted); max-width: 40em; }
+.bar {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  padding: 10px max(16px, calc((100% - 1008px) / 2)); background: rgba(18, 23, 38, .94); border-bottom: 1px solid var(--line);
+}
+.bar nav { display: flex; gap: 14px; }
+.bar nav a[aria-current] { color: var(--gold); text-decoration: none; }
+.bar .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+.muted { color: var(--muted); }
+main.views { max-width: 1040px; margin: 0 auto; padding: 16px 16px 40px; }
+.note { color: var(--gold); margin: 0 0 12px; }
+.note a { color: inherit; }

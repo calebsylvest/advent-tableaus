@@ -4,7 +4,8 @@
 // (the shared runtime, days.js, mixer.js and every scenes/<id>/scene.js), so a change to any of them changes every
 // link at once and a page never pairs a new tableau.js with an old sound.js. sound.js passes its own ?v= on to
 // mixer.js. The site has no ES modules (only classic scripts), so the links in the pages are all there is to stamp.
-//   node scripts/stamp-assets.mjs          stamps index.html, day-N/index.html and scenes/<id>/index.html; prints what changed
+//   node scripts/stamp-assets.mjs          stamps index.html, all-scenes/ and parts/, day-N/index.html and scenes/<id>/index.html;
+//                                          prints what changed
 //   node scripts/stamp-assets.mjs --check  writes nothing; exits 1 if a page's links are missing the current version
 // scripts/day-pages.mjs stamps the pages it writes, and scripts/next-day.mjs runs both.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
@@ -13,7 +14,8 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const SHARED = ['days.js', 'advent.js', 'engine.js', 'props.js', 'sound.js', 'mixer.js', 'track.js', 'tableau.js', 'calendar.js', 'tableau.css'];
+const SHARED = ['days.js', 'advent.js', 'engine.js', 'props.js', 'sound.js', 'mixer.js', 'track.js', 'tableau.js', 'calendar.js', 'tableau.css',
+  'views.css', 'all-scenes/all-scenes.js', 'parts/parts.js']; // the last three: the behind-the-scenes pages
 const dirs = name => existsSync(join(root, name)) ? readdirSync(join(root, name), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort() : [];
 const scenes = () => dirs('scenes').filter(id => existsSync(join(root, 'scenes', id, 'scene.js'))).map(id => 'scenes/' + id + '/scene.js');
 
@@ -34,6 +36,8 @@ export function stamp(html, v = version()) {
 
 export const pages = () => [
   'index.html',
+  'all-scenes/index.html',
+  'parts/index.html',
   ...dirs('.').filter(d => /^day-\d+$/.test(d) && existsSync(join(root, d, 'index.html'))).map(d => d + '/index.html'),
   ...dirs('scenes').filter(id => existsSync(join(root, 'scenes', id, 'index.html'))).map(id => 'scenes/' + id + '/index.html'),
 ];
