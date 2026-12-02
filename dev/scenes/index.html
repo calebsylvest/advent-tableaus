@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>All scenes · Advent Tableau dev</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../dev.css">
+<style>
+  .day { margin: 0 0 28px; background: var(--card); border: 1px solid var(--line); }
+  .day.focused { border-color: var(--gold); }
+  .day header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .day h2 { font: inherit; font-size: 14px; font-weight: 400; margin: 0; }
+  .day h2 small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
+  .day .links { display: flex; gap: 12px; color: var(--muted); }
+  .day .tools { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .state { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 6em; text-align: right; }
+  .state.running { color: var(--gold); }
+  .stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0d1120; }
+  @media (max-width: 640px) { .stage { aspect-ratio: 9 / 16; max-height: calc(100vh - 140px); } }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .still { position: absolute; inset: 0; }
+  .still img { position: absolute; image-rendering: pixelated; }
+  .still[hidden] { display: none; }
+  .play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; font-size: 15px; padding: 10px 18px 11px;
+    color: var(--paper); background: var(--gold); border-color: #a8873f; box-shadow: inset 0 -2px 0 #a8873f, 0 0 0 6px rgba(18, 23, 38, .55);
+  }
+  .play:hover { background: #f0d18a; }
+  .play[hidden] { display: none; }
+  .loading { position: absolute; left: 12px; bottom: 10px; color: var(--muted); }
+  .planned { padding: 14px 16px 16px; color: var(--muted); }
+  .planned .status { color: var(--ink); margin: 0 0 8px; }
+  .planned ul { margin: 6px 0 0; padding-left: 18px; }
+  .planned li { margin: 3px 0; }
+  .planned b { color: var(--ink); font-weight: 600; }
+  .planned code { color: #c9c2b0; }
+  .planned details { margin-top: 8px; }
+  .planned summary { cursor: pointer; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1><span class="dev">DEV</span>Advent Tableau · all scenes</h1>
+  <nav><a href="./" aria-current="page">Scenes</a><a href="../parts/">Parts</a></nav>
+  <span class="muted" id="count"></span>
+  <span class="tools">
+    <button type="button" id="sound" aria-pressed="false">Sound off</button>
+  </span>
+</div>
+<main class="dev">
+  <p class="muted">Every day in order, preview on. A scene runs only while it is in view (or after Play) and pauses when it leaves; far off screen it is unloaded. Click a scene to give it the keys. Analytics are off here.</p>
+  <div id="days"></div>
+</main>
+<script src="../../days.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

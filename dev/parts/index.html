@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parts · Advent Tableau dev</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../dev.css">
+<style>
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 16px; }
+  #filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  #search {
+    font: inherit; color: var(--ink); background: var(--door); border: 1px solid #4a5070; padding: 5px 8px; width: min(18em, 100%);
+  }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+  .part { background: var(--card); border: 1px solid var(--line); padding: 10px 12px 12px; min-width: 0; }
+  .part[hidden] { display: none; }
+  .part header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+  .part h2 { font: inherit; font-size: 14px; font-weight: 600; margin: 0; }
+  .part code { color: var(--muted); font-size: 11px; }
+  .part p { margin: 4px 0 0; }
+  .part .meta { color: var(--muted); font-size: 12px; }
+  .part .cat { color: var(--gold); }
+  .part .days { font-size: 12px; }
+  .variants { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; align-items: flex-end; }
+  .variants figure { margin: 0; display: grid; gap: 4px; justify-items: center; max-width: 100%; }
+  .pic { min-width: 48px; min-height: 48px; display: grid; place-items: end center; background: repeating-conic-gradient(#1a2034 0% 25%, #151a2b 0% 50%) 0 0 / 12px 12px; padding: 4px; max-width: 100%; overflow: auto; }
+  .pic canvas { display: block; image-rendering: pixelated; }
+  .pic .err { color: #e98b7a; font-size: 11px; max-width: 14em; }
+  figcaption { font-size: 11px; text-align: center; max-width: 18em; }
+  .render { position: fixed; left: -10000px; top: 0; width: 720px; height: 560px; border: 0; visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1><span class="dev">DEV</span>Advent Tableau · parts</h1>
+  <nav><a href="../scenes/">Scenes</a><a href="./" aria-current="page">Parts</a></nav>
+  <span class="muted" id="status">reading the scenes…</span>
+</div>
+<main class="dev">
+  <p class="muted">Everything the scenes draw and reuse, each drawn on its own by the real runtime (engine.js, props.js, tableau.js) and cut from the calendar. Variants come from the built scenes, with the days that use them.</p>
+  <div class="controls">
+    <div id="filters" role="group" aria-label="Type">
+      <button type="button" data-cat="all" aria-pressed="true">All</button>
+      <button type="button" data-cat="characters" aria-pressed="false">Characters</button>
+      <button type="button" data-cat="props" aria-pressed="false">Props</button>
+      <button type="button" data-cat="architecture" aria-pressed="false">Architecture</button>
+      <button type="button" data-cat="light" aria-pressed="false">Light</button>
+      <button type="button" data-cat="calendar" aria-pressed="false">Calendar &amp; markers</button>
+    </div>
+    <input id="search" type="search" placeholder="Search: lamp, Mary, day 4…" aria-label="Search the parts">
+    <span class="muted" id="shown"></span>
+  </div>
+  <div id="grid"></div>
+</main>
+<script src="../../days.js"></script>
+<script src="parts.js"></script>
+</body>
+</html>

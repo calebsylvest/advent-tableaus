@@ -56,11 +56,14 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `scripts/next-day.mjs` | Prints the next day to build, after writing any built day's page that is missing |
 | `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
 | `serve.mjs` | A tiny local static server |
+| `dev/` | Build and test pages, run locally and not linked from the calendar: `dev/scenes/` (every built day stacked down one page, each playing only while in view) and `dev/parts/` (everything drawn and reused: characters and poses, props, floors and walls, lights, the calendar's places and lamps). They show days before they open |
 
 The site deploys to GitHub Pages straight from `main` (the repo root); `.nojekyll` makes Pages serve the files as they are.
 
 ## Building a scene
 Read [SCENES.md](SCENES.md) before building or editing a scene. It holds the rules every scene follows, a card for each day (what is built, and what each unbuilt day should be), and the technical format. `node scripts/next-day.mjs` prints the next day to build and the link to its card.
+
+**Tracking:** each day, its revisions and the to-do list are [GitHub issues](https://github.com/calebsylvest/advent-tableaus/issues): one issue per day (label `day`), with to-dos under `todo`, `backlog` and `on-hold`.
 
 ## Scripture
 Quotations are from the King James Version, which is in the public domain; each scene shows its day's reference under the picture. The scenes show only what the text describes.
