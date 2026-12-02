@@ -50,8 +50,9 @@
   function layout(wide, LW, LH) {
     if (!wide) return {
       LW: 180, LH: 378, SKY: 30, fade: [14, 26], trees: 30, treeY: [44, 348], runs: RUNS_TALL,
-      road: [[20, 52], [158, 113], [22, 173], [158, 233], [22, 293], [136, 346]],
-      at: { temple: [64, 36], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
+      // the road starts at the foot of the temple's steps (the temple is mirrored here: its steps face down-right)
+      road: [[60, 56], [158, 113], [22, 173], [158, 233], [22, 293], [136, 346]],
+      at: { temple: [44, 28], jerusalem: [42, 94], elizabeth: [130, 64], nazareth: [118, 152], hill: [58, 214],
         joseph: [116, 272], bethlehem: [50, 322], fold: [70, 280], stable: [150, 322] },
     };
     // v4 (Caleb's notes on v3, 30 Nov): one soft road through a few broad points (u across, v down on the band), not a
@@ -117,14 +118,15 @@
     };
     // the lamps. Wide: evenly spaced along the whole road. Tall: evenly spaced along each run, so every turn falls
     // halfway between two days
-    // (v5: Day 1's lamp stands at the foot of the temple steps, where the road starts, and Day 25's at the stable)
+    // (v5: Day 1's lamp stands at the foot of the temple steps, where the road starts, and Day 25's at the stable;
+    // tall too since 1 Dec, the rest of the first run's days spaced evenly after it)
     if (G.spline) days.forEach(x => { x.s = 3 + (x.n - 1) * (LEN - 6) / 24; });
     else {
       const turnAt = c => along[road.reduce((best, p, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) < Math.hypot(road[best][0] - c[0], road[best][1] - c[1]) ? i : best, 0)];
       const ends = [0, ...corners.map(turnAt), LEN];
       G.runs.forEach((first, r) => {
         const last = G.runs[r + 1] ? G.runs[r + 1] - 1 : 25, count = last - first + 1, len = ends[r + 1] - ends[r];
-        for (let n = first; n <= last; n++) days[n - 1].s = ends[r] + (n - first + .5) * len / count;
+        for (let n = first; n <= last; n++) days[n - 1].s = r ? ends[r] + (n - first + .5) * len / count : 3 + (n - 1) * (len - 3) / (count - .5);
       });
     }
     // where the road heads at each lamp (for the markers, which stand off to either side of it)
@@ -219,10 +221,15 @@
     const PLACES = {
       temple(x, y) { // Days 1–3: the temple in Jerusalem: its platform, the court wall, the gold sanctuary and its tall porch
         const lit = open(1, 2, 3);
-        if (G.spline) return place(x + 4, y + 18, 34, () => { // wide (v5): the temple, after Caleb's references
-          // u runs down-right, v down-left (the porch faces down-left), z up; (x, y) is the platform's back corner
-          const B = (u, v, z, w, d, h, c, seed = 0) => box(x + u - v, y + (u + v) / 2 - z, w, d, h, c, seed);
-          const Q = (u, v, z) => P(x, y, u, v, z);
+        // the temple, after Caleb's references (wide v5; tall since 1 Dec, his note: the phone map uses it too). Tall
+        // draws it mirrored, porch and steps facing down-right, so the road runs on from the foot of its steps
+        const flip = !G.spline;
+        place(x + (flip ? -4 : 4), y + 18, 34, () => {
+          // u runs down-right, v down-left (the porch faces down-left), z up; (x, y) is the platform's back corner.
+          // Mirrored (tall), u and v trade places on the ground, so the porch faces down-right
+          const B = flip ? (u, v, z, w, d, h, c, seed = 0) => box(x + v - u, y + (u + v) / 2 - z, d, w, h, c, seed)
+            : (u, v, z, w, d, h, c, seed = 0) => box(x + u - v, y + (u + v) / 2 - z, w, d, h, c, seed);
+          const Q = flip ? (u, v, z) => P(x, y, v, u, z) : (u, v, z) => P(x, y, u, v, z);
           const STONE = [204, 192, 164], LIP = [226, 214, 184], GOLD = [222, 178, 74], GLINT = [255, 230, 140];
           B(-1, -1, 0, 42, 32, 1, [128, 120, 102], 40);                // the outer step
           B(0, 0, 1, 40, 30, 2, [156, 146, 122], 41);                   // the platform
@@ -239,7 +246,7 @@
             put(...Q(u, 23, z), dot ? [150, 110, 40] : lit ? [255, 206, 120] : GOLD, lit && !dot);
           }
           for (const pu of [13.5, 25.5]) { // the two free-standing gold pillars
-            for (let z = 3; z < 18; z += .5) { put(...Q(pu, 25, z), z > 16 ? GLINT : GOLD); put(...Q(pu + .5, 25, z), [168, 128, 50]); }
+            for (let z = 3; z < 18; z += .5) { put(...Q(pu, 25, z), z > 16 ? GLINT : GOLD); put(...Q(pu + (flip ? -.5 : .5), 25, z), [168, 128, 50]); } // shaded away from the light
             put(...Q(pu - .5, 25, 17.5), GLINT, lit); put(...Q(pu + 1, 25, 17.5), GLINT, lit);
           }
           for (let i = 0; i < 3; i++) {                                  // the steps down the front, each tread lit
@@ -257,15 +264,6 @@
             light(...Q(20, 26, 6), 30, [1.25, .95, .55], 1.15);           // warm light from the doorway, over the court
             light(...Q(38, 38, 4), 12, [1.3, .8, .4], .7, .15);          // and the altar's embers
           }
-        });
-        place(x + 8, y + 14, 30, () => {
-          box(x - 2, y - 1, 42, 25, 1.5, [116, 108, 94], 0);     // the outer step
-          box(x, y, 38, 22, 3, [134, 124, 106], 1);
-          box(x + 2, y + 1, 34, 1.5, 6, [150, 140, 120], 2);
-          box(x + 19, y + 5, 12, 12, 13, [194, 158, 84], 3);
-          box(x + 15, y + 4, 4, 14, 18, [210, 176, 98], 4);
-          opening(x + 15, y + 4, 4, 14, 'R', 6, 3, 2.5, 6, lit);
-          if (lit) light(x + 12, y + 26, 30, [1.25, .95, .55], 1.05);
         });
       },
       jerusalem(x, y) { // Days 1–3 too: a few houses of Jerusalem
