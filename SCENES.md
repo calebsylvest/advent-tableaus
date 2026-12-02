@@ -204,7 +204,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-9"></a>
 ### Day 9 · Into the hill country · Luke 1:39–40
-**Planned** · new folder `scenes/hill-country` · take the plaster and wood colours from `scenes/elizabeth-hides`
+**Built and live** · `scenes/hill-country` · the plaster and wood colours from `scenes/elizabeth-hides`
 - **Text:**
   - "And Mary arose in those days, and went into the hill country with haste, into a city of Juda;" (1:39), on load
   - "And entered into the house of Zechariah, and saluted Elizabeth." (1:40)
@@ -220,6 +220,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Runtime needed:** none.
 - **Check:** the path reads as a way up, not a square; the walk up is smooth, with no right-angle corner where the rectangles meet; the arrow on the threshold; the bubble clear of the doorway's label.
 - **Continuity:** Day 10 is inside the same house, at the same moment.
+- **As built:** the floor is four rectangles (`PATH`) overlapping widely, so the way up from Mary's start (`[5.5, -.3]`) to the threshold (`MEET [-5.2, 0]`) is one straight run with no corner. The house wall is at `x -6.2`, its doorway a wall opening (`fill: false`) with a dark box behind it and wooden posts; six roof-beam ends stand out along the top of the wall so it reads as a flat-roofed house. Shadows fall mostly behind things (`view: { shadowX: .25, shadowY: -.9 }`): with the default direction the wall shaded the whole top of the path into dusk. The light within and its `warm` sound come when 1:40 is on screen and she stands on the threshold. A click or tap on the doorway (`doorway` hook, no arrow, `walkIn: false`) does the same as the zone. The bubble holds until 1:40's last page has been up 3.5 s (4 s at least), then fades.
 
 <a id="day-10"></a>
 ### Day 10 · Elizabeth's greeting · Luke 1:41–45
