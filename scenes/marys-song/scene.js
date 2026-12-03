@@ -11,7 +11,7 @@ const VERSES = [
   'And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour.', // Luke 1:46–47
   'For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed.', // Luke 1:48
   'For he that is mighty hath done to me great things; and holy is his name. And his mercy is on them that fear him from generation to generation.', // Luke 1:49–50
-  'He hath shewed strength with his arm; he hath scattered the proud in the imagination of their hearts.', // Luke 1:51
+  'He hath showed strength with his arm; he hath scattered the proud in the imagination of their hearts.', // Luke 1:51
   'He hath put down the mighty from their seats, and exalted them of low degree. He hath filled the hungry with good things; and the rich he hath sent empty away.', // Luke 1:52–53
   'He hath holpen his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever.', // Luke 1:54–55
 ];

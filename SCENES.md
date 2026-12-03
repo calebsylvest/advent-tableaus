@@ -14,7 +14,7 @@
 
 ### Text
 - [ ] King James Version only, quoted word for word from the public-domain text. Check each line against a KJV before it goes in. No other translation, no paraphrase.
-- [ ] One exception: use the modern spellings **Zechariah** and **Elizabeth** for those two names, in every form, possessives too (the KJV has "Zacharias" and "Elisabeth"). Every other word stays exactly KJV (Caleb, 1 Dec 2026: "i prefer the modern spellings for the names").
+- [ ] One exception: quote the KJV word for word, except the modern spellings **Zechariah**, **Elizabeth** and **show**/**showed** (Caleb, 2026-12-01 and 2026-12-03). The names in every form, possessives too (the KJV has "Zacharias" and "Elisabeth"); show in every form (the KJV has "shew", "shewed", "shewing", "sheweth"). Every other word stays exactly KJV (Caleb, 1 Dec 2026: "i prefer the modern spellings for the names"; 3 Dec 2026: "modernize it to show").
 - [ ] No verse citations inside the story text. The reference shows only in the bottom-left meta ("DAY 4 · LUKE 1:24–25"). Keep each line's verse as a comment beside it in `scene.js` (Caleb, 30 Nov 2026).
 - [ ] Keep to the Gospel text (Luke 1–2, Matthew 1–2) and stay respectful. Show what the verses describe and nothing more: no invented events, no comedy, nothing cartoonish. A long verse may be shortened with "…" (Day 2 does), never reworded.
 - [ ] Quote only verses within the day's reference. The story box pages a long line by itself.
@@ -252,7 +252,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
   - "And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour." (1:46–47)
   - "For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed." (1:48)
   - "For he that is mighty hath done to me great things; and holy is his name. And his mercy is on them that fear him from generation to generation." (1:49–50)
-  - "He hath shewed strength with his arm; he hath scattered the proud in the imagination of their hearts." (1:51)
+  - "He hath showed strength with his arm; he hath scattered the proud in the imagination of their hearts." (1:51)
   - "He hath put down the mighty from their seats, and exalted them of low degree. He hath filled the hungry with good things; and the rich he hath sent empty away." (1:52–53)
   - "He hath holpen his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever." (1:54–55)
 - **Space:** the flat roof of Elizabeth's house, the same footprint as Day 4 (`[-5.5, -3.8, 5.5, 3.8]`), plastered and beaten flat (`base: 'flat'`, a pale clay colour). A low parapet all round (plaster `wall`s about .8 high, the back ones low too, so the sky shows over them). The ladder's top at the front corner (a dark hatch and the ladder's rails, built from `box`es). On the roof: figs drying on a mat (a `mat` and a `basket` filled with a fig colour), a water jar, a lamp on the parapet.
@@ -291,7 +291,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-13"></a>
 ### Day 13 · John is born · Luke 1:57–58
 **Planned** · copy `ELIZABETH_HOUSE`
-- **Text:** "Now Elizabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had shewed great mercy upon her; and they rejoiced with her." (1:58)
+- **Text:** "Now Elizabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had showed great mercy upon her; and they rejoiced with her." (1:58)
 - **Space:** Elizabeth's house, with the inner room at its heart: the bed, and the child swaddled beside her.
 - **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
 - **Characters:** a neighbour (player), come from the next house. Elizabeth (`person`, `pose: 'kneel'`) by the bed with the child; a few neighbours and cousins standing in the main room, unlabelled.
