@@ -192,7 +192,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Continuity:** Day 8 starts where this ends: evening, Mary holding the lamp.
 
 <a id="day-8"></a>
-### Day 8 · The handmaid of the Lord · Luke 1:38
+### Day 8 · The Lord’s servant · Luke 1:38
 **Built and live** · `scenes/handmaid` · copied from `scenes/gabriel-nazareth`
 - **Space:** Mary's house as on Day 5, room and courtyard both (`rooms: [MARY_HOUSE.room, MARY_HOUSE.courtyard]`), so the angel can leave the way he came.
 - **Time and light:** evening going into night, after Day 7: dusk ambient `[.4, .4, .56]`, the window deep blue-violet (`sky: '#7c74a0'`) with a weak evening `sun`, the oven's embers low (strength .4), `stars: 3`. Gabriel's light standing in the room by the back wall (`[-.9, -2.5]`), labelled "Gabriel".

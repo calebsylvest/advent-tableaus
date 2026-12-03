@@ -1,8 +1,8 @@
-// Day 8 · The handmaid of the Lord · Luke 1:38 (Berean Standard Bible).
+// Day 8 · The Lord’s servant · Luke 1:38 (Berean Standard Bible). Retitled from "The handmaid of the Lord" (Caleb, 2026-12-03); the folder keeps its name.
 // Mary's house in Nazareth, as on Days 5–7, now in the evening going into night, after Day 7: the window deep
 // blue-violet, the oven's embers low, a few stars over the courtyard. The angel, seen only as light, still stands in
 // the room by the back wall. You are Mary, holding the lit lamp from the niche. Set the lamp back in its place: she
-// turns to him and answers, Behold the handmaid of the Lord. Then the light goes out the way it came: through the
+// turns to him and answers, I am the Lord’s servant. Then the light goes out the way it came: through the
 // doorway, across the courtyard past the oven, and out at the gateway, where it fades. The room is left lit by her
 // lamp. Nothing is shown beyond what the text describes. The house is copied from Day 5 (scenes/gabriel-nazareth)
 // so each day stands on its own.
@@ -64,7 +64,7 @@ const REACH = [-4.2, -.95];       // the spot before the niche, where she sets i
 const WAY = curve([STAND, [.15, -1.6], [1, -.7], [1.9, .4], [3.7, 1.1], [4.1, -1], [3.1, -3.2]], 16);
 
 window.TABLEAU = {
-  title: 'The handmaid of the Lord',
+  title: 'The Lord’s servant',
   alt: 'A village house in Nazareth in the evening, going into night, of rough fieldstone with an earth floor, and its courtyard with the oven’s embers low and a few stars above. A young woman in a blue head cloth sets a lit lamp back in its niche in the wall and turns to a tall soft light standing in the room; then the light goes out through the doorway, across the courtyard and out at the gateway, and the room is left lit by her lamp.',
   view: { originY: 2 },
   page: { bg: '#14141c', ink: '#ece4d2', muted: '#9a93a0' },

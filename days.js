@@ -14,7 +14,7 @@ window.ADVENT = {
     { day: 5, scene: 'gabriel-nazareth', title: 'Gabriel comes to Nazareth', ref: 'Luke 1:26–29' },
     { day: 6, scene: 'name-jesus', title: 'The name Jesus', ref: 'Luke 1:30–33' },
     { day: 7, scene: 'marys-question', title: 'Mary’s question', ref: 'Luke 1:34–37' },
-    { day: 8, scene: 'handmaid', title: 'The handmaid of the Lord', ref: 'Luke 1:38' },
+    { day: 8, scene: 'handmaid', title: 'The Lord’s servant', ref: 'Luke 1:38' },
     { day: 9, scene: 'hill-country', title: 'Into the hill country', ref: 'Luke 1:39–40' },
     { day: 10, scene: 'elizabeths-greeting', title: 'Elizabeth’s greeting', ref: 'Luke 1:41–45' },
     { day: 11, scene: 'marys-song', title: 'Mary’s song', ref: 'Luke 1:46–55' },
