@@ -1,10 +1,10 @@
-// Day 25 · The manger · Luke 2:7, 16 (King James Version).
+// Day 25 · The manger · Luke 2:7, 16 (Berean Standard Bible).
 // A plain stable by lamplight: the manger with the child, Mary and Joseph, an ox, a donkey, a few sheep.
 // You are one of the shepherds, come in from the field. Walk up to the manger, or tap it: you go round to its end,
 // kneel, the light warms, and the caption gives the verses.
 const VERSES = {
-  found: 'And they came with haste, and found Mary, and Joseph, and the babe lying in a manger.', // Luke 2:16
-  laid: 'And she brought forth her firstborn son, and wrapped him in swaddling clothes, and laid him in a manger; because there was no room for them in the inn.', // Luke 2:7
+  found: 'So they hurried off and found Mary and Joseph and the Baby, who was lying in the manger.', // Luke 2:16
+  laid: 'And she gave birth to her firstborn, a Son. She wrapped Him in swaddling cloths and laid Him in a manger, because there was no room for them in the inn.', // Luke 2:7
 };
 const MANGER = [-2.6, -2.6];
 const KNEEL = [-.35, -3.75]; // beside the manger's end, where he kneels: to the right of Mary, clear of her and the manger

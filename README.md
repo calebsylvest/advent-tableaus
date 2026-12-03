@@ -69,7 +69,7 @@ Read [SCENES.md](SCENES.md) before building or editing a scene. It holds the rul
 **Tracking:** each day, its revisions and the to-do list are [GitHub issues](https://github.com/calebsylvest/advent-tableaus/issues): one issue per day (label `day`), with to-dos under `todo`, `backlog` and `on-hold`.
 
 ## Scripture
-Quotations are from the King James Version, which is in the public domain; each scene shows its day's reference under the picture. The scenes show only what the text describes.
+Quotations are from the Berean Standard Bible (BSB), which is in the public domain (the verses quoted are kept in `data/bsb-luke-matthew.json`, with their source); each scene shows its day's reference under the picture. The scenes show only what the text describes.
 
 ## Credits and license
 By Caleb Sylvest, under the MIT License (see [LICENSE](LICENSE)).

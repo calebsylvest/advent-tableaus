@@ -1,15 +1,15 @@
-// Day 4 · Elizabeth hides herself · Luke 1:24–25 (King James Version).
+// Day 4 · Elizabeth hides herself · Luke 1:24–25 (Berean Standard Bible).
 // Elizabeth's house in the hill country of Judea, late in the afternoon: a priest's family home of two rooms, with
 // whitewashed plaster walls and a stone floor. The main room holds a loom by the window, a low table set with bowls
 // and bread, a lamp on its stand, and the storage jars in the corner; a shut wooden door. Through a doorway in a low
 // partition is the small inner room: a low bed, a lamp in a niche in the wall, and a mat under a high window. You are
 // Elizabeth. Walk through into the inner room and onto the mat: she kneels, the light in the main room fades, the
 // lamp in the niche warms, and the story gives her words. Two rooms rather than one big square: the withdrawing,
-// out of the household's day into the quiet room, is what "hid herself" looks like here. Nothing is shown beyond
+// out of the household's day into the quiet room, is what "remained in seclusion" looks like here. Nothing is shown beyond
 // what the text describes. The house is written to be copied by later days at her house (Days 9–15).
 const VERSES = {
-  hid: 'And after those days his wife Elizabeth conceived, and hid herself five months, saying,', // Luke 1:24
-  dealt: 'Thus hath the Lord dealt with me in the days wherein he looked on me, to take away my reproach among men.', // Luke 1:25
+  hid: 'After these days, his wife Elizabeth became pregnant and for five months remained in seclusion. She declared,', // Luke 1:24
+  dealt: '“The Lord has done this for me. In these days He has shown me favor and taken away my disgrace among the people.”', // Luke 1:25
 };
 
 // ---- Elizabeth's house (x -5.5..5.5, y -3.8..3.8; the inner room is the back-left corner, x < -1.5, y < .4) ----

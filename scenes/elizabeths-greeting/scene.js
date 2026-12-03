@@ -1,17 +1,17 @@
-// Day 10 · Elizabeth's greeting · Luke 1:41–45 (King James Version).
+// Day 10 · Elizabeth's greeting · Luke 1:41–45 (Berean Standard Bible).
 // Elizabeth's house in the hill country of Day 4, the same two rooms, in the morning: the outer door stands open with
 // the day in it, because Mary has just come in, and she stands inside it. You are Elizabeth, at her loom. Go to meet
 // Mary: Elizabeth stops a step before her and faces her, and the story gives her words. When the page with "filled
-// with the Holy Ghost" is on screen, a warm-white light comes up on her; when she speaks out with a loud voice, she
+// with the Holy Spirit" is on screen, a warm-white light comes up on her; when she speaks out with a loud voice, she
 // raises her arms, and lowers them with her question. On her blessing the light eases to a glow. There is no angel
 // here, so no angel's sound. Nothing is shown beyond what the text describes. The house is copied from
 // scenes/elizabeth-hides (ELIZABETH_HOUSE), with the door open and the lamps out.
 const VERSES = {
-  filled: 'And it came to pass, that, when Elizabeth heard the salutation of Mary, the babe leaped in her womb; and Elizabeth was filled with the Holy Ghost:', // Luke 1:41
-  loud: 'And she spake out with a loud voice, and said, Blessed art thou among women, and blessed is the fruit of thy womb.', // Luke 1:42
-  whence: 'And whence is this to me, that the mother of my Lord should come to me?', // Luke 1:43
-  lo: 'For, lo, as soon as the voice of thy salutation sounded in mine ears, the babe leaped in my womb for joy.', // Luke 1:44
-  believed: 'And blessed is she that believed: for there shall be a performance of those things which were told her from the Lord.', // Luke 1:45
+  filled: 'When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.', // Luke 1:41
+  loud: 'In a loud voice she exclaimed, “Blessed are you among women, and blessed is the fruit of your womb!', // Luke 1:42
+  whence: 'And why am I so honored, that the mother of my Lord should come to me?', // Luke 1:43
+  lo: 'For as soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy.', // Luke 1:44
+  believed: 'Blessed is she who has believed that the Lord’s word to her will be fulfilled.”', // Luke 1:45
 };
 
 // ---- Elizabeth's house (x -5.5..5.5, y -3.8..3.8; the inner room is the back-left corner, x < -1.5, y < .4) ----
@@ -83,7 +83,7 @@ window.TABLEAU = {
     ambient: ELIZABETH_HOUSE.ambient,
     sun: { ...ELIZABETH_HOUSE.sun, sky: '#cfdce8' },
     lights: [
-      // the light that comes upon Elizabeth when she is filled with the Holy Ghost: off until that page
+      // the light that comes upon Elizabeth when she is filled with the Holy Spirit: off until that page
       { id: 'filled', at: GLOW, color: [1.12, 1.02, .82], radius: 2.4, strength: 1.15, on: 0 },
     ],
   },
@@ -119,9 +119,9 @@ window.TABLEAU = {
     // the light stays on her
     GLOW[0] = p.x; GLOW[1] = p.y;
     if (!s.settled) return;
-    // "filled with the Holy Ghost": the light comes upon her with the page that says it, not before (Caleb, 30 Nov 2026)
-    if (!s.filled && showing(VERSES.filled) && onPage('Holy Ghost')) { s.filled = t.time; t.light('filled', 1, 2); t.sound('warm'); }
-    // "she spake out with a loud voice": she raises her arms; with her question she lowers them
+    // "filled with the Holy Spirit": the light comes upon her with the page that says it, not before (Caleb, 30 Nov 2026)
+    if (!s.filled && showing(VERSES.filled) && onPage('Holy Spirit')) { s.filled = t.time; t.light('filled', 1, 2); t.sound('warm'); }
+    // "In a loud voice she exclaimed": she raises her arms; with her question she lowers them
     if (!s.raised && showing(VERSES.loud)) { s.raised = t.time; t.pose('beckon'); }
     if (s.raised && !s.lowered && (showing(VERSES.whence) || showing(VERSES.lo) || showing(VERSES.believed))) {
       s.lowered = t.time;

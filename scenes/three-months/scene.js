@@ -1,15 +1,15 @@
-// Day 12 · Three months together · Luke 1:56 (King James Version).
+// Day 12 · Three months together · Luke 1:56 (Berean Standard Bible).
 // Elizabeth's house in the hill country of Day 4, both rooms, the outer door open as on Day 10, in the morning.
 // Elizabeth stands at her loom; the basket of wool with its spindle is beside it. You are Mary. Sit down to spin
-// beside her: Mary kneels at the basket and works, and while "And Mary abode with her about three months," is on
+// beside her: Mary kneels at the basket and works, and while "Mary stayed with Elizabeth for about three months" is on
 // screen the days pass, day to night and back three times, slowly (the window's daylight down and the niche lamp up,
-// then back). With "and returned to her own house." she rises and turns to the open door, and the light in the
+// then back). With "and then returned home." she rises and turns to the open door, and the light in the
 // doorway brightens. She can walk out to it; nothing else fires. Under reduced motion the light doesn't cycle: one
 // slow fade to evening and back. Nothing is shown beyond what the text describes. The house is copied from
 // scenes/elizabeth-hides (ELIZABETH_HOUSE), with the door open as on Day 10 and the basket moved beside the loom.
 const VERSES = {
-  abode: 'And Mary abode with her about three months,', // Luke 1:56
-  returned: 'and returned to her own house.', // Luke 1:56
+  abode: 'Mary stayed with Elizabeth for about three months', // Luke 1:56
+  returned: 'and then returned home.', // Luke 1:56
 };
 
 // ---- Elizabeth's house (x -5.5..5.5, y -3.8..3.8; the inner room is the back-left corner, x < -1.5, y < .4) ----
@@ -141,7 +141,7 @@ window.TABLEAU = {
         t.say(VERSES.returned, Infinity);
       }
     }
-    // "and returned to her own house": she rises and turns to the open door, and the doorway brightens
+    // "and then returned home": she rises and turns to the open door, and the doorway brightens
     if (s.passed && !s.rose && showing(VERSES.returned)) {
       s.rose = t.time;
       if (p.pose === 'work') t.pose(null);

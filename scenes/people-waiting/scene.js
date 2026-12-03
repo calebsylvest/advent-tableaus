@@ -1,4 +1,4 @@
-// Day 3 · The people waiting outside · Luke 1:21–23 (King James Version).
+// Day 3 · The people waiting outside · Luke 1:21–23 (Berean Standard Bible).
 // The court before the temple by day: open to the sky on the left, with the wall and the doorway of the holy place
 // behind its steps on the right, lamps on posts, daylight coming down, and the people standing in the court,
 // waiting. You are Zechariah, come out of the doorway. Walk down to the spot before the people: the light gathers on
@@ -6,9 +6,9 @@
 // it, the dots coming one by one, and the people murmur among themselves. Nothing is shown beyond what the text
 // describes.
 const VERSES = {
-  waited: 'And the people waited for Zechariah, and marvelled that he tarried so long in the temple.', // Luke 1:21
-  speechless: 'And when he came out, he could not speak unto them: and they perceived that he had seen a vision in the temple: for he beckoned unto them, and remained speechless.', // Luke 1:22
-  departed: 'And it came to pass, that, as soon as the days of his ministration were accomplished, he departed to his own house.', // Luke 1:23
+  waited: 'Meanwhile, the people were waiting for Zechariah and wondering why he took so long in the temple.', // Luke 1:21
+  speechless: 'When he came out and was unable to speak to them, they realized he had seen a vision in the temple. He kept making signs to them but remained unable to speak.', // Luke 1:22
+  departed: 'And when the days of his service were complete, he returned home.', // Luke 1:23
 };
 const GOLD = '#c29a42', STONE = '#b8ab92', DOOR = 1.3; // the doorway spans -DOOR..DOOR on the back wall
 // the people stand to the left of centre, toward the open side of the court
@@ -83,7 +83,7 @@ window.TABLEAU = {
     const s = t.state, p = t.player;
     if (s.met && !s.settled) {
       // he steps onto the spot (a key still held when he arrived only delays it), stops, turns to the people, and
-      // raises his arms to them: "he beckoned unto them" (Luke 1:22)
+      // raises his arms to them: "He kept making signs to them" (Luke 1:22)
       if (Math.hypot(p.x - MEET[0], p.y - MEET[1]) < .06 || t.time - s.met > 3) {
         s.settled = true;
         t.hold(2);

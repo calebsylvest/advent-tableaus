@@ -1,14 +1,14 @@
-// Day 6 · The name Jesus · Luke 1:30–33 (King James Version).
+// Day 6 · The name Jesus · Luke 1:30–33 (Berean Standard Bible).
 // Mary's house in Nazareth, as on Day 5, framed closer: the room itself at midday, the sun high, falling steep through
 // the small window onto the earth floor. The angel, seen only as light, stands in that light by the back wall. You
-// are Mary. "Fear not, Mary": go to the mat before him and kneel. As he speaks the name, the name shows for a moment
+// are Mary. "Do not be afraid, Mary": go to the mat before him and kneel. As he speaks the name, the name shows for a moment
 // in light above him; the light grows warmer as he speaks of the kingdom without end. Nothing is shown beyond what
 // the text describes. The house is copied from Day 5 (scenes/gabriel-nazareth) so each day stands on its own.
 const VERSES = {
-  fear: 'And the angel said unto her, Fear not, Mary: for thou hast found favour with God.', // Luke 1:30
-  jesus: 'And, behold, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name JESUS.', // Luke 1:31
-  great: 'He shall be great, and shall be called the Son of the Highest: and the Lord God shall give unto him the throne of his father David:', // Luke 1:32
-  reign: 'And he shall reign over the house of Jacob for ever; and of his kingdom there shall be no end.', // Luke 1:33
+  fear: 'So the angel told her, “Do not be afraid, Mary, for you have found favor with God.', // Luke 1:30
+  jesus: 'Behold, you will conceive and give birth to a son, and you are to give Him the name Jesus.', // Luke 1:31
+  great: 'He will be great and will be called the Son of the Most High. The Lord God will give Him the throne of His father David,', // Luke 1:32
+  reign: 'and He will reign over the house of Jacob forever. His kingdom will never end!”', // Luke 1:33
 };
 
 // ---- Mary's house in Nazareth (the same in Days 5–7): the room x -5..1, y -3.5..2; the courtyard x 1..6.5 ----
@@ -100,7 +100,7 @@ window.TABLEAU = {
     }
     // as he gives the name, it shows in light above him, and the light brightens: once the page with the name is on
     // screen, not before (Caleb, 30 Nov 2026)
-    if (s.knelt && !s.named && showing(VERSES.jesus) && onPage('JESUS')) { s.named = t.time; t.light('angel', 1.25, 1.5); t.sound('angel', { variant: 'chimes' }); }
+    if (s.knelt && !s.named && showing(VERSES.jesus) && onPage('Jesus')) { s.named = t.time; t.light('angel', 1.25, 1.5); t.sound('angel', { variant: 'chimes' }); }
     if (s.named && !s.namedEnd && !showing(VERSES.jesus)) s.namedEnd = t.time;
     if (s.named) {
       nameInLight.show(t, t.time - s.named, s.namedEnd ? s.namedEnd - s.named : Infinity);

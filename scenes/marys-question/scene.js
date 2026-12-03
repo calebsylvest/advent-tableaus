@@ -1,4 +1,4 @@
-// Day 7 · Mary’s question · Luke 1:34–37 (King James Version).
+// Day 7 · Mary’s question · Luke 1:34–37 (Berean Standard Bible).
 // Mary's house in Nazareth, as on Days 5 and 6, now towards evening: only the room, the window gone pale, the lamp
 // burning in its niche. The angel, seen only as light, stands in the room. You are Mary. Go and take up the lamp:
 // she lifts it and turns to him, and asks how this shall be; a small "?" over her marks her question. He answers
@@ -6,10 +6,10 @@
 // is shown beyond what the text describes. The house is copied from Day 5 (scenes/gabriel-nazareth) so each day
 // stands on its own.
 const VERSES = {
-  how: 'Then said Mary unto the angel, How shall this be, seeing I know not a man?', // Luke 1:34
-  overshadow: 'And the angel answered and said unto her, The Holy Ghost shall come upon thee, and the power of the Highest shall overshadow thee: therefore also that holy thing which shall be born of thee shall be called the Son of God.', // Luke 1:35
-  elizabeth: 'And, behold, thy cousin Elizabeth, she hath also conceived a son in her old age: and this is the sixth month with her, who was called barren.', // Luke 1:36
-  nothing: 'For with God nothing shall be impossible.', // Luke 1:37
+  how: '“How can this be,” Mary asked the angel, “since I am a virgin?”', // Luke 1:34
+  overshadow: 'The angel replied, “The Holy Spirit will come upon you, and the power of the Most High will overshadow you. So the Holy One to be born will be called the Son of God.', // Luke 1:35
+  elizabeth: 'Look, even Elizabeth your relative has conceived a son in her old age, and she who was called barren is in her sixth month.', // Luke 1:36
+  nothing: 'For no word from God will ever fail.”', // Luke 1:37
 };
 
 // ---- Mary's house in Nazareth (the same in Days 5–7): the room x -5..1, y -3.5..2; the courtyard x 1..6.5 ----
@@ -66,7 +66,7 @@ window.TABLEAU = {
       { id: 'lamp', at: LAMP, color: [1.2, .84, .5], radius: 3.4, strength: 1.05, flicker: .08 },
       { id: 'angel', at: [ANGEL[0], ANGEL[1], 1.1], color: [1.1, 1, .78], radius: 5, strength: .9, show: { w: .9, h: 2.4, core: 2.1 },
         label: 'Gabriel', labelReach: 1.6 },
-      // "the power of the Highest shall overshadow thee" (Luke 1:35): a light over the whole room, far greater than her
+      // "the power of the Most High will overshadow you" (Luke 1:35): a light over the whole room, far greater than her
       // lamp; off at first
       { id: 'overshadow', at: [-2.2, -1, 3.4], color: [1, .94, .76], radius: 10, strength: 1.5, on: 0 },
     ],

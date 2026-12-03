@@ -1,13 +1,13 @@
-// Day 1 · Zechariah in the temple · Luke 1:8–13 (King James Version).
+// Day 1 · Zechariah in the temple · Luke 1:8–13 (Berean Standard Bible).
 // The holy place, overlaid with gold and carved with cherubim, palm trees and open flowers (1 Kings 6:29–30):
 // steps rise in the back corner to the veil, the golden altar of incense stands before them, the lampstand is by
 // the left wall and the table of showbread to the front. You are Zechariah, a priest in white linen. Burn the
 // incense at the altar; a light stands at its right side, and the caption gives the angel's words. Nothing is
 // shown beyond what the text describes.
 const VERSES = {
-  lot: 'According to the custom of the priest’s office, his lot was to burn incense when he went into the temple of the Lord.', // Luke 1:9
-  appeared: 'And there appeared unto him an angel of the Lord standing on the right side of the altar of incense.', // Luke 1:11
-  fear: 'Fear not, Zechariah: for thy prayer is heard; and thy wife Elizabeth shall bear thee a son, and thou shalt call his name John.', // Luke 1:13
+  lot: 'One day while Zechariah’s division was on duty and he was serving as priest before God, he was chosen by lot, according to the custom of the priesthood, to enter the temple of the Lord and burn incense.', // Luke 1:8–9
+  appeared: 'Just then an angel of the Lord appeared to Zechariah, standing at the right side of the altar of incense.', // Luke 1:11
+  fear: '“Do not be afraid, Zechariah, because your prayer has been heard. Your wife Elizabeth will bear you a son, and you are to give him the name John.”', // Luke 1:13
 };
 // the stairs and the veil at their top are centred on the back wall; the altar stands on the same axis in front
 const STAIRS = { x0: -2.6, x1: 2.6, front: -4.85, top: 1.4 }, VEIL = 2.05; // the veil spans -VEIL..VEIL

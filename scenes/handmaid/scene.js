@@ -1,4 +1,4 @@
-// Day 8 · The handmaid of the Lord · Luke 1:38 (King James Version).
+// Day 8 · The handmaid of the Lord · Luke 1:38 (Berean Standard Bible).
 // Mary's house in Nazareth, as on Days 5–7, now in the evening going into night, after Day 7: the window deep
 // blue-violet, the oven's embers low, a few stars over the courtyard. The angel, seen only as light, still stands in
 // the room by the back wall. You are Mary, holding the lit lamp from the niche. Set the lamp back in its place: she
@@ -7,8 +7,8 @@
 // lamp. Nothing is shown beyond what the text describes. The house is copied from Day 5 (scenes/gabriel-nazareth)
 // so each day stands on its own.
 const VERSES = {
-  handmaid: 'And Mary said, Behold the handmaid of the Lord; be it unto me according to thy word.', // Luke 1:38
-  departed: 'And the angel departed from her.', // Luke 1:38
+  handmaid: '“I am the Lord’s servant,” Mary answered. “May it happen to me according to your word.”', // Luke 1:38
+  departed: 'Then the angel left her.', // Luke 1:38
 };
 
 // ---- Mary's house in Nazareth (the same in Days 5–8): the room x -5..1, y -3.5..2; the courtyard x 1..6.5 ----
@@ -141,7 +141,7 @@ window.TABLEAU = {
       t.say(VERSES.handmaid, 1);
       t.say(VERSES.departed, Infinity);
     }
-    // when "And the angel departed from her." is on screen, not before, his light goes out the way he came
+    // when "Then the angel left her." is on screen, not before, his light goes out the way he came
     if (s.answered && !s.departing && showing(VERSES.departed)) s.departing = t.time;
     if (s.departing) {
       const k = Math.min(1, (t.time - s.departing) / 8), at = along(WAY, k * k * (3 - 2 * k));

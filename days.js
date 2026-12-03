@@ -5,7 +5,7 @@
 window.ADVENT = {
   year: 2026,      // door N opens on N December of this year, at midnight in the viewer's time zone
   preview: false,  // true opens every door, for building; or add ?preview=1 to the address
-  translation: 'King James Version',
+  translation: 'Berean Standard Bible',
   days: [
     { day: 1, scene: 'zechariah-temple', title: 'Zechariah in the temple', ref: 'Luke 1:8–13' },
     { day: 2, scene: 'zechariah-question', title: 'Zechariah’s question', ref: 'Luke 1:14–20' },

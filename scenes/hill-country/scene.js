@@ -1,4 +1,4 @@
-// Day 9 · Into the hill country · Luke 1:39–40 (King James Version).
+// Day 9 · Into the hill country · Luke 1:39–40 (Berean Standard Bible).
 // No room today: the last stretch of a path up through the hill country of Judea, by day, to the door of Zechariah's
 // house. The floor is the path itself, stepping up from the front right to the back left, pale limestone earth worn
 // to stone up the middle, with small terraces either side held by low dry-stone walls, olive trees on them. At the top
@@ -8,8 +8,8 @@
 // across the threshold onto her. Elizabeth is within, so no one else is seen. Nothing is shown beyond what the text
 // describes. The plaster and wood are Day 4's (scenes/elizabeth-hides).
 const VERSES = {
-  arose: 'And Mary arose in those days, and went into the hill country with haste, into a city of Juda;', // Luke 1:39
-  entered: 'And entered into the house of Zechariah, and saluted Elizabeth.', // Luke 1:40
+  arose: 'In those days Mary got ready and hurried to a town in the hill country of Judah,', // Luke 1:39
+  entered: 'where she entered the home of Zechariah and greeted Elizabeth.', // Luke 1:40
 };
 
 // ---- the path, from the front right (x 6.6) up to the house at the back left (x -6.2) ----
@@ -121,7 +121,7 @@ window.TABLEAU = {
         t.face(WALL_X - 1, MEET[1]);
       } else t.walkTo(MEET[0], MEET[1]);
     }
-    // "and saluted Elizabeth": once that line is on screen and she stands at the door, the bubble over her and the
+    // "and greeted Elizabeth": once that line is on screen and she stands at the door, the bubble over her and the
     // light within coming up across the threshold
     if (s.settled && !s.greeting && showing(VERSES.entered)) {
       s.greeting = t.time;

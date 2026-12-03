@@ -1,17 +1,17 @@
-// Day 2 · Zechariah’s question · Luke 1:14–20 (King James Version).
+// Day 2 · Zechariah’s question · Luke 1:14–20 (Berean Standard Bible).
 // The same holy place as Day 1, a moment later: the incense burns on the golden altar and the angel stands as light
 // at its right side. You are Zechariah, standing at the altar. Walk to the spot before the light: the angel tells of the son
-// to come, Zechariah asks how he shall know it, and Gabriel answers that he shall be dumb until it comes to pass.
+// to come, Zechariah asks how he shall know it, and Gabriel answers that he will be silent until it comes to pass.
 // A small "…" over Zechariah marks his silence. The room is copied from Day 1 (scenes/zechariah-temple) so each
 // day stands on its own. Nothing is shown beyond what the text describes.
 const VERSES = {
-  joy: 'And thou shalt have joy and gladness; and many shall rejoice at his birth.', // Luke 1:14
-  great: 'For he shall be great in the sight of the Lord, … and he shall be filled with the Holy Ghost, even from his mother’s womb.', // Luke 1:15, abridged
-  turn: 'And many of the children of Israel shall he turn to the Lord their God.', // Luke 1:16
-  elias: 'And he shall go before him in the spirit and power of Elias, … to make ready a people prepared for the Lord.', // Luke 1:17, abridged
-  question: 'And Zechariah said unto the angel, Whereby shall I know this? for I am an old man, and my wife well stricken in years.', // Luke 1:18
-  gabriel: 'And the angel answering said unto him, I am Gabriel, that stand in the presence of God; and am sent to speak unto thee, and to show thee these glad tidings.', // Luke 1:19
-  dumb: 'And, behold, thou shalt be dumb, and not able to speak, until the day that these things shall be performed, because thou believest not my words, which shall be fulfilled in their season.', // Luke 1:20
+  joy: '“He will be a joy and delight to you, and many will rejoice at his birth,', // Luke 1:14
+  great: 'for he will be great in the sight of the Lord. … and he will be filled with the Holy Spirit even from his mother’s womb.', // Luke 1:15, abridged
+  turn: 'Many of the sons of Israel he will turn back to the Lord their God.', // Luke 1:16
+  elias: 'And he will go on before the Lord in the spirit and power of Elijah, … to make ready a people prepared for the Lord.”', // Luke 1:17, abridged
+  question: '“How can I be sure of this?” Zechariah asked the angel. “I am an old man, and my wife is well along in years.”', // Luke 1:18
+  gabriel: '“I am Gabriel,” replied the angel. “I stand in the presence of God, and I have been sent to speak to you and to bring you this good news.', // Luke 1:19
+  dumb: 'And now you will be silent and unable to speak until the day this comes to pass, because you did not believe my words, which will be fulfilled at their proper time.”', // Luke 1:20
 };
 // the room, as on Day 1: stairs and veil centred on the back wall, the altar on the same axis in front
 const STAIRS = { x0: -2.6, x1: 2.6, front: -4.85, top: 1.4 }, VEIL = 2.05;

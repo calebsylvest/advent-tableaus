@@ -1,17 +1,17 @@
-// Day 24 · The shepherds · Luke 2:8–14 (King James Version).
+// Day 24 · The shepherds · Luke 2:8–14 (Berean Standard Bible).
 // A hillside at night: sheep, two shepherds by a fire, an olive tree, a low stone fold. You are a shepherd too.
 // Walk to the middle of the field (or tap the sky, and you walk there): the angel of the Lord comes upon them, a
 // light of a man's height standing near, and the glory of the Lord shines round about; the shepherd kneels, sore
 // afraid. The angel speaks, and when the page with the heavenly host is on screen a soft light opens high in the
 // sky and the caption gives their song. Light only: no figure is drawn.
 const VERSES = {
-  watch: 'And there were in the same country shepherds abiding in the field, keeping watch over their flock by night.', // Luke 2:8
-  glory: 'And, lo, the angel of the Lord came upon them, and the glory of the Lord shone round about them: and they were sore afraid.', // Luke 2:9
-  fear: 'And the angel said unto them, Fear not: for, behold, I bring you good tidings of great joy, which shall be to all people.', // Luke 2:10
-  born: 'For unto you is born this day in the city of David a Saviour, which is Christ the Lord.', // Luke 2:11
-  sign: 'And this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger.', // Luke 2:12
-  host: 'And suddenly there was with the angel a multitude of the heavenly host praising God, and saying,', // Luke 2:13
-  song: 'Glory to God in the highest, and on earth peace, good will toward men.', // Luke 2:14
+  watch: 'And there were shepherds residing in the fields nearby, keeping watch over their flocks by night.', // Luke 2:8
+  glory: 'Just then an angel of the Lord stood before them, and the glory of the Lord shone around them, and they were terrified.', // Luke 2:9
+  fear: 'But the angel said to them, “Do not be afraid! For behold, I bring you good news of great joy that will be for all the people:', // Luke 2:10
+  born: 'Today in the city of David a Savior has been born to you. He is Christ the Lord!', // Luke 2:11
+  sign: 'And this will be a sign to you: You will find a baby wrapped in swaddling cloths and lying in a manger.”', // Luke 2:12
+  host: 'And suddenly there appeared with the angel a great multitude of the heavenly host, praising God and saying:', // Luke 2:13
+  song: '“Glory to God in the highest, and on earth peace to men on whom His favor rests!”', // Luke 2:14
 };
 const MIDDLE = [0, 0];       // the middle of the field: the guide arrow's tip is on it, and its zone is small
 const ANGEL = [-3.1, .5];  // where the angel stands, clear of the shepherd, the fire and the sheep

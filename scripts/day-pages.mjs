@@ -43,7 +43,7 @@ export const shareImage = d => {
 // the title, description, canonical address and share tags, the same on the day's page and its old address
 const head = d => {
   const title = 'Day ' + d.day + ' · ' + d.title + ' · Advent Tableau';
-  const desc = d.title + ' · ' + d.ref + ' (King James Version)';
+  const desc = d.title + ' · ' + d.ref + ' (Berean Standard Bible)';
   const url = SITE + 'day-' + d.day + '/';
   const img = shareImage(d);
   return [

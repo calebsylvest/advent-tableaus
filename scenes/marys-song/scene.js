@@ -1,4 +1,4 @@
-// Day 11 · Mary's song · Luke 1:46–55 (King James Version).
+// Day 11 · Mary's song · Luke 1:46–55 (Berean Standard Bible).
 // The flat roof of Elizabeth's house in the hill country, the evening after Day 10, the sun just down: the roof
 // plastered and beaten flat on the house's own footprint (Day 4's), a low plaster parapet all round, the top of the
 // ladder coming up through a hatch at the front corner, figs drying on a mat, a water jar, a small lamp on the
@@ -8,12 +8,12 @@
 // goes from dusk into night as she speaks it; on the last line she lowers her arms. Her words are the moment: no
 // sound for it, and no music. Nothing is shown beyond what the text describes.
 const VERSES = [
-  'And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour.', // Luke 1:46–47
-  'For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed.', // Luke 1:48
-  'For he that is mighty hath done to me great things; and holy is his name. And his mercy is on them that fear him from generation to generation.', // Luke 1:49–50
-  'He hath showed strength with his arm; he hath scattered the proud in the imagination of their hearts.', // Luke 1:51
-  'He hath put down the mighty from their seats, and exalted them of low degree. He hath filled the hungry with good things; and the rich he hath sent empty away.', // Luke 1:52–53
-  'He hath holpen his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever.', // Luke 1:54–55
+  'Then Mary said: “My soul magnifies the Lord, and my spirit rejoices in God my Savior!', // Luke 1:46–47
+  'For He has looked with favor on the humble state of His servant. From now on all generations will call me blessed.', // Luke 1:48
+  'For the Mighty One has done great things for me. Holy is His name. His mercy extends to those who fear Him, from generation to generation.', // Luke 1:49–50
+  'He has performed mighty deeds with His arm; He has scattered those who are proud in the thoughts of their hearts.', // Luke 1:51
+  'He has brought down rulers from their thrones, but has exalted the humble. He has filled the hungry with good things, but has sent the rich away empty.', // Luke 1:52–53
+  'He has helped His servant Israel, remembering to be merciful, as He promised to our fathers, to Abraham and his descendants forever.”', // Luke 1:54–55
 ];
 
 // ---- the roof of Elizabeth's house: Day 4's footprint (x -5.5..5.5, y -3.8..3.8), her plaster ----

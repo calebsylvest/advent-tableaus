@@ -13,11 +13,12 @@
 - [ ] Every link to a day, and its share tags and canonical address, use `day-N/`, never `scenes/<id>/`. Every path in a page is relative, so it works on GitHub Pages and through calebsylvest.com.
 
 ### Text
-- [ ] King James Version only, quoted word for word from the public-domain text. Check each line against a KJV before it goes in. No other translation, no paraphrase.
-- [ ] One exception: quote the KJV word for word, except the modern spellings **Zechariah**, **Elizabeth** and **show**/**showed** (Caleb, 2026-12-01 and 2026-12-03). The names in every form, possessives too (the KJV has "Zacharias" and "Elisabeth"); show in every form (the KJV has "shew", "shewed", "shewing", "sheweth"). Every other word stays exactly KJV (Caleb, 1 Dec 2026: "i prefer the modern spellings for the names"; 3 Dec 2026: "modernize it to show").
+- [ ] Berean Standard Bible (BSB) only, quoted word for word from the public-domain text (Caleb, 3 Dec 2026, through the Chief: "okay. us BSB", replacing the KJV). Luke 1–2 and Matthew 1–2 are in `data/bsb-luke-matthew.json`, verse by verse, with their source: take each line from there. Verse text only: no BSB section headings, footnotes or cross-references. No other translation, no paraphrase.
+- [ ] Keep the spellings **Zechariah** and **Elizabeth**, in every form, possessives too, and **show/showed** (never "shew"): the BSB already has them (Caleb, 1 Dec 2026: "i prefer the modern spellings for the names"; 3 Dec 2026: "modernize it to show"). Every other word stays exactly BSB.
+- [ ] Keep the BSB's punctuation, quotation marks and capitals ("He", "His" for the Lord and the child). Where a speech starts or ends in a verse the day doesn't quote, add only the missing “ or ” at the line's edge so the day's quotes pair up (Day 1's 1:13 and Day 2's 1:14 do).
 - [ ] No verse citations inside the story text. The reference shows only in the bottom-left meta ("DAY 4 · LUKE 1:24–25"). Keep each line's verse as a comment beside it in `scene.js` (Caleb, 30 Nov 2026).
 - [ ] Keep to the Gospel text (Luke 1–2, Matthew 1–2) and stay respectful. Show what the verses describe and nothing more: no invented events, no comedy, nothing cartoonish. A long verse may be shortened with "…" (Day 2 does), never reworded.
-- [ ] Quote only verses within the day's reference. The story box pages a long line by itself.
+- [ ] Quote only verses within the day's reference. The story box pages a long line by itself. Where a BSB verse begins mid-sentence ("he was chosen by lot…"), take in the verse before it if it is in the day's reference (Day 1 says 1:8–9 as one line).
 - [ ] No single word alone on a story line. The runtime wraps lines to avoid it; check it at phone width.
 - [ ] Figures are small, robed and faceless. A heavenly visitor is light, never a drawn figure.
 
@@ -126,7 +127,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, dim (`ambient [.42, .37, .44]`): the lampstand's light, then the altar's red coals, then the angel.
 - **Characters:** Zechariah (player) in white linen. The angel as light at the altar's right side once it appears, labelled "Angel of the Lord".
 - **Props and labels:** centred stairs up to the veil ("The veil"), the golden altar ("Altar of incense"), one seven-branched lampstand ("Lampstand (menorah)"), the table of showbread ("Table of showbread").
-- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and 4.5 s later the angel's light comes. Lines 1:9, 1:11, 1:13. The veil has a look hook with no arrow.
+- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and 4.5 s later the angel's light comes. Lines 1:8–9, 1:11, 1:13. The veil has a look hook with no arrow.
 - **Sound:** gold floor, lamp ambience; the incense catches (`whoosh`, then the `fire` loop); the angel (`angel`).
 - **Continuity:** Day 2 is the same room.
 
@@ -137,7 +138,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night; the incense already burning; the angel already there.
 - **Characters:** Zechariah (player) at the altar; Gabriel as light ("Gabriel").
 - **Props and labels:** as Day 1: The veil, Altar of incense, Lampstand (menorah), Table of showbread.
-- **Main interaction:** walk to the spot on the floor before the light (`MEET [2.05, -2.7]`, a zone of radius .6 with the arrow's tip on it). Zechariah steps onto the spot and turns to the angel; the angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20), and a small "…" over Zechariah marks his silence, with the name tags hidden while it shows.
+- **Main interaction:** walk to the spot on the floor before the light (`MEET [2.05, -2.7]`, a zone of radius .6 with the arrow's tip on it). Zechariah steps onto the spot and turns to the angel; the angel speaks (1:14–17, two lines shortened with "…"), Zechariah asks (1:18), Gabriel answers (1:19–20; 1:20's "you will be silent and unable to speak"), and a small "…" over Zechariah marks his silence, with the name tags hidden while it shows.
 - **Sound:** gold floor, lamp ambience, the altar's `fire` loop from the start; the angel speaks (`angel`).
 - **Continuity:** Day 3 is outside the same temple.
 
@@ -178,7 +179,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 **Built and live** · `scenes/name-jesus`
 - **Space:** Mary's room, and a step of the courtyard.
 - **Time and light:** midday, the sun steep through the window; Gabriel standing in that light by the back wall.
-- **Main interaction:** go to the mat before him (reach .05) and kneel. When the page with the name is on screen, JESUS shows in small letters of light above him; the light grows warmer with "the throne of his father David". Lines 1:30 (on load), 1:31, 1:32, 1:33.
+- **Main interaction:** go to the mat before him (reach .05) and kneel. When the page with the name is on screen, JESUS shows in small letters of light above him; the light grows warmer with "the throne of His father David". The BSB prints the name "Jesus"; the light shows it in capitals, JESUS. Lines 1:30 (on load), 1:31, 1:32, 1:33.
 - **Sound:** earth floor, breeze; he speaks (`angel`); she kneels (`rustle`); the name in light (`angel`, `{ variant: 'chimes' }`); the light warms (`warm`).
 
 <a id="day-7"></a>
@@ -198,7 +199,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Characters:** Mary (player), holding the lit lamp from load (`taken = true`, `t.carry('lamp')` in `start`, its light following `t.hand`). She starts at `[-1.6, .7]`, a little right of the card's `[-2.3, .5]`, because from there the guide arrow stood on her head on screen.
 - **Props and labels:** Day 5's: Hand mill, Basket of grain, Storage jars, Sleeping mats, Clay oven, Olive tree, Water jar; "Oil lamp" only once it is back in the niche.
 - **Main interaction (the arrow):** a zone of radius .6 on the spot before the niche (`[-4.2, -.95]`). On enter she is walked onto it, faces the niche and holds; the lamp goes back (`t.carry(null)`, `taken = false`) and its light eases into the niche (`warm`). She turns to Gabriel and both lines of 1:38 are said. A click or tap on the niche (its wall, or the lamp) does the same, with no arrow (`nichewall` and `lamp` hooks, `walkIn: false`).
-- **Ending:** when "And the angel departed from her." is on screen, his light moves out along one smooth curve (Day 5's way in, reversed): out through the doorway, across the courtyard past the oven, to the gateway, over 8 s, eased; there it fades over 2 s and its label goes with it. The room is left lit by her lamp in the niche.
+- **Ending:** when "Then the angel left her." is on screen, his light moves out along one smooth curve (Day 5's way in, reversed): out through the doorway, across the courtyard past the oven, to the gateway, over 8 s, eased; there it fades over 2 s and its label goes with it. The room is left lit by her lamp in the niche.
 - **Sound:** earth floor, lamp ambience; the lamp set down (`warm`). No sound as he departs.
 - **Continuity:** follows Day 7. Day 9 leaves this house for the hill country.
 
@@ -206,8 +207,8 @@ Each card gives the setting and the shape of the space, the time and light, the 
 ### Day 9 · Into the hill country · Luke 1:39–40
 **Built and live** · `scenes/hill-country` · the plaster and wood colours from `scenes/elizabeth-hides`
 - **Text:**
-  - "And Mary arose in those days, and went into the hill country with haste, into a city of Juda;" (1:39), on load
-  - "And entered into the house of Zechariah, and saluted Elizabeth." (1:40)
+  - "In those days Mary got ready and hurried to a town in the hill country of Judah," (1:39), on load
+  - "where she entered the home of Zechariah and greeted Elizabeth." (1:40)
 - **Space:** no room: the last stretch of a path up through the hill country to the door of Zechariah's house. Shape the floor as the path itself with `ground.rooms`: three or four overlapping rectangles that step up from the front right to the back left, a little wider at the top where the house stands. Pale earth (`base: 'soil'`, a limestone-dust colour) with a worn path of `stone` patches up the middle, and small terraces either side held by low dry-stone walls (`stones`). No back wall but the house.
 - **The house:** Elizabeth's house of Day 4 from outside: a whitewashed plaster wall (`PLASTER '#e8dcc4'`, `WOOD '#6a4c36'`) on the back edge at the top of the path, about 6 tiles long, with a dark open doorway (a dark box with wooden posts and a lintel, as Day 3's temple door) and a lattice window whose `sky` is a dark warm colour, the room within. A water jar by the door. The doorway is labelled "House of Zechariah".
 - **Time and light:** day (the text gives no hour, and haste reads as travelling by day). Near-white ambient with Day 3's slanting `rays`. One warm light just inside the doorway, off at first (`id: 'within'`).
@@ -226,35 +227,35 @@ Each card gives the setting and the shape of the space, the time and light, the 
 ### Day 10 · Elizabeth's greeting · Luke 1:41–45
 **Built and live** · `scenes/elizabeths-greeting` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text** (five lines, each in full):
-  - "And it came to pass, that, when Elizabeth heard the salutation of Mary, the babe leaped in her womb; and Elizabeth was filled with the Holy Ghost:" (1:41)
-  - "And she spake out with a loud voice, and said, Blessed art thou among women, and blessed is the fruit of thy womb." (1:42)
-  - "And whence is this to me, that the mother of my Lord should come to me?" (1:43)
-  - "For, lo, as soon as the voice of thy salutation sounded in mine ears, the babe leaped in my womb for joy." (1:44)
-  - "And blessed is she that believed: for there shall be a performance of those things which were told her from the Lord." (1:45)
+  - "When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit." (1:41)
+  - "In a loud voice she exclaimed, “Blessed are you among women, and blessed is the fruit of your womb!" (1:42)
+  - "And why am I so honored, that the mother of my Lord should come to me?" (1:43)
+  - "For as soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy." (1:44)
+  - "Blessed is she who has believed that the Lord’s word to her will be fulfilled.”" (1:45)
 - **Space:** Elizabeth's house of Day 4, the same two rooms, framed as there. One change: the outer door stands open (no `shut`) with daylight in it, because Mary has just come in.
 - **Time and light:** morning: the `sun` higher than Day 4's (about `dir [.8, .9]`, a cooler white); the window and the open door bright; the niche lamp out. A warm-white light that follows Elizabeth (as Day 3's pool of light on Zechariah), off at first (`id: 'filled'`).
 - **Characters:** Elizabeth (player) at the loom, dressed as on Day 4. Mary (a `person` in Day 5's colours, `pose: 'stand'`) just inside the open door, facing into the room, labelled "Mary".
 - **Props and labels:** Day 4's, as there.
 - **Main interaction (the arrow): she goes to meet Mary.** A zone of radius .6 about 1.2 tiles before Mary on the room side, its centre under the arrow's tip. On enter: `t.walkTo` onto it; she faces Mary and holds; lines 1:41 to 1:45 are said in turn.
-- **Reveals with their pages:** when 1:41's page with "filled with the Holy Ghost" is on screen, the light on Elizabeth comes up (`t.light('filled', 1, 2)`). When 1:42 shows ("spake out with a loud voice"), she raises her arms (`t.pose('beckon')`), and lowers them when 1:43 shows. Elizabeth and Mary stand clear of each other on screen: Mary to the right, Elizabeth a step to her left and nearer.
+- **Reveals with their pages:** when 1:41's page with "filled with the Holy Spirit" is on screen, the light on Elizabeth comes up (`t.light('filled', 1, 2)`). When 1:42 shows ("In a loud voice she exclaimed"), she raises her arms (`t.pose('beckon')`), and lowers them when 1:43 shows. Elizabeth and Mary stand clear of each other on screen: Mary to the right, Elizabeth a step to her left and nearer.
 - **Ending:** 1:45 stays (`Infinity`); the light on her eases to a glow.
 - **Hint:** "go to meet Mary at the door".
 - **Sound:** `floor: 'plaster'` (as Day 4), `ambience: 'breeze'`; `t.sound('warm')` as the light fills her (not the angel's bloom: there is no angel here).
 - **Runtime needed:** none.
 - **Check:** the door open with daylight; the light and the raised arms come with their pages; nobody covered.
 - **Continuity:** follows Day 9's greeting at the door. Mary stays in this house through Day 12.
-- **As built:** Mary stands beside the open door rather than in it (`MARY [2.85, -3.05]`, facing 115), so the doorway's daylight shows to her right on screen; standing in it she hid it. The meeting spot is `MEET [2.3, -1.85]` (zone radius .6, the arrow's tip on it), a step before her, to her left on screen and nearer. The door is open with `beam: true` and a pale blue sky (`'#cfdce8'`) so it reads against the plaster. Both lamps are out (the niche lamp, as the card says, and the lamp on its stand, since it is morning). The light on Elizabeth (`filled`) follows her; it comes up over 2 s when 1:41's last page (the one with "filled with the Holy Ghost") is on screen, with `warm`; she raises her arms when 1:42 shows and lowers them when 1:43 shows; with 1:45 the light eases to .6 over 4 s. A figure can't be clicked in the runtime, so there is no "tap Mary" hook: on a phone you tap the spot (hint: "go to meet Mary at the door, or tap the floor before her").
+- **As built:** Mary stands beside the open door rather than in it (`MARY [2.85, -3.05]`, facing 115), so the doorway's daylight shows to her right on screen; standing in it she hid it. The meeting spot is `MEET [2.3, -1.85]` (zone radius .6, the arrow's tip on it), a step before her, to her left on screen and nearer. The door is open with `beam: true` and a pale blue sky (`'#cfdce8'`) so it reads against the plaster. Both lamps are out (the niche lamp, as the card says, and the lamp on its stand, since it is morning). The light on Elizabeth (`filled`) follows her; it comes up over 2 s when 1:41's last page (the one with "filled with the Holy Spirit") is on screen, with `warm`; she raises her arms when 1:42 shows and lowers them when 1:43 shows; with 1:45 the light eases to .6 over 4 s. A figure can't be clicked in the runtime, so there is no "tap Mary" hook: on a phone you tap the spot (hint: "go to meet Mary at the door, or tap the floor before her").
 
 <a id="day-11"></a>
 ### Day 11 · Mary's song · Luke 1:46–55
 **Built and live** · `scenes/marys-song` · the plaster colours and the house's footprint from `scenes/elizabeth-hides`
-- **Text** (ten verses as six lines; check each against the KJV):
-  - "And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour." (1:46–47)
-  - "For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed." (1:48)
-  - "For he that is mighty hath done to me great things; and holy is his name. And his mercy is on them that fear him from generation to generation." (1:49–50)
-  - "He hath showed strength with his arm; he hath scattered the proud in the imagination of their hearts." (1:51)
-  - "He hath put down the mighty from their seats, and exalted them of low degree. He hath filled the hungry with good things; and the rich he hath sent empty away." (1:52–53)
-  - "He hath holpen his servant Israel, in remembrance of his mercy; As he spake to our fathers, to Abraham, and to his seed for ever." (1:54–55)
+- **Text** (ten verses as six lines; check each against `data/bsb-luke-matthew.json`):
+  - "Then Mary said: “My soul magnifies the Lord, and my spirit rejoices in God my Savior!" (1:46–47)
+  - "For He has looked with favor on the humble state of His servant. From now on all generations will call me blessed." (1:48)
+  - "For the Mighty One has done great things for me. Holy is His name. His mercy extends to those who fear Him, from generation to generation." (1:49–50)
+  - "He has performed mighty deeds with His arm; He has scattered those who are proud in the thoughts of their hearts." (1:51)
+  - "He has brought down rulers from their thrones, but has exalted the humble. He has filled the hungry with good things, but has sent the rich away empty." (1:52–53)
+  - "He has helped His servant Israel, remembering to be merciful, as He promised to our fathers, to Abraham and his descendants forever.”" (1:54–55)
 - **Space:** the flat roof of Elizabeth's house, the same footprint as Day 4 (`[-5.5, -3.8, 5.5, 3.8]`), plastered and beaten flat (`base: 'flat'`, a pale clay colour). A low parapet all round (plaster `wall`s about .8 high, the back ones low too, so the sky shows over them). The ladder's top at the front corner (a dark hatch and the ladder's rails, built from `box`es). On the roof: figs drying on a mat (a `mat` and a `basket` filled with a fig colour), a water jar, a lamp on the parapet.
 - **Time and light:** evening, the sun just down. A dusk ambient (about `[.5, .46, .6]`); a low warm afterglow from beyond the back-left parapet (`id: 'afterglow'`, orange-rose, wide, `sky: true` so it warms the sky); `stars: 3`; the lamp on the parapet lit, small.
 - **Characters:** Mary (player) by the ladder's top. Elizabeth (a `person` in Day 4's colours, `pose: 'kneel'`) on a mat, facing the back-left parapet, labelled "Elizabeth".
@@ -272,15 +273,15 @@ Each card gives the setting and the shape of the space, the time and light, the 
 ### Day 12 · Three months together · Luke 1:56
 **Built and live** · `scenes/three-months` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text** (one verse, as two lines so the reveal can follow it):
-  - "And Mary abode with her about three months," (1:56)
-  - "and returned to her own house." (1:56)
+  - "Mary stayed with Elizabeth for about three months" (1:56)
+  - "and then returned home." (1:56)
 - **Space:** Elizabeth's house of Day 4, both rooms, the outer door open as on Day 10.
 - **Time and light:** morning to start, as Day 10. During the first line the days pass (below). It ends on a clear early morning, the door bright.
 - **Characters:** Mary (player) in the main room. Elizabeth (a `person`, `pose: 'stand'`) at the loom, facing it, labelled "Elizabeth".
 - **Props and labels:** Day 4's, the basket of wool with its spindle by the loom.
 - **Main interaction (the arrow): she sits down to spin beside Elizabeth.** The basket of wool as a prop hook with a small reach (about .5), the arrow on it. On fire: `t.walkTo` the spot beside it, a little to Elizabeth's left; she faces the basket and works (`t.pose('work')`); the first line is said.
-- **Reveal, the days pass:** while "And Mary abode with her about three months," is on screen, the light goes from day to night and back three times, slowly (about 3 s each): the window's daylight down and the niche lamp up, then back. Under reduced motion there is no cycling: one slow fade to evening and back.
-- **Ending:** when "and returned to her own house." shows, Mary rises (`t.pose(null)`) and turns to the open door, and the light in the doorway brightens (a light just outside it). She can walk out to it; nothing else fires.
+- **Reveal, the days pass:** while "Mary stayed with Elizabeth for about three months" is on screen, the light goes from day to night and back three times, slowly (about 3 s each): the window's daylight down and the niche lamp up, then back. Under reduced motion there is no cycling: one slow fade to evening and back.
+- **Ending:** when "and then returned home." shows, Mary rises (`t.pose(null)`) and turns to the open door, and the light in the doorway brightens (a light just outside it). She can walk out to it; nothing else fires.
 - **Hint:** "sit and spin with Elizabeth" (touch: "…, or tap the basket of wool").
 - **Sound:** `floor: 'plaster'`, `ambience: 'breeze'`; she sits down to the work (`rustle`). No spinning sound (that would be new in `sound.js`).
 - **Runtime needed:** none.
@@ -291,7 +292,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-13"></a>
 ### Day 13 · John is born · Luke 1:57–58
 **Planned** · copy `ELIZABETH_HOUSE`
-- **Text:** "Now Elizabeth's full time came that she should be delivered; and she brought forth a son." (1:57) "And her neighbours and her cousins heard how the Lord had showed great mercy upon her; and they rejoiced with her." (1:58)
+- **Text:** "When the time came for Elizabeth to have her child, she gave birth to a son." (1:57) "Her neighbors and relatives heard that the Lord had shown her great mercy, and they rejoiced with her." (1:58)
 - **Space:** Elizabeth's house, with the inner room at its heart: the bed, and the child swaddled beside her.
 - **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
 - **Characters:** a neighbour (player), come from the next house. Elizabeth (`person`, `pose: 'kneel'`) by the bed with the child; a few neighbours and cousins standing in the main room, unlabelled.
@@ -302,24 +303,24 @@ Each card gives the setting and the shape of the space, the time and light, the 
 <a id="day-14"></a>
 ### Day 14 · "His name is John" · Luke 1:59–66
 **Planned** · copy `ELIZABETH_HOUSE`
-- **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning. Modern names (Part 1, Text): 1:59 "…they called him Zechariah, after the name of his father."
+- **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning. 1:59: "On the eighth day, when they came to circumcise the child, they were going to name him after his father Zechariah."
 - **Space:** Elizabeth's house, the main room, the door open, neighbours inside.
 - **Time and light:** the eighth day, by day.
 - **Characters:** Zechariah (player), silent since Day 2. Elizabeth (`person`) with the child; neighbours, unlabelled.
-- **Main interaction:** writing. He goes to the low table where the writing tablet lies (a small wooden board built from a `box`, labelled "Writing table"), kneels and writes (`t.pose('work')`). When the page with "His name is John." is on screen, HIS NAME IS JOHN shows on the tablet in small pixel letters (as Day 6's name in light, but dark on wood).
-- **Ending:** "his mouth was opened immediately": he rises and raises his arms (`beckon`), praising God. Days 2–3's "…" is gone for good.
+- **Main interaction:** writing. He goes to the low table where the writing tablet lies (a small wooden board built from a `box`, labelled "Writing table"), kneels and writes (`t.pose('work')`). When the page with "“His name is John.”" (1:63) is on screen, HIS NAME IS JOHN shows on the tablet in small pixel letters (as Day 6's name in light, but dark on wood).
+- **Ending:** "Immediately Zechariah’s mouth was opened" (1:64): he rises and raises his arms (`beckon`), praising God. Days 2–3's "…" is gone for good.
 - **Sound:** plaster floor, breeze; the neighbours' `murmur` as they make signs to his father.
 - **Runtime needed:** none.
 
 <a id="day-15"></a>
 ### Day 15 · Zechariah's song · Luke 1:67–80
 **Planned** · copy `ELIZABETH_HOUSE`, from outside
-- **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…". Modern names (Part 1, Text): 1:67 "And his father Zechariah was filled with the Holy Ghost, and prophesied, saying,"
+- **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…". 1:67: "Then his father Zechariah was filled with the Holy Spirit and prophesied:"
 - **Space:** the courtyard before Elizabeth's house, facing east over the hills.
-- **Time and light:** the end of the night: dark, one lamp. When "the dayspring from on high hath visited us" (1:78) is on screen, dawn comes: a light low in the east (`sky: true`) rises over the courtyard.
+- **Time and light:** the end of the night: dark, one lamp. When "the Dawn will visit us from on high" (1:78) is on screen, dawn comes: a light low in the east (`sky: true`) rises over the courtyard.
 - **Characters:** Zechariah (player) with a lit lamp (`t.carry('lamp')`). Elizabeth (`person`) with the child in the doorway.
 - **Main interaction:** setting the lamp down. He walks out to the courtyard wall facing east and sets the lamp on it (`t.carry(null)`, and a `movable` lamp there shows); the song begins; the dawn comes with its page and outshines the lamp.
-- **Ending:** 1:80 stays: the child grows and is in the deserts.
+- **Ending:** 1:80 stays: the child grows and lives in the wilderness.
 - **Sound:** earth floor, `wind` (a hillside at night); the dawn comes (`warm`).
 - **Runtime needed:** none, unless Elizabeth holds the child (Day 13's `child` prop).
 
@@ -330,7 +331,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Space:** Joseph's house and workshop: a fieldstone room like Mary's but larger and rougher, and beside it an open-fronted work area under a roof of beams (no front wall), with a plank floor (`deck`). A workbench built from `box`es, beams and boards stacked against the wall, a pale patch of shavings, a ladder, a lamp on a post. Distinct from Mary's house: timber everywhere.
 - **Time and light:** night: one lamp at the bench, the rest dark.
 - **Characters:** Joseph (player), in a working man's robe, browner and plainer than the priests'.
-- **Main interaction:** working at a task. He goes to the bench and works (`t.pose('work')`) while 1:18 is read; when 1:19 shows ("was minded to put her away privily"), he stops (`t.pose(null)`) and stands still (`t.hold`), and the lamp burns lower.
+- **Main interaction:** working at a task. He goes to the bench and works (`t.pose('work')`) while 1:18 is read; when 1:19 shows ("he resolved to divorce her quietly"), he stops (`t.pose(null)`) and stands still (`t.hold`), and the lamp burns lower.
 - **Sound:** `floor: 'wood'`, `ambience: 'lamp'`.
 - **Runtime needed:** none.
 - **Continuity:** the same house on Day 17.
@@ -364,7 +365,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Space:** a small open square between houses: a public notice board on posts (built from `box`es) with the decree, the walls of houses round two sides, a few people, unlabelled.
 - **Time and light:** day.
 - **Characters:** Joseph (player).
-- **Main interaction:** a dialogue beat: he goes up to the notice and reads it; when 2:3 shows ("every one into his own city"), he turns south, to the road out of the square.
+- **Main interaction:** a dialogue beat: he goes up to the notice and reads it; when 2:3 shows ("everyone went to his own town to register"), he turns south, to the road out of the square.
 - **Sound:** stone floor.
 - **Runtime needed:** none.
 
@@ -374,7 +375,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Text:** 2:4, 2:5.
 - **Space:** the courtyard and gateway of Mary's house, and the start of the road beyond.
 - **Time and light:** early morning, the oven cold.
-- **Characters:** Joseph (player). Mary (`person`) by the gateway, "great with child" (no more shown than a robe).
+- **Characters:** Joseph (player). Mary (`person`) by the gateway, "expecting a child" (no more shown than a robe).
 - **Main interaction:** making ready: Joseph lifts the bundles (a zone at the bundles by the house), then goes out through the gateway onto the road.
 - **Taste, for Caleb:** a donkey is the custom but isn't in the text (Day 25's stable has one). Leave it out unless Caleb says so.
 - **Sound:** earth floor.
@@ -384,7 +385,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 ### Day 21 · Arriving in Bethlehem · Luke 2:6
 **Planned** · a new place: Bethlehem
 - **Text:** 2:6.
-- **Space:** the gate of a small hill town and the street inside it, crowded with travellers come for the taxing (unlabelled).
+- **Space:** the gate of a small hill town and the street inside it, crowded with travellers come for the census (unlabelled).
 - **Time and light:** evening: lamps in doorways and windows, the first stars.
 - **Characters:** Joseph (player); Mary (`person`) waiting by the gate.
 - **Main interaction:** a walk with a turn: Joseph goes up the street looking for lodging, past lit doorways full of people; the arrow is at the far end of the street, where Day 22's house stands.
@@ -420,7 +421,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, the shepherds' fire; then the angel's light and the glory round about; then the host, a soft light high in the sky.
 - **Characters:** a shepherd (player, with a staff); two shepherds by the fire ("Shepherd"); eight sheep, unlabelled. The angel of the Lord as a light of a man's height, standing in the field to the left (`[-3.1, .5]`), labelled "Angel of the Lord" once it comes.
 - **Props and labels:** Fire, Olive tree, Sheepfold.
-- **Main interaction:** walk to the middle of the field (a zone of radius .6 with the arrow's tip on it; a tap on the sky walks you there). The shepherd steps onto the spot; the angel's light comes and the glory shines round about; he turns to it and kneels, sore afraid. Lines 2:8 (on load), 2:9, 2:10, 2:11, 2:12, 2:13, 2:14. When the page of 2:13 ("a multitude of the heavenly host") is on screen, the host's light opens in the sky and the glory brightens.
+- **Main interaction:** walk to the middle of the field (a zone of radius .6 with the arrow's tip on it; a tap on the sky walks you there). The shepherd steps onto the spot; the angel's light comes and the glory shines round about; he turns to it and kneels, terrified. Lines 2:8 (on load), 2:9, 2:10, 2:11, 2:12, 2:13, 2:14. When the page of 2:13 ("a great multitude of the heavenly host") is on screen, the host's light opens in the sky and the glory brightens.
 - **Sound:** grass floor, wind; the shepherds' `fire` loop; the angel comes (`angel`); he kneels (`rustle`); the heavenly host (`angel`, `{ variant: 'choir' }`), with its page.
 - **Gaps against Part 1:** a square floor (it suits a field).
 - **Continuity:** Day 23 is this field before the glory.
@@ -462,7 +463,7 @@ It prints the lowest day, 1 to 25, that isn't built yet, with its planned title 
 
 ## Rules for the content
 - Keep to the text of Luke 1–2 and Matthew 1–2. Show what the verses describe and nothing more: no invented events, no comedy.
-- Quote the King James Version (public domain). Story lines are the words only: no citation such as `(Luke 2:14, KJV)` in the text, since the day's reference already shows at the bottom left (Caleb, 30 Nov 2026). Keep a line's verse as a comment beside it in `scene.js`.
+- Quote the Berean Standard Bible (public domain), from `data/bsb-luke-matthew.json`. Story lines are the words only: no citation such as `(Luke 2:14, BSB)` in the text, since the day's reference already shows at the bottom left (Caleb, 30 Nov 2026). Keep a line's verse as a comment beside it in `scene.js`.
 - Figures are small, robed and faceless. Nothing should read as cartoonish.
 - A heavenly visitor is shown as light (`show` on a light), never as a drawn figure.
 - No music.

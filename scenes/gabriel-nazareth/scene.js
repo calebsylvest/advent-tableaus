@@ -1,4 +1,4 @@
-// Day 5 · Gabriel comes to Nazareth · Luke 1:26–29 (King James Version).
+// Day 5 · Gabriel comes to Nazareth · Luke 1:26–29 (Berean Standard Bible).
 // Mary's home in Nazareth, in the morning: a village house of one room, rough fieldstone in mud mortar with an earth
 // floor, a small high window and a lamp in a niche; a hand mill by the door, storage jars, rolled sleeping mats. The
 // door opens on the courtyard, where the clay oven is lit and an olive tree stands by the wall; a gateway leads out.
@@ -7,10 +7,10 @@
 // her; she rises, troubled at his saying. Nothing is shown beyond what the text describes.
 // The house (MARY_HOUSE) is the same in Days 5–7, copied so each day stands on its own; each day frames it differently.
 const VERSES = {
-  sent: 'And in the sixth month the angel Gabriel was sent from God unto a city of Galilee, named Nazareth,', // Luke 1:26
-  virgin: 'To a virgin espoused to a man whose name was Joseph, of the house of David; and the virgin’s name was Mary.', // Luke 1:27
-  hail: 'And the angel came in unto her, and said, Hail, thou that art highly favoured, the Lord is with thee: blessed art thou among women.', // Luke 1:28
-  troubled: 'And when she saw him, she was troubled at his saying, and cast in her mind what manner of salutation this should be.', // Luke 1:29
+  sent: 'In the sixth month, God sent the angel Gabriel to a town in Galilee called Nazareth,', // Luke 1:26
+  virgin: 'to a virgin pledged in marriage to a man named Joseph, who was of the house of David. And the virgin’s name was Mary.', // Luke 1:27
+  hail: 'The angel appeared to her and said, “Greetings, you who are highly favored! The Lord is with you.”', // Luke 1:28
+  troubled: 'Mary was greatly troubled at his words and wondered what kind of greeting this might be.', // Luke 1:29
 };
 
 // ---- Mary's house in Nazareth (the same in Days 5–7): the room x -5..1, y -3.5..2; the courtyard x 1..6.5 ----
