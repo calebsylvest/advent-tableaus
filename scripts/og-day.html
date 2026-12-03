@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- A day's share image (1200 × 630), screenshotted by scripts/og-days.mjs; not linked from the site.
+     Caleb's layout (rough cut, 3 Dec 2026): the night sky with sparse pixel stars, thicker at the top and bottom; on
+     the left the wordmark, the day's title and its reference, centred; on the right the day's scene at its moment,
+     drawn by the real runtime (og-days.mjs passes its picture in), at 3 screen pixels per picture pixel (2 if it's
+     too big for that), with its background left out so the stars run behind it.
+     The title face is drawn here in code, a pixel face made for this card (the wordmark's own face, Cross Stitch, isn't
+     in the repo). Open it as og-day.html?day=N to see the left side alone. -->
+<title>Advent Tableau day share image</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #12141f; }
+  #card { position: absolute; left: 0; top: 0; }
+  /* the wordmark with its tagline line cut off, at 3 screen pixels per wordmark pixel (its grid is 27/13 units) */
+  .mark { position: absolute; margin: 0; line-height: 0; overflow: hidden; }
+  .mark img { display: block; }
+</style>
+</head>
+<body>
+<canvas id="card" width="1200" height="630"></canvas>
+<h1 class="mark" id="mark"><img src="../assets/advent-tableau-tagline.svg" alt=""></h1>
+<script src="../days.js"></script>
+<script>
+'use strict';
+const CARD = { w: 1200, h: 630, bg: '#12141f', cream: '#fff6d2', muted: '#8b92ae' };
+const LEFT = { cx: 270, maxW: 440 };      // the text column: centred in the left 45%
+const SCENE_LEFT = 510, CROP = 150;       // the scene's drawn pixels start no further left; at most this much is cut off on the right
+const STAR = 2;                           // a star is 2 × 2 screen px
+const MARK = { unit: 3 * 13 / 27, w: 186, h: 61 }; // the wordmark's SVG units in screen px, and its box without the tagline
+
+/* ---------- the pixel face: 5 rows of x-height, 7 of cap height, 2 of descender ---------- */
+// each glyph: [top row, ...rows]; '#' is a pixel. Rows count from the cap line (0); the baseline is under row 6.
+const G = {
+  A: [0, '.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: [0, '####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: [0, '.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: [0, '####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: [0, '#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: [0, '#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: [0, '.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
+  H: [0, '#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: [0, '###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
+  J: [0, '..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+  K: [0, '#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: [0, '#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: [0, '#.....#', '##...##', '#.#.#.#', '#..#..#', '#.....#', '#.....#', '#.....#'],
+  N: [0, '#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: [0, '.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: [0, '####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: [0, '.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: [0, '####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: [0, '.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'],
+  T: [0, '#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: [0, '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: [0, '#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: [0, '#.....#', '#.....#', '#.....#', '#.....#', '#..#..#', '#.#.#.#', '.#...#.'],
+  X: [0, '#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: [0, '#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: [0, '#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  a: [2, '.###.', '....#', '.####', '#...#', '.####'],
+  b: [0, '#....', '#....', '####.', '#...#', '#...#', '#...#', '####.'],
+  c: [2, '.###.', '#....', '#....', '#....', '.###.'],
+  d: [0, '....#', '....#', '.####', '#...#', '#...#', '#...#', '.####'],
+  e: [2, '.###.', '#...#', '#####', '#....', '.###.'],
+  f: [0, '..##', '.#..', '###.', '.#..', '.#..', '.#..', '.#..'],
+  g: [2, '.####', '#...#', '#...#', '#...#', '.####', '....#', '.###.'],
+  h: [0, '#....', '#....', '####.', '#...#', '#...#', '#...#', '#...#'],
+  i: [0, '.#.', '...', '##.', '.#.', '.#.', '.#.', '###'],
+  j: [0, '...#', '....', '..##', '...#', '...#', '...#', '...#', '#..#', '.##.'],
+  k: [0, '#...', '#...', '#..#', '#.#.', '##..', '#.#.', '#..#'],
+  l: [0, '##.', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
+  m: [2, '###.##.', '#..#..#', '#..#..#', '#..#..#', '#..#..#'],
+  n: [2, '####.', '#...#', '#...#', '#...#', '#...#'],
+  o: [2, '.###.', '#...#', '#...#', '#...#', '.###.'],
+  p: [2, '####.', '#...#', '#...#', '#...#', '####.', '#....', '#....'],
+  q: [2, '.####', '#...#', '#...#', '#...#', '.####', '....#', '....#'],
+  r: [2, '#.##.', '##..#', '#....', '#....', '#....'],
+  s: [2, '.####', '#....', '.###.', '....#', '####.'],
+  t: [1, '.#..', '###.', '.#..', '.#..', '.#..', '..##'],
+  u: [2, '#...#', '#...#', '#...#', '#...#', '.####'],
+  v: [2, '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  w: [2, '#.....#', '#.....#', '#..#..#', '#.#.#.#', '.#...#.'],
+  x: [2, '#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+  y: [2, '#...#', '#...#', '#...#', '#...#', '.####', '....#', '.###.'],
+  z: [2, '#####', '...#.', '..#..', '.#...', '#####'],
+  0: [0, '.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+  1: [0, '.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'],
+  2: [0, '.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+  3: [0, '.###.', '#...#', '....#', '..##.', '....#', '#...#', '.###.'],
+  4: [0, '...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+  5: [0, '#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  6: [0, '..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
+  7: [0, '#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  8: [0, '.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  9: [0, '.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
+  ' ': [0, '...'],
+  '’': [0, '.#', '.#', '#.'], "'": [0, '#', '#'], '‘': [0, '.#', '#.', '#.'],
+  '“': [0, '.#.#', '#.#.', '#.#.'], '”': [0, '.#.#', '.#.#', '#.#.'], '"': [0, '#.#', '#.#'],
+  ':': [3, '#', '.', '.', '#'], ',': [5, '.#', '.#', '#.'], '.': [6, '#'], ';': [3, '.#', '..', '..', '.#', '.#', '#.'],
+  '–': [4, '####'], '-': [4, '###'], '?': [0, '.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'],
+  '!': [0, '#', '#', '#', '#', '#', '.', '#'], '(': [0, '.#', '#.', '#.', '#.', '#.', '#.', '.#'], ')': [0, '#.', '.#', '.#', '.#', '.#', '.#', '#.'],
+};
+const glyph = ch => G[ch] || G['?'];
+const textW = s => [...s].reduce((w, ch) => w + glyph(ch)[1].length + 1, 0) - 1; // in font pixels
+function drawText(ctx, s, x, y, k, color) { // top-left at (x, y) of the cap line, k screen px per font pixel
+  ctx.fillStyle = color;
+  for (const ch of s) {
+    const [top, ...rows] = glyph(ch);
+    rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') ctx.fillRect(x + i * k, y + (top + j) * k, k, k); }));
+    x += (rows[0].length + 1) * k;
+  }
+}
+// the title on one line if it's short, else on two lines broken where they come out most even (three if it must)
+function wrap(title, k, maxW) {
+  const words = title.split(' ');
+  if (words.length < 3 && textW(title) * k <= maxW) return [title];
+  let best = null;
+  for (let n = 1; n < words.length; n++) {
+    const a = words.slice(0, n).join(' '), b = words.slice(n).join(' '), w = Math.max(textW(a), textW(b)) * k;
+    if (!best || w < best.w) best = { w, lines: [a, b] };
+  }
+  if (best && best.w <= maxW) return best.lines;
+  const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (line && textW(t) * k > maxW) { lines.push(line); line = w; } else line = t; }
+  return [...lines, line];
+}
+
+/* ---------- the sky: a seeded scatter of one-pixel stars, thicker near the top and bottom edges ---------- */
+function rand(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+function stars(ctx, seed) {
+  const r = rand(seed), px = STAR;
+  for (let y = 0; y < CARD.h; y += px) for (let x = 0; x < CARD.w; x += px) {
+    const edge = Math.min(y, CARD.h - y) / CARD.h; // 0 at the top and bottom edges, .5 in the middle
+    const p = .009 * Math.exp(-edge * 22) + .00015;
+    if (r() >= p) continue;
+    const t = r();
+    ctx.fillStyle = t < .15 ? '#d8d4c4' : t < .55 ? '#6d7390' : '#3d4258';
+    ctx.fillRect(x, y, px, px);
+  }
+}
+
+/* ---------- the card ---------- */
+// day: its days.js entry; scene: { url, bg } from og-days.mjs (the picture at its moment, its page colour)
+window.compose = async function compose(day, scene) {
+  const c = document.getElementById('card'), ctx = c.getContext('2d');
+  const bg = scene && scene.bg || CARD.bg;
+  document.body.style.background = bg;
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, CARD.w, CARD.h);
+  stars(ctx, day.day * 7919 + 17);
+
+  // the scene: its background pixels left out (stars show through), its drawn pixels centred on SCENE_CX and the card's middle
+  let sceneBox = null;
+  if (scene) {
+    const img = new Image();
+    img.src = scene.url;
+    await img.decode();
+    const w = img.width, h = img.height, t = document.createElement('canvas');
+    t.width = w; t.height = h;
+    const tc = t.getContext('2d');
+    tc.drawImage(img, 0, 0);
+    const data = tc.getImageData(0, 0, w, h), d = data.data;
+    const [br, bgG, bb] = [1, 3, 5].map(i => parseInt(bg.slice(i, i + 2), 16));
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let i = 0; i < w * h; i++) {
+      if (d[i * 4] === br && d[i * 4 + 1] === bgG && d[i * 4 + 2] === bb) { d[i * 4 + 3] = 0; continue; }
+      const x = i % w, y = i / w | 0;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    tc.putImageData(data, 0, 0);
+    // 3 screen px per picture pixel when the scene fits the card's height and loses no more than CROP at the right
+    // edge; else 2. Centred in the right side when it fits there, else from SCENE_LEFT and cropped by the right edge.
+    const sw = x1 - x0 + 1, sh = y1 - y0 + 1;
+    const k = sh * 3 <= CARD.h - 40 && SCENE_LEFT + sw * 3 - CARD.w <= CROP ? 3 : 2;
+    const cx = SCENE_LEFT + sw * k <= CARD.w - 20 ? (SCENE_LEFT + CARD.w) / 2 : SCENE_LEFT + sw * k / 2;
+    const left = Math.round(cx - (x0 + sw / 2) * k), top = Math.round((CARD.h - (y0 + y1 + 1) * k) / 2);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(t, left, top, w * k, h * k);
+    sceneBox = { k, x0: left + x0 * k, x1: left + (x1 + 1) * k, y0: top + y0 * k, y1: top + (y1 + 1) * k };
+  }
+
+  // the left column, centred top to bottom: wordmark, title, reference
+  const TK = 4, RK = 3, LINE = 11 * TK, GAP1 = 52, GAP2 = 26;
+  const lines = wrap(day.title, TK, LEFT.maxW);
+  const markH = Math.round(MARK.h * MARK.unit), titleH = lines.length * LINE - 4 * TK, refH = 7 * RK;
+  let y = Math.round((CARD.h - (markH + GAP1 + titleH + GAP2 + refH)) / 2);
+  const mark = document.getElementById('mark'), mw = Math.round(MARK.w * MARK.unit);
+  Object.assign(mark.style, { left: Math.round(LEFT.cx - mw / 2) + 'px', top: y + 'px', width: mw + 'px', height: markH + 'px' });
+  Object.assign(mark.firstElementChild.style, { width: mw + 'px', height: Math.round(85 * MARK.unit) + 'px' });
+  await mark.firstElementChild.decode();
+  y += markH + GAP1;
+  for (const line of lines) {
+    drawText(ctx, line, Math.round(LEFT.cx - textW(line) * TK / 2), y, TK, CARD.cream);
+    y += LINE;
+  }
+  y += GAP2 - LINE + 7 * TK;
+  drawText(ctx, day.ref, Math.round(LEFT.cx - textW(day.ref) * RK / 2), y, RK, CARD.muted);
+  return { lines, sceneBox };
+};
+
+// opened on its own (og-day.html?day=N): the left side and the sky, for looking at the type
+{
+  const n = +new URLSearchParams(location.search).get('day');
+  const d = window.ADVENT.days.find(e => e.day === n);
+  if (d) compose(d, null);
+}
+</script>
+</body>
+</html>

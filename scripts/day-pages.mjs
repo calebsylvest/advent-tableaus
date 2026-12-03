@@ -4,7 +4,8 @@
 //   scenes/<id>/index.html    the old address: sends you on to ../../day-N/, keeping ?preview=1 and ?today=
 // A day is built when its days.js line names a scene and scenes/<id>/scene.js exists. Every path is relative, so the
 // pages work on GitHub Pages and through calebsylvest.com/experiments/advent-tableaus/. Share previews don't run
-// scripts, so the title and the Open Graph and Twitter tags (with the shared image assets/og-image.png) sit in the pages.
+// scripts, so the title and the Open Graph and Twitter tags sit in the pages. Their image is the day's own card,
+// assets/og/day-N.png (made by scripts/og-days.mjs), or the site's assets/og-image.png until the card is made.
 // Run it after setting a day's scene in days.js:
 //   node scripts/day-pages.mjs          writes the pages (only files that change), prints what it did
 //   node scripts/day-pages.mjs --check  writes nothing; exits 1 if a built day's page or old address is missing or stale
@@ -20,15 +21,31 @@ export const SITE = 'https://www.calebsylvest.com/experiments/advent-tableaus/';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sandbox = { window: {} };
 runInNewContext(readFileSync(join(root, 'days.js'), 'utf8'), sandbox, { filename: 'days.js' });
-const days = sandbox.window.ADVENT.days;
+export const days = sandbox.window.ADVENT.days;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const built = d => !!(d && d.scene && existsSync(join(root, 'scenes', d.scene, 'scene.js')));
+
+// The share image: the day's own card, assets/og/day-N.png (from scripts/og-days.mjs), once it's made; until then
+// the site's image. Its alt text is the day, then the scene's own `alt: '…'` line from its scene.js (read, not run:
+// a scene's code needs a browser).
+const SITE_IMAGE = { path: 'assets/og-image.png', alt: 'Advent Tableau: a pixel road at night from the temple to a lit stable in Bethlehem, under a star' };
+const sceneAlt = d => {
+  const m = readFileSync(join(root, 'scenes', d.scene, 'scene.js'), 'utf8').match(/^\s*alt:\s*'((?:[^'\\\n]|\\.)*)'/m);
+  return m ? m[1].replace(/\\(.)/g, '$1') : '';
+};
+export const shareImage = d => {
+  const path = 'assets/og/day-' + d.day + '.png';
+  if (!existsSync(join(root, path))) return SITE_IMAGE;
+  const alt = sceneAlt(d);
+  return { path, alt: 'Advent Tableau: Day ' + d.day + ', ' + d.title + ' (' + d.ref + ')' + (alt ? '. ' + alt : '') };
+};
 
 // the title, description, canonical address and share tags, the same on the day's page and its old address
 const head = d => {
   const title = 'Day ' + d.day + ' · ' + d.title + ' · Advent Tableau';
   const desc = d.title + ' · ' + d.ref + ' (King James Version)';
   const url = SITE + 'day-' + d.day + '/';
+  const img = shareImage(d);
   return [
     '<!-- written by scripts/day-pages.mjs from days.js; edit days.js and run it again -->',
     '<title>' + esc(title) + '</title>',
@@ -39,14 +56,16 @@ const head = d => {
     '<meta property="og:title" content="' + esc(title) + '">',
     '<meta property="og:description" content="' + esc(desc) + '">',
     '<meta property="og:url" content="' + url + '">',
-    '<meta property="og:image" content="' + SITE + 'assets/og-image.png">',
+    '<meta property="og:image" content="' + SITE + img.path + '">',
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Advent Tableau: a pixel road at night from the temple to a lit stable in Bethlehem, under a star">',
+    '<meta property="og:image:alt" content="' + esc(img.alt) + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:creator" content="@calebsylvest">',
     '<meta name="twitter:title" content="' + esc(title) + '">',
     '<meta name="twitter:description" content="' + esc(desc) + '">',
+    '<meta name="twitter:image" content="' + SITE + img.path + '">',
+    '<meta name="twitter:image:alt" content="' + esc(img.alt) + '">',
   ].join('\n');
 };
 
