@@ -366,7 +366,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-19"></a>
 ### Day 19 · The decree of Caesar Augustus · Luke 2:1–3
-**Planned** · the village square of Nazareth
+**Built and live** · `scenes/decree` · the village square of Nazareth, a new place
 - **Text:** 2:1, 2:2, 2:3.
 - **Space:** a small open square between houses: a public notice board on posts (built from `box`es) with the decree, the walls of houses round two sides, a few people, unlabelled.
 - **Time and light:** day.
@@ -374,6 +374,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** a dialogue beat: he goes up to the notice and reads it; when 2:3 shows ("everyone went to his own town to register"), he turns south, to the road out of the square.
 - **Sound:** stone floor.
 - **Runtime needed:** none.
+- **As built:** a square of worn paving (`base: 'stone'`, `SQUARE [-4.6, -4.2, 4.4, 3.4]`) and the road out of it to the south, a strip of beaten earth running off the front left (`ROAD`). Fieldstone houses on the two back edges, full height, with doors (open and dark, or shut), small windows and beam ends; an olive tree in the back corner ("Olive tree"), a water jar by a door ("Water jar"), a jar and a basket by the left-hand house, a low stone bench by the wall. Day: Day 3's daylight and `rays`, shadows behind things as Day 9. The notice stands on two wooden posts in the square, facing into it: a board with a pale sheet and four lines of dark writing on it, labelled "The decree". Four townspeople stand about the square, unlabelled, each in their own colours. Joseph (Day 16's robe) starts at the front right (`[2.6, 1.9]`). The guide is the notice (prop hook, reach .8): he is walked to `READ [1.0, -1.72]` before it, faces it and holds; 2:1, 2:2 and 2:3 are said, 2:3 staying (`Infinity`). The card's "dialogue beat" is the people's murmur: when 2:3 is on screen, small "~" bubbles come over three of the people in turn, each with `murmur` (Day 14's), and he turns south, to the road out of the square. Name tags are hidden while the bubbles show. Hint: "go and read the notice" (touch: "…, or tap it").
 
 <a id="day-20"></a>
 ### Day 20 · Leaving Nazareth · Luke 2:4–5
