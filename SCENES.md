@@ -270,7 +270,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-12"></a>
 ### Day 12 · Three months together · Luke 1:56
-**Planned** · new folder `scenes/three-months` · copy `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
+**Built and live** · `scenes/three-months` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text** (one verse, as two lines so the reveal can follow it):
   - "And Mary abode with her about three months," (1:56)
   - "and returned to her own house." (1:56)
@@ -286,6 +286,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Runtime needed:** none.
 - **Check:** three clear days, not a flicker, and nothing flashes; the door's light comes with the second line.
 - **Continuity:** her leaving ends Mary's stay; Days 13–15 are in this house without her.
+- **As built:** the door open as on Day 10 (`beam: true`, pale blue sky). To let the light go from day to night, the ambient is a night one (`[.44, .43, .52]`) and the day is a broad soft light over the house (`id: 'day'`) that fades with the windows' and the door's sunlight; the niche lamp and the lamp on its stand go up as they go down. Elizabeth stands at `[0, -2.9]`, a little right along the loom, and the basket of wool is moved beside the loom on her left (`[-.95, -2.65]`): at the card's place, and with her in front of the loom, the basket and its arrow were hidden behind her. Its hook's reach is .65, not .5: a tap stops half a tile short of a solid thing, which is just outside .5, so the tap never fired. Mary kneels to work at `[-.75, -1.85]`, facing the basket, with `rustle`. The first line is held 11 s; the three days are smooth cosine cycles of 3.2 s each (no flashing), the second line comes after them; under reduced motion one slow fade to evening (60%) and back. With the second line she rises, faces the door, and a light just outside it comes up over 2.5 s. The window and door openings themselves stay pale through the nights: the runtime can't change an opening's sky colour.
 
 <a id="day-13"></a>
 ### Day 13 · John is born · Luke 1:57–58
