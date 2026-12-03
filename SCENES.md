@@ -303,7 +303,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-14"></a>
 ### Day 14 · "His name is John" · Luke 1:59–66
-**Planned** · copy `ELIZABETH_HOUSE`
+**Built and live** · `scenes/his-name-is-john` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`), framed on the main room
 - **Text:** 1:59–64 in full or shortened with "…"; 1:65–66 shortened. Leave out nothing that changes the meaning. 1:59: "On the eighth day, when they came to circumcise the child, they were going to name him after his father Zechariah."
 - **Space:** Elizabeth's house, the main room, the door open, neighbours inside.
 - **Time and light:** the eighth day, by day.
@@ -312,6 +312,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Ending:** "Immediately Zechariah’s mouth was opened" (1:64): he rises and raises his arms (`beckon`), praising God. Days 2–3's "…" is gone for good.
 - **Sound:** plaster floor, breeze; the neighbours' `murmur` as they make signs to his father.
 - **Runtime needed:** none.
+- **As built:** the text is 1:59 on load, then 1:60, 1:61, 1:62, 1:63 and 1:64 in full, and 1:65–66 as one line with 1:65 shortened ("All their neighbors were filled with awe, … And all who heard this wondered …"), staying (`Infinity`). The house is framed on the main room alone (`rooms: [[-1.5, -3.8, 5.5, 3.8]]`): the partition to the inner room stands as the left wall, full height, with its doorway dim (`sky: '#5a4a3c'`); the outer door is open with `beam: true` as on Day 10, the lamps out, the storage jars moved to the left wall. The low table is bare (`things: false`), and the tablet is a small wooden `box` in its middle (`[1.22, .1]`), labelled "Writing tablet" (the card's "Writing table" read as a slip); in the middle it is in reach (.95) from every side of the table. Elizabeth kneels on a mat at `[4.0, .2]` with the child (made as on Day 13: a rolled `mat` and a small head) beside her at `[3.7, 1.2]`; three neighbours stand round the room, unlabelled. Zechariah (Day 3's white and blue) starts at the front, `[3.0, 2.9]`, so the walking keys don't sit on the table's arrow. On the guide he goes round the table by its corners (a straight walk stuck on its corner) to `WRITE [1.22, -.98]` behind it and turns to Elizabeth; then 1:60–1:62 are said, and with 1:62 three small "~" bubbles come over the neighbours in turn, each with `murmur` (Day 3's). With 1:63 he turns to the tablet, kneels and works (`t.pose('work')`, `rustle`); once the page with "His name is John" is on screen, HIS NAME IS JOHN is written letter by letter in dark pixel letters on a wooden board drawn just over the tablet (the board on the table is too small to carry letters at the scene's scale); all at once under reduced motion; it goes when the line is done. With 1:64 he rises, turns to Elizabeth and lifts his arms (`beckon`). Name tags are hidden while the bubbles or the words show. Hint: "go to the writing tablet on the table" (touch: "go to the writing tablet, or tap it").
 
 <a id="day-15"></a>
 ### Day 15 · Zechariah's song · Luke 1:67–80
