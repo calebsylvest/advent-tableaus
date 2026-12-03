@@ -33,13 +33,13 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 - **See what things are:** hover over something, walk up to it, or tap it, and its name shows above it.
 - **Read on:** when the story box under the scene shows ▼, click or tap the box, or press space, for the rest of the verse.
 - **Replay:** the replay button or R starts the scene over. The arrow at the top left goes back to the calendar.
-- **Sound:** every scene has small sounds, made in code (footsteps, the story, a quiet ambience, and its moment: a fire, the angel's light, a lamp). They start with your first key, click or tap; the speaker at the top right mutes them, and the browser remembers.
+- **Sound:** on the calendar, only a sheep's bleat when you tap or hover over one (after your first tap, click or key, and never when muted). Every scene has small sounds, made in code (footsteps, the story, a quiet ambience, and its moment: a fire, the angel's light, a lamp). They start with your first key, click or tap; the speaker at the top right mutes them, and the browser remembers.
 
 ## Files
 | File | What |
 |---|---|
 | `index.html` | The calendar page |
-| `calendar.js` | The calendar's picture (the road, the places, the lamps, drawn in code) and its 25 day links |
+| `calendar.js` | The calendar's picture (the road, the places, the lamps, drawn in code) and its 25 day links. The picture lives a little: the temple's lamps twinkle, each window has its own brightness, a light fog drifts, and the sheep shift; hover over or tap a sheep and it steps aside and bleats (held still under reduced motion) |
 | `days.js` | The 25 days: title, reference, and the scene folder once built (`scene: null` until then) |
 | `advent.js` | The date lock and preview rules, shared by the calendar and the scenes |
 | `DAYS.md` | The list of days in story order, with a line on each |

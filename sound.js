@@ -8,7 +8,8 @@
 //
 // One-shots: step (opts.floor: stone, gold, wood, plaster, earth or grass), blip, click, tick, whoosh, angel (a light
 // appearing: one of ANGELS, 'bloom' by default; opts.variant picks another), and the scenes' own moments: murmur
-// (a crowd's low voices), rustle (cloth, kneeling), lift (a clay lamp taken up), warm (a soft low swell of light).
+// (a crowd's low voices), rustle (cloth, kneeling), lift (a clay lamp taken up), warm (a soft low swell of light),
+// and baa (a sheep on the calendar's map; the calendar loads this file for it alone).
 // Loops: fire (a low soft crackle), quern (a hand mill turning), and ambience kept barely there: lamp (a faint
 // crackle), breeze (air in a court by day), wind (a hillside at night), night (a stable: a lamp, a few crickets).
 // Each sound has its own level (a channel), under a master level. DEFAULTS holds the levels Caleb tuned with the
@@ -308,6 +309,23 @@
       s.start(t + .05);
       s.stop(t + .6);
     },
+    // a sheep on the calendar's map, stirred by a hover or a tap: a short, soft 8-bit "baaa", a square wave warbling
+    // (the bleat) through a low filter, sliding down a little; quiet, on the scene moments' channel (v6, 3 Dec)
+    baa: (c, o, t) => {
+      const osc = c.createOscillator(), lp = filter(c, 'lowpass', 1300, 2.5), g = swell(c, t, .07, .04, .22, .55);
+      const wob = c.createOscillator(), depth = c.createGain(), trem = c.createGain(), f = rnd(400, 470);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(f * .82, t);
+      osc.frequency.linearRampToValueAtTime(f, t + .06);
+      osc.frequency.linearRampToValueAtTime(f * .9, t + .55);
+      wob.type = 'square';
+      wob.frequency.value = rnd(16, 20);
+      depth.gain.value = .35;
+      trem.gain.value = .65;
+      wob.connect(depth).connect(trem.gain);
+      osc.connect(lp).connect(trem).connect(g).connect(o);
+      for (const n of [osc, wob]) { n.start(t); n.stop(t + .62); }
+    },
     // a light warming: a soft low major chord swelling in and away, nothing bright
     warm: (c, o, t) => {
       const lp = filter(c, 'lowpass', 1100, .4), g = swell(c, t, 1, 1.3, .8, 4.6);
@@ -391,7 +409,7 @@
     return [s, lfo];
   }
   // which level each sound plays at: the ambience loops share one, and so do the scenes' own moments
-  const CHANNEL_OF = { shimmer: 'angel', breeze: 'lamp', wind: 'lamp', night: 'lamp', murmur: 'moment', rustle: 'moment', lift: 'moment', warm: 'moment', quern: 'moment' };
+  const CHANNEL_OF = { shimmer: 'angel', breeze: 'lamp', wind: 'lamp', night: 'lamp', baa: 'moment', murmur: 'moment', rustle: 'moment', lift: 'moment', warm: 'moment', quern: 'moment' };
   const channelOf = name => CHANNEL_OF[name] || name;
 
   /* ---------- the mix: a gain for each channel, under the master ---------- */
