@@ -342,7 +342,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-17"></a>
 ### Day 17 · Joseph's dream · Matthew 1:20–21
-**Planned** · copy Day 16's house
+**Built and live** · `scenes/josephs-dream` · copied from `scenes/joseph-considers` (`JOSEPH_HOUSE`)
 - **Text:** 1:20, 1:21. The name JESUS comes with its page, as on Day 6.
 - **Space:** Joseph's room: his sleeping mat, a lamp in a niche.
 - **Time and light:** late night.
@@ -350,6 +350,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** putting out the lamp. He goes to the lamp in its niche and puts it out (`lit: false`, its light fading to nothing), then kneels on his mat. In the dark the angel's light comes beside him (`t.sound('angel')`), and the lines.
 - **Sound:** earth floor, lamp ambience (stopped with the lamp); he kneels (`rustle`); the angel (`angel`).
 - **Runtime needed:** none (a lying-down pose would be new; kneeling on the mat does).
+- **As built:** Joseph's room alone (`rooms: [JOSEPH_HOUSE.room]`), Day 16's house block copied whole: the back wall cut at the room's corner, the doorway in the low wall leading out to the dark; no patches (the work area isn't in the picture). Late night: ambient `[.27, .28, .45]`, `stars: 2` as Day 16. The one lamp burns in the niche (`movable`, labelled "Oil lamp"; its light `niche`, radius 5.5, strength 1.35). Joseph starts by the doorway (`[-1.6, -.3]`). The guide is the niche lamp (prop hook, reach .95: he stops three quarters of a tile short of the wall, so a smaller reach never fires): he is walked to `[-4.62, -1.15]` before it, faces it, the flame goes (`lit: false`) and its light fades to nothing over 1.6 s (at once under reduced motion), and the lamp ambience stops with it (`t.loop('lamp', false)`). He then walks to the middle of his mat (`[-4.3, .75]`), kneels facing the angel's place, `rustle`, and 1:20 and 1:21 are said, 1:21 staying (`Infinity`). With 1:20 on screen ("an angel of the Lord appeared to him in a dream" is on its first page) the angel's light comes beside him at `[-2.85, -.45]` over 2.5 s, with `angel`, labelled "Angel of the Lord". Once the page of 1:21 with "Jesus" is on screen, JESUS shows in small letters of light above the angel (Day 6's, with the chimes) and the light brightens; it goes with that page. Name tags are hidden while he kneels (the mat's tag sat on him) and under the name in light. Putting out a lamp has no sound of its own (`sound.js` has none), so the moment's sounds are the lamp's crackle stopping, `rustle` and the angel. Hint: "put out the lamp in the niche" (touch: "…, or tap it").
 
 <a id="day-18"></a>
 ### Day 18 · Emmanuel · Matthew 1:22–25
