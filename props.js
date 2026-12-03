@@ -217,6 +217,49 @@ window.TableauProps = (() => {
       };
     },
 
+    /* a Roman foot soldier, still: a short red tunic, a helmet with a crest, a long curved shield on the left arm and a
+       spear in the right hand; small and faceless like every figure. `scroll: true` makes him the herald instead: no
+       shield or spear, both hands before him holding a scroll, unrolled as far as `open` (0 to 1, a scene may change it).
+       `z` stands him on something (a step). colors: tunic, belt, helmet, crest, shield, boss, skin, feet, spear */
+    soldier(e) {
+      const [x, y] = e.at, yaw = (e.facing == null ? 45 : e.facing) * Math.PI / 180, k = e.scale || 1, z = e.z || 0;
+      const c = e.colors || {}, pal = {
+        robe: col(c.tunic, '#9a2c24'), belt: col(c.belt, '#4a3424'), mantle: col(c.helmet, '#8f8a7e'), skin: col(c.skin, '#b98a66'),
+        feet: col(c.feet, '#5a4636'), crest: col(c.crest, '#b8382a'),
+      };
+      const shield = col(c.shield, '#8a2a22'), boss = col(c.boss, '#c8a04a'), wood = col(c.spear, '#6b5137'), iron = col('#c4c0b6');
+      const paper = col('#e8dcbc'), rod = col('#7a5a3a');
+      const P = local(x, y, yaw), S = (a, b, h) => { const q = P(a * k, b * k, h * k + z); return q; };
+      const reader = !!e.scroll;
+      return {
+        foot: circle(x, y, .36 * k), solid: true, top: [x, y, z + 2.2 * k],
+        bake() {
+          const hand = robed(x, y, yaw, reader
+            ? { z, scale: k, helmet: true, hem: .62, armR: 1.05, bendR: .55, armL: 1.05, bendL: .55, inward: .55 }
+            : { z, scale: k, helmet: true, hem: .62, armR: .45, bendR: .9, armL: .55, bendL: .35 }, pal, bakeAdd);
+          if (reader) return;
+          // the spear: a straight shaft from the ground past the head, an iron point
+          const [hx, hy] = hand, top = z + 2.35 * k;
+          bakeAdd([hx, hy, z], [hx, hy, top], .035 * k, .03 * k, () => wood);
+          bakeAdd([hx, hy, top], [hx, hy, top + .26 * k], .045 * k, .01 * k, () => iron);
+          // the shield: a tall curved board held before the left side, a metal boss in its middle
+          for (let b = -.62; b <= -.1; b += .07) {
+            const bend = Math.pow((b + .36) / .26, 2) * .07;
+            capsule(S(.34 - bend, b, .32), S(.34 - bend, b, 1.38), .06 * k, .06 * k, () => shield, 'solid');
+          }
+          sphere(...S(.4, -.36, .86), .08 * k, boss, 'solid');
+          castShadow(...S(.34, -.36, .6), .3 * k);
+        },
+        paint() {
+          if (!reader) return;
+          // the scroll before him: two rollers, and the sheet between them as wide as it is open
+          const w = .1 + Math.max(0, Math.min(1, e.open || 0)) * .32, h = 1.32;
+          for (const b of [w, -w]) capsule(S(.46, b, h - .17), S(.46, b, h + .17), .035 * k, .035 * k, () => rod, 'solid');
+          if (w > .12) for (let b = -w + .06; b < w - .03; b += .05) capsule(S(.45, b, h - .14), S(.45, b, h + .14), .03 * k, .03 * k, () => paper, 'solid');
+        },
+      };
+    },
+
     /* a sheep, standing or lying down */
     sheep(e) {
       const [x, y] = e.at, yaw = (e.facing || 0) * Math.PI / 180, lying = !!e.lying;
@@ -880,13 +923,16 @@ window.TableauProps = (() => {
     for (let k = 0; k <= n; k++) { const t = k / n; castShadow(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(r0, r1, t) * .9, 1, 0); }
   };
   // a long robe, a head cloth that covers the crown and falls to the shoulders, and no face: small and still.
-  // pose: { z, scale, kneel 0..1, stance (walking swing), armR/armL (forward from hanging), bendR/bendL, inward, staff }
+  // pose: { z, scale, kneel 0..1, stance (walking swing), armR/armL (forward from hanging), bendR/bendL, inward, staff,
+  //   helmet (a helmet with a crest, pal.crest, in place of the head cloth), hem (a shorter tunic, the legs below it) }
   function robed(px, py, yaw, pose, pal, add) {
     const fx = Math.cos(yaw), fy = Math.sin(yaw), base = pose.z || 0, k = pose.scale || 1;
     const P = (a, b, c) => [px + (fx * a - fy * b) * k, py + (fy * a + fx * b) * k, c * k + base];
     const A = (a, b, r0, r1, c) => add(a, b, r0 * k, r1 * k, () => c);
     const kneel = pose.kneel || 0, swing = pose.stance || 0;
-    const shZ = lerp(1.34, .92, kneel), hemZ = .14;
+    const shZ = lerp(1.34, .92, kneel), hemZ = pose.hem || .14;
+    // a short tunic (`hem` above the default) shows the legs below it
+    if (pose.hem && kneel < .5) for (const b of [.11, -.11]) A(P(.08 + swing * Math.sign(b), b, .1), P(.02, b, hemZ + .05), .075, .08, pal.skin);
     if (kneel < .5) {
       A(P(.08 + swing, .11, .06), P(.2 + swing, .11, .05), .07, .07, pal.feet);
       A(P(.08 - swing, -.11, .06), P(.2 - swing, -.11, .05), .07, .07, pal.feet);
@@ -897,8 +943,15 @@ window.TableauProps = (() => {
     if (pal.belt) { const z = lerp(hemZ, shZ, .58), r = lerp(.34, .25, .6) + .02; A(P(0, 0, z), P(0, 0, z + .04), r, r, pal.belt); }
     const head = P(.03, 0, shZ + .3);
     A(head, head, .19, .19, pal.skin);
-    A(P(-.04, 0, shZ + .36), P(-.04, 0, shZ + .36), .2, .2, pal.mantle);
-    A(P(-.08, 0, shZ + .26), P(-.13, 0, shZ - .18), .19, .27, pal.mantle);
+    if (pose.helmet) {
+      // a helmet in place of the head cloth: a round cap, a short guard over the neck, a crest from front to back
+      A(P(-.02, 0, shZ + .38), P(-.02, 0, shZ + .38), .2, .2, pal.mantle);
+      A(P(-.1, 0, shZ + .28), P(-.14, 0, shZ + .16), .17, .15, pal.mantle);
+      A(P(.08, 0, shZ + .58), P(-.16, 0, shZ + .56), .06, .05, pal.crest || pal.mantle);
+    } else {
+      A(P(-.04, 0, shZ + .36), P(-.04, 0, shZ + .36), .2, .2, pal.mantle);
+      A(P(-.08, 0, shZ + .26), P(-.13, 0, shZ - .18), .19, .27, pal.mantle);
+    }
     const arm = (side, a, bend) => {
       const sh = P(0, side * .3, shZ - .05), el = P(Math.sin(a) * .4, side * .34, shZ - .05 - Math.cos(a) * .4);
       const pull = (pose.inward || 0) * .24 * side, ex = Math.sin(a + bend) * .36, ez = Math.cos(a + bend) * .36;
