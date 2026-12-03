@@ -224,7 +224,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-10"></a>
 ### Day 10 · Elizabeth's greeting · Luke 1:41–45
-**Planned** · new folder `scenes/elizabeths-greeting` · copy `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
+**Built and live** · `scenes/elizabeths-greeting` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text** (five lines, each in full):
   - "And it came to pass, that, when Elizabeth heard the salutation of Mary, the babe leaped in her womb; and Elizabeth was filled with the Holy Ghost:" (1:41)
   - "And she spake out with a loud voice, and said, Blessed art thou among women, and blessed is the fruit of thy womb." (1:42)
@@ -243,6 +243,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Runtime needed:** none.
 - **Check:** the door open with daylight; the light and the raised arms come with their pages; nobody covered.
 - **Continuity:** follows Day 9's greeting at the door. Mary stays in this house through Day 12.
+- **As built:** Mary stands beside the open door rather than in it (`MARY [2.85, -3.05]`, facing 115), so the doorway's daylight shows to her right on screen; standing in it she hid it. The meeting spot is `MEET [2.3, -1.85]` (zone radius .6, the arrow's tip on it), a step before her, to her left on screen and nearer. The door is open with `beam: true` and a pale blue sky (`'#cfdce8'`) so it reads against the plaster. Both lamps are out (the niche lamp, as the card says, and the lamp on its stand, since it is morning). The light on Elizabeth (`filled`) follows her; it comes up over 2 s when 1:41's last page (the one with "filled with the Holy Ghost") is on screen, with `warm`; she raises her arms when 1:42 shows and lowers them when 1:43 shows; with 1:45 the light eases to .6 over 4 s. A figure can't be clicked in the runtime, so there is no "tap Mary" hook: on a phone you tap the spot (hint: "go to meet Mary at the door, or tap the floor before her").
 
 <a id="day-11"></a>
 ### Day 11 · Mary's song · Luke 1:46–55
