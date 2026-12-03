@@ -329,7 +329,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-16"></a>
 ### Day 16 · Joseph considers · Matthew 1:18–19
-**Planned** · a new place: Joseph's house in Nazareth
+**Built and live** · `scenes/joseph-considers` · `JOSEPH_HOUSE` is defined here
 - **Text:** 1:18, 1:19.
 - **Space:** Joseph's house and workshop: a fieldstone room like Mary's but larger and rougher, and beside it an open-fronted work area under a roof of beams (no front wall), with a plank floor (`deck`). A workbench built from `box`es, beams and boards stacked against the wall, a pale patch of shavings, a ladder, a lamp on a post. Distinct from Mary's house: timber everywhere.
 - **Time and light:** night: one lamp at the bench, the rest dark.
@@ -338,6 +338,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Sound:** `floor: 'wood'`, `ambience: 'lamp'`.
 - **Runtime needed:** none.
 - **Continuity:** the same house on Day 17.
+- **As built:** two floors in an L of rooms: the room (`[-5.5, -3.5, -.5, 2.5]`, earth, `soil`) and the work area beside it (`[-.5, -3.5, 4.6, 2.1]`, planks, `deck`), with a pale patch of shavings under the bench. Rough fieldstone (`rubble`, `'#9a8c76'`, darker than Mary's) full height on the back edges, a small dark window and a niche with its lamp out; the walls between the room and the work area and on the room's near side are low, with a doorway through (y -2.2 to -.8). The work area has no front wall; its roof of beams shows only as five beam ends set in the top of the back wall (drawn whole, the roof would hide the bench from this camera). A low workbench (a `box` .55 high with a lighter board on it, "Workbench"), beams and boards stacked against the back wall at the right ("Beams and boards") and lying along the far side, a ladder ("Ladder"), and the one lamp on a post at the bench's left end (`[.7, -2.95]`; nearer the doorway it stood in the way to the bench). In the room: a sleeping mat ("Sleeping mat"), storage jars, a basket of grain. Night: ambient `[.33, .33, .5]`, `stars: 2`, the lamp radius 6, strength 1.5. Joseph (`robe '#7a6046'`, mantle `'#bca47c'`) starts in the room at `[-2.6, .6]`. The guide is the bench (prop hook, reach .7): he is walked to `WORK [2.05, -1.75]`, kneels facing the bench and works (`t.pose('work')`, `rustle`), and 1:18 is read. When 1:19 is on screen he rises (`t.pose(null)`), stays facing the bench and holds still (`t.hold(6)`), and the lamp burns down to half over 6 s (at once under reduced motion). 1:19 stays. Hint: "go to the workbench" (touch: "…, or tap it").
 
 <a id="day-17"></a>
 ### Day 17 · Joseph's dream · Matthew 1:20–21
