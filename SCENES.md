@@ -316,7 +316,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-15"></a>
 ### Day 15 · Zechariah's song · Luke 1:67–80
-**Planned** · copy `ELIZABETH_HOUSE`, from outside
+**Built and live** · `scenes/zechariahs-song` · Elizabeth's house from outside, its plaster and wood from `scenes/elizabeth-hides`
 - **Text:** fourteen verses as six or seven lines: keep 1:68, 1:76, 1:78–79 and 1:80, and shorten the rest with "…". 1:67: "Then his father Zechariah was filled with the Holy Spirit and prophesied:"
 - **Space:** the courtyard before Elizabeth's house, facing east over the hills.
 - **Time and light:** the end of the night: dark, one lamp. When "the Dawn will visit us from on high" (1:78) is on screen, dawn comes: a light low in the east (`sky: true`) rises over the courtyard.
@@ -325,6 +325,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Ending:** 1:80 stays: the child grows and lives in the wilderness.
 - **Sound:** earth floor, `wind` (a hillside at night); the dawn comes (`warm`).
 - **Runtime needed:** none, unless Elizabeth holds the child (Day 13's `child` prop).
+- **As built:** seven lines: 1:67; 1:68; 1:69, 1:72 and 1:74–75 as one line shortened with "…"; 1:76–77 in full; 1:78; 1:79; 1:80, staying (`Infinity`). The courtyard is one floor of earth (`rooms: [[-4.6, -3.6, 3.8, 3.6]]`) with a worn way of flat stones; the house's plaster wall stands on the back-left edge, its door open on a lamp within, a small window, the roof-beam ends, and a ladder up to the roof (Day 11's, labelled "Ladder to the roof"); the low east wall of fieldstone (`rubble`, 1 high) runs along the back-right edge; a cold clay oven, a water jar and an olive tree in the courtyard. Night: ambient `[.3, .32, .52]`, `stars: 3`. Elizabeth can't hold the child (a `person` has no such pose), so she kneels on a mat at the door with the child (made as on Day 13) lying beside her. Zechariah (Day 3's white and blue) starts just out of the door with the lit lamp in his hand (`t.carry('lamp')`, its light following `t.hand`). The spot is `SET [.7, -2.75]` (zone radius .6, the arrow's tip on it): he is walked onto it, faces the wall, and after .8 s the lamp is on the wall (`t.carry(null)`, a `movable` lamp there shows, its light eases onto it), and the song begins. With "And you, child" he turns to the child; once the page with "the Dawn will visit us from on high" is on screen, dawn comes over 7 s (`warm`): a glow low in the east on the sky beyond the house's corner (`sky: true`, radius 3.6, so it stays inside the picture: a larger one stopped in a hard edge at the picture's side), rising a little as it comes, and a broad warm light over the courtyard; his lamp and the lamp within dim to about half. He turns to the dawn. Under reduced motion the dawn comes at once. Hint: "set your lamp on the east wall" (touch: "…, or tap the ground before it").
 
 <a id="day-16"></a>
 ### Day 16 · Joseph considers · Matthew 1:18–19
