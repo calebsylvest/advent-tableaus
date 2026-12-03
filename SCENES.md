@@ -354,7 +354,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-18"></a>
 ### Day 18 · Emmanuel · Matthew 1:22–25
-**Planned** · a lane in Nazareth between Joseph's house and Mary's
+**Built and live** · `scenes/emmanuel` · a lane in Nazareth between Joseph's house and Mary's; the stone from `scenes/joseph-considers`, the courtyard wall from `scenes/gabriel-nazareth`
 - **Text:** 1:22–23, 1:24, 1:25 (as written, respectfully).
 - **Space:** a short lane between houses: Joseph's door at one end, and at the other Mary's courtyard wall and gateway (Day 5's, from outside).
 - **Time and light:** morning after the dream, clear daylight.
@@ -362,6 +362,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** Joseph walks the lane, which curves, to Mary's gateway and stops before her. When the page with "God with us" is on screen, GOD WITH US shows for a moment in light over the gateway (as Day 6).
 - **Sound:** earth floor.
 - **Runtime needed:** none.
+- **As built:** three lines: 1:22–23 as one line in full, 1:24, and 1:25, staying (`Infinity`). The lane is three overlapping stretches (`LANE`) stepping from Joseph's door at the back right, past a neighbour's house where it turns, to Mary's courtyard wall at the back left, so the way round is a bend and not a corridor. Joseph's house is a full-height wall of Day 16's stone and timber along the back edge, with his door, a small dark window, beam ends and a water jar ("Water jar"); the neighbour's house has a shut door; Mary's courtyard wall is Day 5's (`'#b0a288'`, 1.5 high, `rubble`), its gateway open on the courtyard's daylight, with the olive tree ("Olive tree") showing over the wall. Morning: Day 3's daylight (`ambient [.93, .9, .84]`, `rays`), shadows behind things as Day 9. Mary (a `person` in Day 5's colours, labelled "Mary") stands in her gateway (`[-5.05, .8]`). Joseph starts just out of his door (`[3.95, -2.75]`). The spot before her is `MEET [-4.0, -.25]` (zone radius .6, the arrow's tip on it), a step to her right on screen: straight before her he covered her. On enter he is walked onto it, faces her and holds, and the lines are said. Once the last page of 1:22–23 (the one with "God with us") is on screen, GOD WITH US shows in small letters of light over the gateway (Day 6's way, the words drawn in this scene) with a soft light there (`gate`) and `warm`; both go with that page. Name tags are hidden while the words show. No angel sound: no angel is in this scene. Hint: "walk the lane to Mary’s gateway" (touch: "…, or tap the spot before her").
 
 <a id="day-19"></a>
 ### Day 19 · The decree of Caesar Augustus · Luke 2:1–3
