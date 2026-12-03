@@ -19,7 +19,7 @@ window.ADVENT = {
     { day: 10, scene: 'elizabeths-greeting', title: 'Elizabeth’s greeting', ref: 'Luke 1:41–45' },
     { day: 11, scene: 'marys-song', title: 'Mary’s song', ref: 'Luke 1:46–55' },
     { day: 12, scene: 'three-months', title: 'Three months together', ref: 'Luke 1:56' },
-    { day: 13, scene: null, title: 'John is born', ref: 'Luke 1:57–58' },
+    { day: 13, scene: 'john-is-born', title: 'John is born', ref: 'Luke 1:57–58' },
     { day: 14, scene: null, title: '“His name is John”', ref: 'Luke 1:59–66' },
     { day: 15, scene: null, title: 'Zechariah’s song', ref: 'Luke 1:67–80' },
     { day: 16, scene: null, title: 'Joseph considers', ref: 'Matthew 1:18–19' },

@@ -291,7 +291,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-13"></a>
 ### Day 13 · John is born · Luke 1:57–58
-**Planned** · copy `ELIZABETH_HOUSE`
+**Built and live** · `scenes/john-is-born` · copied from `scenes/elizabeth-hides` (`ELIZABETH_HOUSE`)
 - **Text:** "When the time came for Elizabeth to have her child, she gave birth to a son." (1:57) "Her neighbors and relatives heard that the Lord had shown her great mercy, and they rejoiced with her." (1:58)
 - **Space:** Elizabeth's house, with the inner room at its heart: the bed, and the child swaddled beside her.
 - **Time and light:** night, lamps lit: the niche lamp, the lamp on its stand, and the lamps the neighbours bring.
@@ -299,6 +299,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** the neighbour carries a lit lamp in (`t.carry('lamp')` from load) and sets it on the low table (a small zone before the table): the room warms with one more light, and the lines.
 - **Sound:** plaster floor, lamp ambience; the room warms (`warm`).
 - **Runtime needed:** a swaddled child outside a manger (a small `child` prop, made from the manger's child). That is a `props.js` change: build it on a branch for Caleb before the day.
+- **As built:** there is no `child` prop yet (the runtime change wasn't made), so the child is made in `scene.js` from props that exist: a small rolled `mat` in pale cloth with darker bands (labelled "The child") and a small skin-coloured `box` for the head. Swap it for the `child` prop once Caleb has one. The outer door is open on the night (no `beam`, `sky: '#2c2e46'` on both outer walls); ambient `[.38, .37, .5]`, `stars: 0`. Elizabeth kneels at `[-3.1, -2.0]` by the foot of the bed, facing 142, with the child on the mat at `[-4.0, -1.3]`, to her left on screen (behind her, as first placed, it was hidden). Three neighbours stand in the main room (`[.35, -2.85]`, `[-.75, -.65]`, `[.25, 1.6]`), unlabelled; the lamps they brought are one on the chest and one on the floor among them. The neighbour (player, an olive robe and pale head cloth) starts just in at the door (`[3.7, -2.9]`) with the lamp in her hand (`t.carry('lamp')` in `start`, its light following `t.hand`). The spot is `SET [.85, -1.15]`, behind the table (zone radius .6, the arrow's tip on it): at the card's front side, and further right, the lamp stand's post stood in front of her on screen. On enter she is walked onto it and faces the table; after .8 s the lamp is on the table (`t.carry(null)`, a `movable` lamp there shows, its light eases onto it over .5 s), `warm`, and a broad warm light (`warmth`) comes up over 2.5 s. Then she turns to Elizabeth and 1:57 and 1:58 are said, 1:58 staying (`Infinity`). A click or tap on the table does the same (`table` hook, no arrow, `walkIn: false`). Hint: "set your lamp on the low table" (touch: "…, or tap the table").
 
 <a id="day-14"></a>
 ### Day 14 · "His name is John" · Luke 1:59–66
