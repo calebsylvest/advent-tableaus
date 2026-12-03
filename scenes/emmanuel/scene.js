@@ -1,4 +1,4 @@
-// Day 18 · Emmanuel · Matthew 1:22–25 (Berean Standard Bible).
+// Day 18 · Immanuel · Matthew 1:22–25 (Berean Standard Bible).
 // A lane in Nazareth on the morning after the dream: it runs from Joseph's door, past a neighbour's house, and turns
 // to Mary's courtyard wall and its gateway (Day 5's, seen from outside), where Mary stands. Clear daylight. You are
 // Joseph, at his own door. Walk the lane to her gateway and stop before her; the verses are said, and when the page
@@ -26,7 +26,7 @@ const MEET = [-4.0, -.25];           // the spot before her, to her right on scr
 const START = [3.95, -2.75];          // Joseph, just out of his door
 
 window.TABLEAU = {
-  title: 'Emmanuel',
+  title: 'Immanuel',
   alt: 'A narrow lane between fieldstone houses in Nazareth in clear morning light. A man in a brown working robe walks from his own door along the lane, round its turn, to a courtyard wall with a gateway, where a young woman in a blue head cloth stands, and stops before her; for a moment the words GOD WITH US show in light over the gateway.',
   view: { originY: 2, shadowX: .25, shadowY: -.9 },
   page: { bg: '#17161c', ink: '#ece4d2', muted: '#9a93a0' },

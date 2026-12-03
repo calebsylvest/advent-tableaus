@@ -24,7 +24,7 @@ window.ADVENT = {
     { day: 15, scene: 'zechariahs-song', title: 'Zechariah’s song', ref: 'Luke 1:67–80' },
     { day: 16, scene: 'joseph-considers', title: 'Joseph considers', ref: 'Matthew 1:18–19' },
     { day: 17, scene: 'josephs-dream', title: 'Joseph’s dream', ref: 'Matthew 1:20–21' },
-    { day: 18, scene: 'emmanuel', title: 'Emmanuel', ref: 'Matthew 1:22–25' },
+    { day: 18, scene: 'emmanuel', title: 'Immanuel', ref: 'Matthew 1:22–25' },
     { day: 19, scene: 'decree', title: 'The decree of Caesar Augustus', ref: 'Luke 2:1–3' },
     { day: 20, scene: null, title: 'Leaving Nazareth', ref: 'Luke 2:4–5' },
     { day: 21, scene: null, title: 'Arriving in Bethlehem', ref: 'Luke 2:6' },
