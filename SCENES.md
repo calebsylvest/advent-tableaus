@@ -247,7 +247,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-11"></a>
 ### Day 11 · Mary's song · Luke 1:46–55
-**Planned** · new folder `scenes/marys-song` · take the plaster colours and the house's footprint from `scenes/elizabeth-hides`
+**Built and live** · `scenes/marys-song` · the plaster colours and the house's footprint from `scenes/elizabeth-hides`
 - **Text** (ten verses as six lines; check each against the KJV):
   - "And Mary said, My soul doth magnify the Lord, And my spirit hath rejoiced in God my Saviour." (1:46–47)
   - "For he hath regarded the low estate of his handmaiden: for, behold, from henceforth all generations shall call me blessed." (1:48)
@@ -266,6 +266,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Sound:** `floor: 'plaster'` (a plastered roof), `ambience: 'breeze'`; no moment sound: her words are the moment, and there is no music.
 - **Runtime needed:** none. (The `ladder` prop leans on a wall, which the roof doesn't have, so the ladder's top is built from boxes.)
 - **Check:** Mary and Elizabeth clear of each other with her arms raised; the light steps with the pages; the long lines page cleanly at phone width.
+- **As built:** the roof is `base: 'flat'` (`'#cbb894'`) on Day 4's footprint, with plaster parapets .8 high on the back edges and .6 on the front ones. The hatch is a dark patch and a flat dark box at the front corner (`[4.1, 2.5]` to `[5.1, 3.5]`), with two rails and a rung of the ladder rising out of it. Figs are small dark boxes on a mat (labelled "Figs drying") beside a basket of them. Mary starts at `[2.6, 1.2]`, a little in from the hatch, so she doesn't stand over it on screen. Elizabeth kneels at `[-3.3, .9]` facing out (180); the spot at the parapet is `[-4.6, 1.4]` (zone radius .6, the arrow's tip on it). The afterglow (`[-8.5, .5, 1.2]`, radius 10.5, strength 1.15) lights the roof but **not the sky**: with `sky: true` its glow stopped at the picture's edge in a hard rectangle. With each new page (tracked from the story box's line and page) it steps from 1 down to .2 over the six lines, and the lamp from .4 up to 1.2; on the last line she lowers her arms. Touch hint: "go to the edge of the roof, or tap the spot there". No moment sound, as the card says.
 
 <a id="day-12"></a>
 ### Day 12 · Three months together · Luke 1:56
