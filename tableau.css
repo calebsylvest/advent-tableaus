@@ -49,6 +49,16 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 /* the speaker (a scene with sound): waves while sound is on, a cross while it is off */
 #chrome button#sound { display: grid; padding: 10px; }
 #sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
+/* share (every day): a pixel tray with an arrow out of it, first of the tools; "Link copied" shows for a moment under
+   it in a key-cap tag like an object's name */
+#chrome button#share { display: grid; padding: 10px; }
+#chrome .tools { position: relative; }
+#copied {
+  position: absolute; left: 0; top: 100%; margin-top: -2px; z-index: 2; pointer-events: none; white-space: nowrap;
+  font-size: 11px; line-height: 15px; padding: 1px 6px 2px; color: #1c1b19; background: #eee8da;
+  border: 1px solid #1c1b19; box-shadow: inset 0 -2px 0 #b9b1a8;
+}
+#copied[hidden] { display: none; }
 #chrome a:hover, #chrome a:focus-visible, #chrome button:hover, #chrome button:focus-visible { color: var(--ink); }
 /* an object's name: a small key-cap tag over it, like the WASD caps */
 #label {

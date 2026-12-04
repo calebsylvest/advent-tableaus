@@ -13,6 +13,7 @@ import { statSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { days, built } from './day-pages.mjs';
+import { stampAll } from './stamp-assets.mjs';
 const require = createRequire(process.env.PLAYWRIGHT_PKG || import.meta.url);
 const { chromium } = require('playwright');
 const BASE = 'http://127.0.0.1:' + (process.env.PORT || 5310) + '/';
@@ -113,4 +114,5 @@ for (const d of todo) {
   console.log('wrote assets/og/day-' + d.day + '.png, ' + kb + ' KB · ' + info.lines.join(' / ') + ' · scene ' + JSON.stringify(info.sceneBox));
 }
 await browser.close();
+stampAll(); // the pages' og:image ?v= follows each image's own hash, so a changed card is fetched again
 if (failed) process.exit(1);

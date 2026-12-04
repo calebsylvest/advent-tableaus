@@ -10,14 +10,15 @@
 //   node scripts/day-pages.mjs          writes the pages (only files that change), prints what it did
 //   node scripts/day-pages.mjs --check  writes nothing; exits 1 if a built day's page or old address is missing or stale
 // scripts/next-day.mjs runs it too (writePages), so a built day always gets its page. Every page it writes, and
-// the calendar's index.html, gets its script and stylesheet links stamped with the bundle's ?v= (scripts/stamp-assets.mjs).
+// the calendar's index.html, gets its script and stylesheet links stamped with the bundle's ?v=, and its share image
+// with the image's own ?v= (scripts/stamp-assets.mjs).
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { stamp, stampAll } from './stamp-assets.mjs';
+import { stamp, stampAll, SITE } from './stamp-assets.mjs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
-export const SITE = 'https://www.calebsylvest.com/experiments/advent-tableaus/';
+export { SITE };
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sandbox = { window: {} };
 runInNewContext(readFileSync(join(root, 'days.js'), 'utf8'), sandbox, { filename: 'days.js' });
@@ -127,7 +128,7 @@ export function writePages({ check = false, log = console.log } = {}) {
     if (!d.scene) continue;
     if (!built(d)) { log('day ' + d.day + ': scenes/' + d.scene + '/scene.js is missing'); stale++; continue; }
     put('day-' + d.day + '/index.html', stamp(dayPage(d)));
-    put('scenes/' + d.scene + '/index.html', oldPage(d));
+    put('scenes/' + d.scene + '/index.html', stamp(oldPage(d)));
   }
   for (let n = 1; n <= 25; n++) { // a day page left over from a day that's no longer built
     if (existsSync(join(root, 'day-' + n)) && !built(days.find(d => d.day === n))) { log('day-' + n + '/ is here, but day ' + n + ' is not built in days.js'); stale++; }

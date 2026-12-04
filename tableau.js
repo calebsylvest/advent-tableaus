@@ -1,6 +1,7 @@
 'use strict';
 // Scene runtime: turns window.TABLEAU (a scene description, see SCENES.md) into a small playable place.
-// It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box, replay and, for a scene that has it, sound (sound.js).
+// It bakes the ground and props once, then runs the player, the hooks, the lights, the labels, the story box, replay,
+// a share button and, for a scene that has it, sound (sound.js).
 // Load order on a day page (day-N/index.html, written by scripts/day-pages.mjs): days.js, advent.js, the scene's
 // scene.js (from scenes/<id>/), engine.js, props.js, sound.js, track.js, tableau.js.
 // Adapted from life-tableaus: adds a page colour and stars, scene lights (night, lamps, a glow), a robed
@@ -920,6 +921,64 @@
     SOUND.onMute(show);
     button.addEventListener('click', () => { SOUND.muted = !SOUND.muted; track('sound_toggle', { muted: SOUND.muted }); });
     nav.lastChild.prepend(button);
+  }
+  // a day gets a share button, first of the tools (Caleb, 4 Dec 2026: "add a share icon button on each scene page"):
+  // the system's share sheet where there is one (phones, some desktops), with the day's title and its address on
+  // calebsylvest.com; elsewhere it copies the address and says so for a moment, in a tag like an object's name
+  if (ENTRY) {
+    const px = rs => rs.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+    const arrow = px([[5, 1, 2, 7], [4, 2, 1, 1], [3, 3, 1, 1], [7, 2, 1, 1], [8, 3, 1, 1]]);
+    const tray = px([[1, 5, 2, 1], [9, 5, 2, 1], [1, 6, 1, 4], [10, 6, 1, 4], [1, 10, 10, 1]]);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const url = canonical ? canonical.href : 'https://www.calebsylvest.com/experiments/advent-tableaus/day-' + ENTRY.day + '/';
+    const shareTitle = 'Day ' + ENTRY.day + ' · ' + ENTRY.title + ' · Advent Tableau';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'share';
+    button.title = 'Share';
+    button.setAttribute('aria-label', 'Share this day');
+    button.innerHTML = `<svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${arrow}${tray}</svg>`;
+    const note = document.createElement('span');
+    note.id = 'copied';
+    note.setAttribute('role', 'status');
+    note.hidden = true;
+    let noteTimer = 0;
+    const say = text => {
+      note.textContent = text;
+      note.hidden = false;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => { note.hidden = true; }, 1800);
+    };
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(url); }
+      catch (e) { // no clipboard API (or not allowed): the old way, through a hidden text box
+        const box = document.createElement('textarea');
+        box.value = url;
+        box.setAttribute('readonly', '');
+        box.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.append(box);
+        box.select();
+        const done = document.execCommand && document.execCommand('copy');
+        box.remove();
+        if (!done) { say('Copy failed'); return; }
+      }
+      track('share', { method: 'copy', content_type: 'day', item_id: 'day-' + ENTRY.day });
+      say('Link copied');
+    };
+    button.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareTitle, url });
+          track('share', { method: 'native', content_type: 'day', item_id: 'day-' + ENTRY.day });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // closed the sheet: nothing to do
+        }
+      }
+      copy();
+    });
+    nav.lastChild.prepend(button);
+    nav.lastChild.append(note);
   }
   const storyBox = document.createElement('div');
   storyBox.id = 'story';
