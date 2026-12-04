@@ -419,7 +419,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-23"></a>
 ### Day 23 · Keeping watch by night · Luke 2:8
-**Planned** · copy `scenes/shepherds-field`
+**Built and live** · `scenes/keeping-watch` · copied from `scenes/shepherds-field` (Day 24's field)
 - **Text:** 2:8.
 - **Space:** Day 24's field, the same place, before the glory.
 - **Time and light:** night: the fire low, starlight.
@@ -427,6 +427,8 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** tending the fire. The shepherd kneels at the fire and feeds it (`t.pose('work')`); it catches (`t.sound('whoosh')`, `t.loop('fire')`) and its light grows out to the sheep. Then the quiet watch.
 - **Sound:** `floor: 'grass'`, `ambience: 'wind'`; the `whoosh` and the `fire` loop.
 - **Runtime needed:** none.
+- **As built:** one line, 2:8, said as the fire catches and staying (`Infinity`); none on load. Day 24's field copied whole: the same grass, sheepfold ("Sheepfold"), olive tree ("Olive tree"), rocks and bushes, the fire ("Fire") at `[2.5, -2]`, the two shepherds ("Shepherd") and the eight sheep in the same places, and the shepherd (player, with his staff) at Day 24's start. No angel, no glory. Night: ambient `[.28, .34, .6]`, `stars: 9`. The fire has burned low: its light is a small glow (`embers`, radius 2.2, strength .8). **The flame itself can't be made low**: the `fire` prop always draws the same flickering flame, so "low" is its light only. The guide is the fire (prop hook, reach .95): he is walked to `FEED [1.62, -1.45]`, beside it on screen, kneels facing it and works (`work`, `rustle`); 1.8 s later it catches (`whoosh`, then the `fire` loop) and its light grows out over the flock over 3.5 s (`fire`, radius 6.6, strength 1.35, at once under reduced motion), and 2:8 is said; 2.6 s later he rises and turns to the sheep to keep watch. The fire's name tag is hidden while he kneels. Hint: "tend the fire" (touch: "…, or tap it").
+- **Changes against the card:** the flame is drawn at its full size throughout (the runtime); the fire's light, not the flame, is what grows; he rises at the end to stand watch facing the flock.
 
 <a id="day-24"></a>
 ### Day 24 · The shepherds · Luke 2:8–14
