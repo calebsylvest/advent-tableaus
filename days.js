@@ -28,7 +28,7 @@ window.ADVENT = {
     { day: 19, scene: 'decree', title: 'The decree of Caesar Augustus', ref: 'Luke 2:1–3' },
     { day: 20, scene: 'leaving-nazareth', title: 'Leaving Nazareth', ref: 'Luke 2:4–5' },
     { day: 21, scene: 'arriving-bethlehem', title: 'Arriving in Bethlehem', ref: 'Luke 2:6' },
-    { day: 22, scene: null, title: 'No room in the inn', ref: 'Luke 2:7' },
+    { day: 22, scene: 'no-room', title: 'No room in the inn', ref: 'Luke 2:7' },
     { day: 23, scene: null, title: 'Keeping watch by night', ref: 'Luke 2:8' },
     { day: 24, scene: 'shepherds-field', title: 'The shepherds', ref: 'Luke 2:8–14' },
     { day: 25, scene: 'the-manger', title: 'The manger', ref: 'Luke 2:7, 16' },

@@ -406,7 +406,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-22"></a>
 ### Day 22 · No room in the inn · Luke 2:7
-**Planned** · a house in Bethlehem: its guest room, and its lower room where the animals are kept
+**Built and live** · `scenes/no-room` · a house in Bethlehem: its guest room, and the lower room of Day 25's stable
 - **Text:** 2:7, ending on "because there was no room for them in the inn."
 - **Space:** a house of two levels shown as two rooms: the guest room (the inn), crowded and lamplit; and the lower room with mangers and straw, the stable of Day 25.
 - **Time and light:** night.
@@ -414,6 +414,8 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** a dialogue beat at the guest room's door: there is no room; then the lamp in the lower room is lit and its light comes up.
 - **Sound:** stone floor; lamp ambience.
 - **Continuity:** build the lower room to match Day 25's stable.
+- **As built:** 2:7 in full, as two lines so the reveal can follow it: "And she gave birth … laid Him in a manger," and "because there was no room for them in the inn.", the second staying (`Infinity`). Two rooms side by side (`GUEST [-6.2, -4.2, -1.2, 1.4]`, `LOWER [-1.2, -4.2, 4.8, 2.6]`). The guest room, at the back left, is plastered (Day 4's style, a warmer colour), with a lamp in a niche and one on a stand, both lit, a small window on the night, four mats and six guests (four kneeling on their mats, two standing), unlabelled; it is "up a step": its doorway in the low partition (1.1) has a stone step in it. The lower room, at the front right, is Day 25's stable: board walls (the outer door open on the night), the eaves' beam, straw, a hay bale, the oil lamp on its post ("Oil lamp", unlit: a `movable` lamp with `lit: false`), the manger with the child ("The manger", along x, as Day 25), Mary kneeling in prayer by it ("Mary", Day 25's pose), an ox lying ("Ox"), a donkey ("Donkey") and a sheep. Night: ambient `[.3, .3, .46]`, `stars: 2`. Joseph (Day 16's robe, with his staff) starts just in at the outer door. The guide is a zone at the guest room's door (`AT_DOOR [-.5, -1.85]`, radius .55, the arrow's tip on it): he is walked onto it and looks in; two of the guests answer in turn with a "~" bubble and `murmur` (Day 19's bubbles), the name tags hidden while they show: there is no room. He turns away and walks to the lamp along one smooth curve (`LIGHT_IT [-.5, -3.0]`, beside the lamp on screen so he doesn't cover it), lights it (`lit: true`, its light up over 2.5 s, `warm`), and the verse is said. Once the page with "laid Him in a manger" is on screen, the light at the manger warms (Day 25's `manger` light) and he turns to it. Hint: "go to the guest room’s door" (touch: "…, or tap the floor before it").
+- **Changes against the card:** Joseph lights the lower room's lamp himself (the card says only that it is lit); Mary and the child in the manger are in the lower room from the start, in the dark (a figure can't appear in the runtime), and the light at the manger warms with its page; the guests' "no room" is shown as their murmured answer, no words; the floor sounds `stone` as the card says, though the lower room is straw on earth as on Day 25.
 
 <a id="day-23"></a>
 ### Day 23 · Keeping watch by night · Luke 2:8
