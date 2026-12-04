@@ -393,7 +393,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 
 <a id="day-21"></a>
 ### Day 21 · Arriving in Bethlehem · Luke 2:6
-**Planned** · a new place: Bethlehem
+**Built and live** · `scenes/arriving-bethlehem` · a new place: Bethlehem, its gate and a street
 - **Text:** 2:6.
 - **Space:** the gate of a small hill town and the street inside it, crowded with travellers come for the census (unlabelled).
 - **Time and light:** evening: lamps in doorways and windows, the first stars.
@@ -401,6 +401,8 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Main interaction:** a walk with a turn: Joseph goes up the street looking for lodging, past lit doorways full of people; the arrow is at the far end of the street, where Day 22's house stands.
 - **Sound:** stone floor.
 - **Runtime needed:** none.
+- **As built:** one line, 2:6, said once he reaches the far house and staying (`Infinity`); none on load. The street is two overlapping stretches (`STREET_IN` along x from the gate, `STREET_UP` turning up to the far end), so the way up has one turn and isn't a square, paved (`base: 'stone'`), worn darker where people walk, with beaten earth outside the gate. The town gate is two tall stone posts (one labelled "Town gate") with a stretch of town wall either side, at the front right. Fieldstone houses stand full height on the back edges of both stretches, with beam ends; three doorways stand open and lamplit (a warm `sky`, and a lamp light spilling onto the street before each), two windows lit, one door shut; the near sides are low walls (.6) so you can see in. The house at the far end (Day 22's) is a paler wall across the street with its door and an oil lamp on a post beside it ("Oil lamp"). Evening: ambient `[.47, .48, .62]`, `stars: 3`, the last of the dusk over the gate. Five people stand in and before the doorways and two travellers with their bundles in the street, unlabelled. Mary (Day 5's colours, "Mary") waits just inside the gate; Joseph (Day 16's robe, with a staff for the road, as on Day 20) starts beside her (`[5.8, .45]`). As he passes each of the three crowded doorways (within 1.2 tiles, once he has moved), a small "~" bubble comes over one of the people there, with `murmur` (Day 19's bubbles); name tags are hidden while one shows. The guide is a zone before the far house's door (`GOAL [-1.15, -5.55]`, radius .6, the arrow's tip on it): on enter he is walked onto it and faces the door, the lamp by it burns brighter (strength .7 to 1.5 over 2.5 s, `warm`), and 2:6 is said. Hint: "go up the street, looking for lodging" (touch: "…, or tap its far end").
+- **Changes against the card:** the people in the doorways murmur as he passes (the card has them only standing there); the far house's lamp brightening is the ending (the card names only where the arrow is); the ambience is `breeze` and the moment sounds `murmur` and `warm` besides the stone floor; Joseph carries his staff, as from Day 20.
 
 <a id="day-22"></a>
 ### Day 22 · No room in the inn · Luke 2:7
