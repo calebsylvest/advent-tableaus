@@ -43,6 +43,13 @@
   .pic canvas { display: block; image-rendering: pixelated; }
   .pic .err { color: #e98b7a; font-size: 11px; max-width: 14em; }
   figcaption { font-size: 11px; text-align: center; max-width: 18em; }
+  /* one example of a day's share image (assets/og/day-N.png, 1200 × 630), at half size: one image pixel per device
+     pixel on a 2× screen, pixelated so it stays crisp where it scales */
+  .share { background: var(--card); border: 1px solid var(--line); padding: 10px 12px 12px; margin: 0 0 20px; }
+  .share h2 { font: inherit; font-size: 14px; font-weight: 600; margin: 0; }
+  .share p { margin: 4px 0 10px; color: var(--muted); }
+  .share a.og { display: block; width: 600px; max-width: 100%; line-height: 0; }
+  .share img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; image-rendering: pixelated; border: 1px solid var(--line); box-sizing: border-box; }
   .render { position: fixed; left: -10000px; top: 0; width: 720px; height: 560px; border: 0; visibility: hidden; }
 </style>
 </head>
@@ -59,6 +66,12 @@
   <span class="muted" id="status">reading the scenes…</span>
 </div>
 <main class="views">
+  <section class="share" aria-labelledby="share-h">
+    <h2 id="share-h">Share image</h2>
+    <p>Each day gets its own share image for links: the day's title and reference beside its scene at its moment. This is Day 3's.</p>
+    <!-- ?v= is the first 8 hex of the image's SHA-256 (stamp-assets.mjs stamps only .js and .css); change it when the image changes -->
+    <a class="og" href="../day-3/" data-keep><img src="../assets/og/day-3.png?v=6f34a4b8" alt="Day 3's share image: the Advent Tableau wordmark, The people waiting outside, Luke 1:21–23, beside the stone court before the temple where the people wait" width="1200" height="630" loading="lazy"></a>
+  </section>
   <div class="controls">
     <div id="filters" role="group" aria-label="Type">
       <button type="button" data-cat="all" aria-pressed="true">All</button>
