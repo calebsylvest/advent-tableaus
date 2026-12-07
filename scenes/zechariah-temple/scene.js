@@ -82,11 +82,15 @@ window.TABLEAU = {
   update(t) {
     const s = t.state;
     if (!s.burned) return;
-    if (!s.appeared && t.time - s.burned > 4.5) {
+    // 1:11 waits its turn behind 1:8–9; the angel's light comes once its page is on screen, not before
+    if (!s.told && t.time - s.burned > 4.5) {
+      s.told = true;
+      t.say(VERSES.appeared, 7.5);
+    }
+    if (s.told && !s.appeared && showing(VERSES.appeared)) {
       s.appeared = t.time;
       t.light('angel', 1, 3);
       t.sound('angel'); // the angel's light: the sound chosen in the mix (sound.js ANGELS)
-      t.say(VERSES.appeared, 7.5);
     }
     if (s.appeared && !s.spoke && t.time - s.appeared > 7.5) {
       s.spoke = true;
@@ -94,6 +98,9 @@ window.TABLEAU = {
     }
   },
 };
+
+// the line the story box is showing (its whole text, as the screen reader hears it)
+const showing = text => { const n = document.querySelector('#story .sr'); return !!n && n.textContent === text; };
 
 function burn(t) {
   if (t.state.burned) return;

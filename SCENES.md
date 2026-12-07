@@ -127,7 +127,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, dim (`ambient [.42, .37, .44]`): the lampstand's light, then the altar's red coals, then the angel.
 - **Characters:** Zechariah (player) in white linen. The angel as light at the altar's right side once it appears, labelled "Angel of the Lord".
 - **Props and labels:** centred stairs up to the veil ("The veil"), the golden altar ("Altar of incense"), one seven-branched lampstand ("Lampstand (menorah)"), the table of showbread ("Table of showbread").
-- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and 4.5 s later the angel's light comes. Lines 1:8–9, 1:11, 1:13. The veil has a look hook with no arrow.
+- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and the angel's light comes with the page of 1:11 ("Just then an angel of the Lord appeared"), once 1:8–9 has been read. Lines 1:8–9, 1:11, 1:13. The veil has a look hook with no arrow.
 - **Sound:** gold floor, lamp ambience; the incense catches (`whoosh`, then the `fire` loop); the angel (`angel`).
 - **Continuity:** Day 2 is the same room.
 
