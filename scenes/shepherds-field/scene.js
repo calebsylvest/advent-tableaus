@@ -119,6 +119,8 @@ function glory(t) {
   if (t.state.glory) return;
   t.state.glory = t.time;
   t.walkTo(MIDDLE[0], MIDDLE[1]);
-  for (const k of ['glory', 'fear', 'born', 'sign', 'host']) t.say(VERSES[k], 1);
+  // 2:8, if it is still showing, reads its last page sooner, so the angel comes with 2:9 without a long wait
+  t.say(VERSES.glory, 1, { cut: true });
+  for (const k of ['fear', 'born', 'sign', 'host']) t.say(VERSES[k], 1);
   t.say(VERSES.song, Infinity);
 }

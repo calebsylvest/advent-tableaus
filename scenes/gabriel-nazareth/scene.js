@@ -119,14 +119,15 @@ window.TABLEAU = {
     }
     if (s.settled && t.player.pose !== 'work') quern.turning = false; // she got up (read now: `p` is from before she knelt this frame)
     t.loop('quern', !!quern.turning); // the stone grinding while it turns
-    // a little after she has begun, the light gathers in the gateway, then comes along the way to her
-    if (s.settled && !s.came && t.time - s.settled > 3.5) {
+    // a little after she has begun, the light gathers in the gateway, then comes along the way to her; quicker since
+    // the 7 Dec 2026 pass (Caleb: tighten the quiet stretch): 2 s at the mill, 1 s gathering, 4.5 s across (was 3.5, 1.5, 7)
+    if (s.settled && !s.came && t.time - s.settled > 2) {
       s.came = t.time;
-      t.light('angel', 1, 2);
+      t.light('angel', 1, 1.5);
       t.sound('angel'); // the light gathers in the gateway
     }
     if (s.came) {
-      const k = Math.min(1, Math.max(0, (t.time - s.came - 1.5) / 7)), at = along(WAY, k * k * (3 - 2 * k));
+      const k = Math.min(1, Math.max(0, (t.time - s.came - 1) / 4.5)), at = along(WAY, k * k * (3 - 2 * k));
       ANGEL[0] = at[0]; ANGEL[1] = at[1];
       // he is with her: she stops, rises, and turns to him
       if (k >= 1 && !s.greeted) {

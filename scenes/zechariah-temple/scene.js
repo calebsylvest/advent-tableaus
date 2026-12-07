@@ -82,18 +82,13 @@ window.TABLEAU = {
   update(t) {
     const s = t.state;
     if (!s.burned) return;
-    // 1:11 waits its turn behind 1:8–9; the angel's light comes once its page is on screen, not before
-    if (!s.told && t.time - s.burned > 4.5) {
-      s.told = true;
-      t.say(VERSES.appeared, 7.5);
-    }
-    if (s.told && !s.appeared && showing(VERSES.appeared)) {
+    // 1:11 waits its turn behind 1:8–9 (queued when the incense burns, so 1:8–9 reads sooner and a click goes straight
+    // on); the angel's light comes once its page is on screen, not before, and 1:13 is queued then, with no timer to wait
+    // out (Caleb, 7 Dec 2026)
+    if (!s.appeared && showing(VERSES.appeared)) {
       s.appeared = t.time;
       t.light('angel', 1, 3);
       t.sound('angel'); // the angel's light: the sound chosen in the mix (sound.js ANGELS)
-    }
-    if (s.appeared && !s.spoke && t.time - s.appeared > 7.5) {
-      s.spoke = true;
       t.say(VERSES.fear, Infinity);
     }
   },
@@ -112,4 +107,5 @@ function burn(t) {
   t.hold(1.5);
   t.face(ALTAR[0], ALTAR[1]);
   t.say(VERSES.lot, 4.5);
+  t.say(VERSES.appeared, 7.5, { cut: true });
 }
