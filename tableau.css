@@ -23,6 +23,8 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 }
 #story p { margin: 0; min-height: calc(2 * 1.55em); padding-right: 1.5em; white-space: pre-line; }
 #story.hint p { color: var(--muted); text-align: center; padding: 0 1.5em; }
+/* the scene's last line, whole, once it has come to its end (tableau.js): the browser wraps it, without a lone word */
+#story.whole p { white-space: normal; text-wrap: pretty; }
 #story.more { cursor: pointer; }
 #story .more { position: absolute; right: 0; bottom: .1em; font-size: 13px; line-height: 1.55; visibility: hidden; }
 #story.more .more { visibility: visible; animation: more 1s steps(1) infinite; }
@@ -70,6 +72,16 @@ canvas { display: block; flex: none; image-rendering: pixelated; touch-action: n
 @media (max-width: 480px) {
   #stage { padding-bottom: 70px; }
   #story { width: 100%; font-size: 14px; }
+}
+/* a big screen (a 1920 × 1080 stream: the picture is drawn at 3×, engine.js fit()): the story larger, in a wider
+   column so short lines don't wrap, and the day and title larger to match (Caleb, 7 Dec 2026). 1440 and phones
+   keep the sizes above. */
+@media (min-width: 1100px) and (min-height: 990px) {
+  #story { width: min(36em, 100%); font-size: 20px; }
+  #story .more { font-size: 16px; }
+  #meta { gap: 8px; }
+  #meta small { font-size: 14px; }
+  #meta b { font-size: 19px; }
 }
 
 /* ---------- the calendar: a road at night with a lamp for each day (calendar.js draws it) ---------- */

@@ -20,6 +20,7 @@
 - [ ] Keep to the Gospel text (Luke 1–2, Matthew 1–2) and stay respectful. Show what the verses describe and nothing more: no invented events, no comedy, nothing cartoonish. A long verse may be shortened with "…" (Day 2 does), never reworded.
 - [ ] Quote only verses within the day's reference. The story box pages a long line by itself. Where a BSB verse begins mid-sentence ("he was chosen by lot…"), take in the verse before it if it is in the day's reference (Day 1 says 1:8–9 as one line).
 - [ ] No single word alone on a story line. The runtime wraps lines to avoid it; check it at phone width.
+- [ ] The scene ends on its whole last verse, not a fragment (Caleb, 7 Dec 2026). The last line is the one said with `Infinity`; once it reaches its last page the runtime shows it whole, wrapped by the browser. Keep it short enough to sit under the picture on a phone without crowding the title (check at 390).
 - [ ] Figures are small, robed and faceless. A heavenly visitor is light, never a drawn figure.
 
 ### Layout (the shared runtime does this; nothing to write in a scene)
@@ -28,6 +29,7 @@
 - [ ] The scene raised, the story centred under it in a paged box two lines high. ▼ shows when there is more; click or tap the box, or press space, to turn the page.
 - [ ] Bottom left: "DAY N · REF" in capitals, the title under it, both from the day's line in `days.js`.
 - [ ] On a phone the story box runs the full width under the scene.
+- [ ] On a big screen (a 1920 × 1080 stream: 1100 wide and 990 high or more, where the picture is drawn at 3×) the story is larger in a wider column, so short lines don't wrap, and the day and title are larger to match (Caleb, 7 Dec 2026). 1440 and phones keep the smaller sizes. `tableau.css` does it.
 
 ### Controls
 - [ ] The WASD key caps (centred letters) under the player on load, or "tap to walk" on a touch screen, until the first move. Replay brings them back.
@@ -39,6 +41,7 @@
 ### Labels (name tags)
 - [ ] Hover, or walking near, shows a prop's name in a small pixel tag. A label never has an arrow and never fires anything.
 - [ ] No label on load: walk-in labels start after the first move (Caleb, 30 Nov 2026).
+- [ ] No walk-near label once the moment has played: from when the scene's last line (said with `Infinity`) comes in, walking near names nothing, so no tag sits over the ending's picture. Hover and tap still name things (Caleb, 7 Dec 2026). The runtime does this.
 - [ ] Hide the name tags (`t.quiet(true)`) while the scene's own bubble or light-text shows: a "…", a "?", a murmur, a name in light.
 - [ ] Don't label crowds ("The people" was removed). Label the few things a visitor would ask about; never walls, posts or floor.
 - [ ] A character's label shows only once they appear (a light's label shows only while it is lit).
@@ -66,6 +69,7 @@
 
 ### Timing
 - [ ] A visual reveal happens with the story page that names it, not before (Caleb, 30 Nov 2026). Day 6's name JESUS shows when the page with the name is on screen; Day 7's great light comes with the angel's answer. Check the page in the story box (`#story p`), not only the line.
+- [ ] No dead waits (Caleb, 7 Dec 2026: "tighten them"). Say the next line as soon as its beat fires, not on a timer: lines wait their turn by themselves, so a player who clicks through goes straight on, and a reveal still waits for its page. When a beat brings a line that should come soon, say it with `{ cut: true }` so the line before it reads its last pages sooner (Days 1 and 24). Keep a light's travel short: Day 5's crossing is 4.5 s.
 
 ### Sound
 Every scene has small sounds, made in code with Web Audio (`sound.js`): no audio files, no music (Caleb, 30 Nov 2026: "add sound to other scenes"). Part 3, "How every scene behaves" 7, has the names, the per-day table and the mixer.
@@ -127,7 +131,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, dim (`ambient [.42, .37, .44]`): the lampstand's light, then the altar's red coals, then the angel.
 - **Characters:** Zechariah (player) in white linen. The angel as light at the altar's right side once it appears, labelled "Angel of the Lord".
 - **Props and labels:** centred stairs up to the veil ("The veil"), the golden altar ("Altar of incense"), one seven-branched lampstand ("Lampstand (menorah)"), the table of showbread ("Table of showbread").
-- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and the angel's light comes with the page of 1:11 ("Just then an angel of the Lord appeared"), once 1:8–9 has been read. Lines 1:8–9, 1:11, 1:13. The veil has a look hook with no arrow.
+- **Main interaction:** walk up to the altar (prop hook, reach 1.2): he burns the incense, the coals glow red, and the angel's light comes with the page of 1:11 ("Just then an angel of the Lord appeared"), once 1:8–9 has been read (1:11 is said with the burning, `cut`, so 1:8–9 reads sooner; 1:13 is said as the angel comes, so a click goes straight on). Lines 1:8–9, 1:11, 1:13. The veil has a look hook with no arrow.
 - **Sound:** gold floor, lamp ambience; the incense catches (`whoosh`, then the `fire` loop); the angel (`angel`).
 - **Continuity:** Day 2 is the same room.
 
@@ -170,7 +174,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** morning: sun slanting in at the small window, open sky over the courtyard, the clay oven lit.
 - **Characters:** Mary (player), in a pale robe and a blue head cloth. Gabriel as light, named only once lit.
 - **Props and labels:** Hand mill, Basket of grain, Storage jars, Sleeping mats, Oil lamp (in a niche); outside, Clay oven, Olive tree, Water jar, a basket of bread.
-- **Main interaction:** go in to the hand mill (reach .9): she kneels and grinds (`work`, the stone turns). The light gathers in the gateway and comes across the courtyard in one smooth curve to stop before the house; she rises and turns to him. Lines 1:26 (on load), 1:27, 1:28, 1:29.
+- **Main interaction:** go in to the hand mill (reach .9): she kneels and grinds (`work`, the stone turns). 2 s after she kneels the light gathers in the gateway (1 s) and comes across the courtyard in one smooth curve (4.5 s) to stop before the house; she rises and turns to him. Lines 1:26 (on load), 1:27, 1:28, 1:29.
 - **Sound:** earth floor, breeze; the hand mill turns (`quern` loop); the light in the gateway (`angel`).
 - **Continuity:** Mary's house for Days 6–8, 18 and 20.
 
@@ -437,7 +441,7 @@ Each card gives the setting and the shape of the space, the time and light, the 
 - **Time and light:** night, the shepherds' fire; then the angel's light and the glory round about; then the host, a soft light high in the sky.
 - **Characters:** a shepherd (player, with a staff); two shepherds by the fire ("Shepherd"); eight sheep, unlabelled. The angel of the Lord as a light of a man's height, standing in the field to the left (`[-3.1, .5]`), labelled "Angel of the Lord" once it comes.
 - **Props and labels:** Fire, Olive tree, Sheepfold.
-- **Main interaction:** walk to the middle of the field (a zone of radius .6 with the arrow's tip on it; a tap on the sky walks you there). The shepherd steps onto the spot; the angel's light comes and the glory shines round about with the page of 2:9 ("an angel of the Lord stood before them"), once 2:8 has been read; he turns to it and kneels, terrified. Lines 2:8 (on load), 2:9, 2:10, 2:11, 2:12, 2:13, 2:14. When the page of 2:13 ("a great multitude of the heavenly host") is on screen, the host's light opens in the sky and the glory brightens.
+- **Main interaction:** walk to the middle of the field (a zone of radius .6 with the arrow's tip on it; a tap on the sky walks you there). The shepherd steps onto the spot; the angel's light comes and the glory shines round about with the page of 2:9 ("an angel of the Lord stood before them"), once 2:8 has been read (2:9 is said with `cut`, so 2:8 reads its last page sooner); he turns to it and kneels, terrified. Lines 2:8 (on load), 2:9, 2:10, 2:11, 2:12, 2:13, 2:14. When the page of 2:13 ("a great multitude of the heavenly host") is on screen, the host's light opens in the sky and the glory brightens.
 - **Sound:** grass floor, wind; the shepherds' `fire` loop; the angel comes (`angel`); he kneels (`rustle`); the heavenly host (`angel`, `{ variant: 'choir' }`), with its page.
 - **Gaps against Part 1:** a square floor (it suits a field).
 - **Continuity:** Day 23 is this field before the glory.
@@ -688,7 +692,7 @@ An opening is never taller than its wall; in a low wall a door is just the gap. 
 
 | | |
 |---|---|
-| `t.say(text, seconds = 4)` | A line in the story box under the scene. Lines wait their turn: a new line follows once the one showing has been read, so none is cut short. `Infinity` keeps it (a later line covers it, then it comes back) |
+| `t.say(text, seconds = 4, opts)` | A line in the story box under the scene. Lines wait their turn: a new line follows once the one showing has been read. `Infinity` keeps it (a later line covers it, then it comes back); it is the scene's last line: once it reaches its last page it shows whole, and walk-near name tags stop. `{ cut: true }`: the lines ahead of this one read their remaining pages in 60% of their time (2 s a page at least), for the line a beat brings (Days 1 and 24) |
 | `t.light(id, value, seconds)` | Fades a light |
 | `t.pose(name)` | Holds the player in a pose until they walk again: `'kneel'`; `'beckon'`, both arms raised (Day 3's Zechariah); `'work'`, kneeling with both hands at work before her, moving (Day 5's Mary at the hand mill); `null` to stand |
 | `t.carry('lamp')` | The player holds up a lit clay lamp in the right hand until `t.carry(null)`; `t.hand` is `[x, y, z]` of that hand, for a light to follow (Day 7) |

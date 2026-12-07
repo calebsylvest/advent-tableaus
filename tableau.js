@@ -221,8 +221,8 @@
   let clock = 0, keyHold = false, hasMoved = false, startHintGone = null;
   const keys = new Set();
   // the story box: `item` is the line showing, `queue` the lines waiting their turn, and `keep` the last line said
-  // with Infinity, which comes back whenever nothing else is showing
-  const story = { queue: [], item: null, keep: '' };
+  // with Infinity, which comes back whenever nothing else is showing; `ended` once that last line has come in
+  const story = { queue: [], item: null, keep: '', ended: false };
 
   /* ---------- lights ---------- */
   // light: { ambient: [r, g, b], lights: [{ id, at: [x, y, z], color: [r, g, b], radius, on, flicker, sky, show }] }
@@ -260,12 +260,18 @@
     state: {},
     get time() { return clock; },
     get player() { return { x: me.x, y: me.y, mode: me.mode, pose: me.pose, riding: me.riding ? me.riding.id : null }; },
-    // a line in the story box; lines wait their turn, so each is read in full (see "the story box" below)
-    say(text, seconds = 4) {
+    // a line in the story box; lines wait their turn, so each is read in full (see "the story box" below).
+    // { cut: true } is for the line a beat brings: the line showing before it turns its pages sooner (CUT), so the
+    // beat's page, and what it reveals, come without a long wait (Caleb, 7 Dec 2026)
+    say(text, seconds = 4, opts) {
       if (seconds === Infinity) story.keep = text;
       const it = story.item;
       if (it && it.text === text) { it.until = Math.max(it.until, clock + seconds); return; }
       if (story.queue.some(q => q.text === text)) return;
+      if (opts && opts.cut) { // the lines ahead of it: the one showing and any still waiting
+        if (it && !it.keep) it.cut = true;
+        for (const q of story.queue) q.cut = true;
+      }
       story.queue.push({ text, seconds });
     },
     // fade a light to a value (0 off, 1 as described) over some seconds
@@ -336,6 +342,9 @@
     // names of things you stand near show only once you have started walking, so none shows on load (Caleb, 30 Nov
     // 2026: Day 4 starts beside the chest and showed "Chest" at once); hover and tap still name things from the start
     if (me.mode !== 'walk' || !hasMoved) return null;
+    // and none once the moment has played (the last line has come in), so no tag sits over the ending's picture
+    // (Caleb, 7 Dec 2026); hover and tap still name things
+    if (story.ended) return null;
     let best = null, bestD = Infinity;
     for (const b of labels) {
       if (!b.seen()) continue;
@@ -472,6 +481,7 @@
     story.queue.length = 0;
     story.item = null;
     story.keep = '';
+    story.ended = false;
     tapLabel = null;
     quiet = false;
     startHintGone = null;
@@ -998,7 +1008,12 @@
   // Every t.say line is story. A line longer than the box is cut into pages of two lines; ▼ shows there is more,
   // and a click or tap on the box, or space, turns the page. Pages also turn by themselves after a reading time,
   // so nobody is stuck. A new line waits until the one showing has been read, then takes its place.
-  const LINES = 2, readTime = s => clamp(1.2 + s.length * .04, 2.5, 5);
+  // A line cut short by a beat (t.say(…, { cut: true })) reads each page it has left in CUT of its time, 2 s at least.
+  // The last line, once it reaches its last page, shows whole instead of that page alone: the scene ends on the
+  // full verse, not a fragment (Caleb, 7 Dec 2026).
+  const LINES = 2, CUT = .6, readTime = s => clamp(1.2 + s.length * .04, 2.5, 5);
+  const readOf = (it, n) => it.cut ? Math.min(it.reads[n], Math.max(2, it.reads[n] * CUT)) : it.reads[n];
+  const isWhole = it => !!it && it.keep && it.pages.length > 1 && it.page === it.pages.length - 1 && !story.queue.length;
   const measure = document.createElement('canvas').getContext('2d');
   function paginate(text) {
     const cs = getComputedStyle(storyText);
@@ -1027,20 +1042,21 @@
     for (let i = 0; i < lines.length; i += LINES) pages.push(lines.slice(i, i + LINES).join('\n'));
     return pages.length ? pages : [''];
   }
-  function startItem(text, seconds) {
+  function startItem(text, seconds, cut = false) {
     const pages = paginate(text);
-    story.item = { text, pages, reads: pages.map(readTime), page: 0, pageAt: clock, until: clock + seconds, keep: seconds === Infinity };
+    story.item = { text, pages, reads: pages.map(readTime), page: 0, pageAt: clock, until: clock + seconds, keep: seconds === Infinity, cut };
+    if (seconds === Infinity) story.ended = true;
     liveNode.textContent = text; // a screen reader hears the whole line once, not page by page
   }
   function storyStep() {
     let it = story.item;
-    if (it && clock - it.pageAt >= it.reads[it.page]) {
+    if (it && clock - it.pageAt >= readOf(it, it.page)) {
       if (it.page < it.pages.length - 1) { it.page++; it.pageAt = clock; }
       else if (story.queue.length || (!it.keep && clock >= it.until)) it = story.item = null;
     }
     if (it) return;
     const q = story.queue.shift();
-    if (q) startItem(q.text, q.seconds);
+    if (q) startItem(q.text, q.seconds, !!q.cut);
     else if (story.keep) startItem(story.keep, Infinity);
   }
   const canTurn = () => !!story.item && (story.item.page < story.item.pages.length - 1 || story.queue.length > 0);
@@ -1057,14 +1073,15 @@
   storyBox.addEventListener('click', () => { turnPage(); canvas.focus({ preventScroll: true }); });
   let shownStory = null, shownHint = null, blipped = null;
   function renderStory() {
-    const it = story.item, more = canTurn(), hint = it ? '' : hintText();
-    const key = it ? 'p' + it.text + '|' + it.page + '|' + more : 'h' + hint;
+    const it = story.item, more = canTurn(), hint = it ? '' : hintText(), whole = isWhole(it);
+    const key = it ? 'p' + it.text + '|' + it.page + '|' + more + '|' + whole : 'h' + hint;
     if (key === shownStory) return;
     const turned = it && (!shownStory || !shownStory.startsWith('p' + it.text + '|' + it.page + '|'));
     shownStory = key;
     storyBox.classList.toggle('hint', !it);
     storyBox.classList.toggle('more', more);
-    storyText.textContent = it ? it.pages[it.page] : hint;
+    storyBox.classList.toggle('whole', whole);
+    storyText.textContent = it ? whole ? it.text : it.pages[it.page] : hint;
     // the story is told once its last line (the one said with Infinity) shows its last page
     if (it && it.keep && it.page === it.pages.length - 1 && !story.queue.length) trackOnce('story_complete');
     if (!it && hint !== shownHint) liveNode.textContent = hint;
@@ -1216,7 +1233,7 @@
     get guideShown() { return !!guide && !isDone(guide.hook); },
     get arrows() { return arrows; },          // arrows drawn in the last frame
     get label() { return shownLabel ? shownLabel.text : null; },
-    get story() { return story.item ? { text: story.item.text, page: story.item.page, pages: story.item.pages.length, more: canTurn() } : null; },
+    get story() { return story.item ? { text: story.item.text, page: story.item.page, pages: story.item.pages.length, more: canTurn(), whole: isWhole(story.item), ended: story.ended } : null; },
     turnPage,
   };
 })();
