@@ -86,14 +86,22 @@ window.TABLEAU = {
   update(t) {
     const s = t.state, p = t.player;
     // he steps onto the spot (a key still held only delays it); the angel comes, and he kneels before it, sore afraid
+    // the angel comes with its page (2:9), once 2:8 has been read, not before
+    if (s.glory && !s.angel && showing(VERSES.glory)) {
+      s.angel = t.time;
+      t.light('angel', 1, 2.5);
+      t.light('glory', 1, 3.5);
+      t.sound('angel');
+    }
     if (s.glory && !s.settled) {
-      if (Math.hypot(p.x - MIDDLE[0], p.y - MIDDLE[1]) < .06 || t.time - s.glory > 3) {
+      const there = Math.hypot(p.x - MIDDLE[0], p.y - MIDDLE[1]) < .06 || t.time - s.glory > 3;
+      if (there && s.angel) {
         s.settled = true;
         t.hold(2);
         t.face(ANGEL[0], ANGEL[1]);
         t.pose('kneel');
         t.sound('rustle');
-      } else t.walkTo(MIDDLE[0], MIDDLE[1]);
+      } else if (!there) t.walkTo(MIDDLE[0], MIDDLE[1]);
     }
     // the heavenly host, with its page (Caleb, 30 Nov 2026: reveals come with the page that names them)
     if (s.glory && !s.host && showing(VERSES.host)) {
@@ -111,9 +119,6 @@ function glory(t) {
   if (t.state.glory) return;
   t.state.glory = t.time;
   t.walkTo(MIDDLE[0], MIDDLE[1]);
-  t.light('angel', 1, 2.5);
-  t.light('glory', 1, 3.5);
-  t.sound('angel');
   for (const k of ['glory', 'fear', 'born', 'sign', 'host']) t.say(VERSES[k], 1);
   t.say(VERSES.song, Infinity);
 }
