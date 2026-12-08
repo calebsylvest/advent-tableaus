@@ -1,15 +1,16 @@
 // Day 19 · The decree of Caesar Augustus · Luke 2:1–3 (Berean Standard Bible).
 // The village square of Nazareth, by day: worn paving between fieldstone houses on two sides, an olive tree, the
-// townspeople gathered, and Mary at the edge of the crowd with their bundles; a road leads out of the square to the
+// townspeople gathered, and Joseph at the edge of the crowd with their bundles; a road leads out of the square to the
 // south. On a low stone step by the wall stands a Roman soldier, the herald, with a scroll, and three foot soldiers
-// stand near him with their shields and spears. You are Joseph, coming up the road into the square. The one beat is
+// stand near him with their shields and spears. You are Mary, coming up the road into the square. The one beat is
 // the open middle of the crowd, between the townspeople and the soldiers: walk into it and a horn calls across the
 // square, and the herald unrolls the scroll and reads the decree, the story keeping pace with him; when "And everyone
-// went to his own town to register" is on screen he rolls it up, the people murmur, and Joseph turns to the road
+// went to his own town to register" is on screen he rolls it up, the people murmur, and Mary turns to the road
 // south. Nothing is shown beyond what the text describes. Caleb asked for the herald and the soldiers (3 Dec 2026):
-// "what if the scene introduces a roman soldier reading from a scroll. maybe some foot soldiers nearby."; and for the
+// "what if the scene introduces a roman soldier reading from a scroll. maybe some foot soldiers nearby."; for the
 // start on the path and the walk into the centre of the group (8 Dec 2026): "instead have the lady start at the path
-// and walk to the center of the group to trigger the story".
+// and walk to the center of the group to trigger the story"; and for Mary as the one who walks (8 Dec 2026):
+// "Mary instead".
 const VERSES = {
   decree: 'Now in those days a decree went out from Caesar Augustus that a census should be taken of the whole empire.', // Luke 2:1
   census: 'This was the first census to take place while Quirinius was governor of Syria.', // Luke 2:2
@@ -23,10 +24,10 @@ const SQUARE = [-4.6, -4.2, 4.4, 3.4], ROAD = [-1.6, 3.0, .6, 6.4];
 const STEP = [.1, -3.95, 2.1, -3.0, .4];  // the herald's low stone step against the back wall: x0, y0, x1, y1, height
 const HERALD = [1.1, -3.45];          // the herald, standing on the step
 const SOUTH = [-.5, 6.2];             // the road out of the square
-const START = [-.5, 4.6];             // Joseph, on the road coming into the square
+const START = [-.5, 4.6];             // Mary, on the road coming into the square
 const CENTRE = [-.6, -.4];            // the open middle of the crowd, between the townspeople and the soldiers
-const MARY_AT = [.3, 1.95];           // Mary, at the edge of the crowd by the road, clear of his way in
-const BUNDLE = [.85, 2.45];           // their bundles for the road, beside her
+const JOSEPH_AT = [.3, 1.95];         // Joseph, at the edge of the crowd by the road, clear of her way in
+const BUNDLE = [.85, 2.45];           // their bundles for the road, beside him
 const MARY = { robe: '#d8cfc0', belt: '#4f6a9a', mantle: '#4f6a9a', skin: '#c49270', feet: '#7a5a42' };
 const toward = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
 // the townspeople (unlabelled), turned to the herald
@@ -44,7 +45,7 @@ const CLOTH = '#a89070', CORD = '#5a4232';
 
 window.TABLEAU = {
   title: 'The decree of Caesar Augustus',
-  alt: 'The small village square of Nazareth by day: worn paving between rough fieldstone houses, an olive tree, and townspeople gathered. A Roman soldier in a red tunic and a crested helmet stands on a low stone step and reads from a scroll, three foot soldiers with shields and spears beside him. A man in a brown working robe stands in the middle of the crowd to hear it; the people murmur, a young woman in a blue head cloth waits by their bundles for the road, and he turns to the road leading out of the square.',
+  alt: 'The small village square of Nazareth by day: worn paving between rough fieldstone houses, an olive tree, and townspeople gathered. A Roman soldier in a red tunic and a crested helmet stands on a low stone step and reads from a scroll, three foot soldiers with shields and spears beside him. A young woman in a blue head cloth stands in the middle of the crowd to hear it; the people murmur, a man in a brown working robe waits by their bundles for the road, and she turns to the road leading out of the square.',
   view: { originY: 2, shadowX: .25, shadowY: -.9 },
   page: { bg: '#16151d', ink: '#ece4d2', muted: '#9a93a0' },
 
@@ -62,8 +63,8 @@ window.TABLEAU = {
     rays: { count: 5, slant: .55, strength: .45 },
   },
 
-  // Joseph, on the road, facing up it into the square
-  player: { style: 'robe', at: START, facing: toward(START, CENTRE), colors: JOSEPH },
+  // Mary, on the road, facing up it into the square
+  player: { style: 'robe', at: START, facing: toward(START, CENTRE), colors: MARY },
   props: [
     // a house along the back of the square: its door, a small window, its beam ends; a jar by the door
     { type: 'wall', style: 'rubble', color: STONE, wood: TIMBER, from: [-4.6, -4.2], to: [4.4, -4.2], height: 2.7, outside: 1, openings: [
@@ -89,8 +90,8 @@ window.TABLEAU = {
     { type: 'basket', at: [-3.9, 1.9], r: .3, fill: 'grain' },
     { type: 'rock', at: [3.9, 2.8], r: .3 },
     ...PEOPLE.map(p => ({ type: 'person', at: p.at, facing: toward(p.at, HERALD), pose: 'stand', colors: p.colors })),
-    // Mary, and their bundles for the road: a bedroll and a cloth bundle tied with cord, a water jar
-    { type: 'person', id: 'mary', label: 'Mary', at: MARY_AT, facing: toward(MARY_AT, HERALD), pose: 'stand', colors: MARY, labelReach: 1.2 },
+    // Joseph, and their bundles for the road: a bedroll and a cloth bundle tied with cord, a water jar
+    { type: 'person', id: 'joseph', label: 'Joseph', at: JOSEPH_AT, facing: toward(JOSEPH_AT, HERALD), pose: 'stand', colors: JOSEPH, labelReach: 1.2 },
     { type: 'box', id: 'bundle', label: 'Bundles for the road', from: [BUNDLE[0] - .3, BUNDLE[1] - .22, 0], to: [BUNDLE[0] + .3, BUNDLE[1] + .22, .34], color: CLOTH, labelReach: .35 },
     { type: 'box', from: [BUNDLE[0] - .04, BUNDLE[1] - .23, 0], to: [BUNDLE[0] + .04, BUNDLE[1] + .23, .36], color: CORD, solid: false },
     { type: 'mat', from: [BUNDLE[0] + .35, BUNDLE[1] - .3], to: [BUNDLE[0] + .65, BUNDLE[1] + .3], rolled: true, color: '#9a8458' },
@@ -111,7 +112,7 @@ window.TABLEAU = {
 
   update(t, dt) {
     const s = t.state, p = t.player, scroll = t.prop('herald');
-    // he steps onto the spot in the middle of the crowd (a key still held only delays it), faces the herald and stands;
+    // she steps onto the spot in the middle of the crowd (a key still held only delays it), faces the herald and stands;
     // a horn calls across the square, then the herald reads the decree
     if (s.came && !s.call) {
       if (Math.hypot(p.x - CENTRE[0], p.y - CENTRE[1]) < .06 || t.time - s.came > 3) {
@@ -136,7 +137,7 @@ window.TABLEAU = {
     if (s.turned) murmurs.show(t, s);
     // no name tags under the bubbles
     if (s.turned) t.quiet(!!document.querySelector('.murmur[data-shown="1"]'));
-    // with the reading done, he turns to the road south, the way out of the square
+    // with the reading done, she turns to the road south, the way out of the square
     if (s.read && !s.ready && t.time - s.read > 1.5) {
       s.ready = t.time;
       t.face(SOUTH[0], SOUTH[1]);
