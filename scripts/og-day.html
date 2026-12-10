@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- A day's share image (1200 × 630), screenshotted by scripts/og-days.mjs; not linked from the site.
      Caleb's layout (rough cut, 3 Dec 2026): the night sky with sparse pixel stars, thicker at the top and bottom; on
-     the left the wordmark, the day's title and its reference, centred across and held high (TEXT_TOP), clear of the
+     the left the wordmark, the day's title and its reference, centred across and hung from TEXT_TOP (y 140, Caleb 10 Dec: 100 sat too high, centred sat too low), clear of the
      bottom-left corner where X lays its caption over the card; on the right the day's scene at its moment,
      drawn by the real runtime (og-days.mjs passes its picture in), at 3 screen pixels per picture pixel (2 if it's
      too big for that), with its background left out so the stars run behind it.
@@ -28,7 +28,7 @@
 'use strict';
 const CARD = { w: 1200, h: 630, bg: '#12141f', cream: '#fff6d2', muted: '#8b92ae' };
 const LEFT = { cx: 270, maxW: 440 };      // the text column: centred in the left 45%
-const TEXT_TOP = 100;                     // the wordmark's top: the text column hangs from here, in the card's upper part
+const TEXT_TOP = 140;                     // the wordmark's top: the text column hangs from here, a little above the card's middle (optical centre), clear of X's caption
 const SCENE_LEFT = 510, CROP = 150;       // the scene's drawn pixels start no further left; at most this much is cut off on the right
 const STAR = 2;                           // a star is 2 × 2 screen px
 const MARK = { unit: 3 * 13 / 27, w: 186, h: 61 }; // the wordmark's SVG units in screen px, and its box without the tagline
