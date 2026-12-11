@@ -20,7 +20,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const SITE = 'https://www.calebsylvest.com/experiments/advent-tableaus/'; // where the share tags point
 const SHARED = ['days.js', 'advent.js', 'engine.js', 'props.js', 'sound.js', 'mixer.js', 'track.js', 'tableau.js', 'calendar.js', 'tableau.css',
-  'views.css', 'all-scenes/all-scenes.js', 'parts/parts.js']; // the last three: the behind-the-scenes pages
+  'views.css', 'all-scenes/all-scenes.js', 'parts/parts.js', // these three: the behind-the-scenes pages
+  'pwa.js', 'sw.js', 'manifest.webmanifest']; // the installable app: a change here is a new service worker (sw.js?v=)
 const dirs = name => existsSync(join(root, name)) ? readdirSync(join(root, name), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort() : [];
 const scenes = () => dirs('scenes').filter(id => existsSync(join(root, 'scenes', id, 'scene.js'))).map(id => 'scenes/' + id + '/scene.js');
 

@@ -22,7 +22,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="tableau.css?v=31f10dd6">
+<!-- the installable app (manifest.webmanifest, sw.js via pwa.js); the same lines as scripts/day-pages.mjs appTags -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121726">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="tableau.css?v=8c246ce1">
 </head>
 <body>
 <main class="calendar">
@@ -50,11 +57,11 @@
   </div>
 </dialog>
 <div class="tag" id="tag" hidden></div>
-<script src="days.js?v=31f10dd6"></script>
-<script src="advent.js?v=31f10dd6"></script>
-<script src="track.js?v=31f10dd6"></script>
+<script src="days.js?v=8c246ce1"></script>
+<script src="advent.js?v=8c246ce1"></script>
+<script src="track.js?v=8c246ce1"></script>
 <!-- sound.js: only for the bleat of a sheep on the map (nothing plays before a tap, click or key; mute is kept) -->
-<script src="sound.js?v=31f10dd6"></script>
+<script src="sound.js?v=8c246ce1"></script>
 <script>
   // preview and pretend-date notes (the lock itself is in advent.js)
   const note = document.getElementById('note');
@@ -66,6 +73,7 @@
     note.textContent = 'Showing the calendar as of ' + Advent.today.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '.';
   }
 </script>
-<script src="calendar.js?v=31f10dd6"></script>
+<script src="calendar.js?v=8c246ce1"></script>
+<script src="pwa.js?v=8c246ce1"></script>
 </body>
 </html>

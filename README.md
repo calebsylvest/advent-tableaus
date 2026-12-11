@@ -17,6 +17,15 @@ node serve.mjs
 
 Then open http://127.0.0.1:5310/ (set `PORT` to change it). Any static file server works, served from the root or from a subfolder: every path in the site is relative.
 
+## Install it
+Advent Tableau is an installable web app: it opens full screen from the home screen, and the days already opened on a device keep working offline.
+
+- **iPhone or iPad (Safari):** open the calendar, tap Share, then **Add to Home Screen**, then **Add**.
+- **Android (Chrome):** open the calendar, then tap **Install app** in the ⋮ menu (or **Add to Home screen**, then **Install**).
+- **Desktop Chrome or Edge:** the install button at the right of the address bar.
+
+A new day still opens on its date, and fixes arrive whenever there's a network: pages are always fetched fresh first, and the cached copy is only used offline. The date lock runs on the device as before.
+
 ## The date lock and preview
 Door N opens on N December (`year` in `days.js`) at midnight in the viewer's time zone. Before then its lamp is dark and its number says "Opens 1 Dec", and its page sends you back to the calendar.
 
@@ -49,13 +58,17 @@ Both carry over when you follow a door and come back. Neither is a secret: the l
 | `sound.js` | Small sounds made with Web Audio for every scene (footsteps, story blips, ambience, each scene's moments); mute is remembered |
 | `mixer.js` | A mixer for tuning the sound levels, loaded only with `?mixer=1` in a day's address |
 | `tableau.css` | Page style for the scenes and the calendar |
-| `day-N/` | Day N's page, at `/day-N/`: written by `scripts/day-pages.mjs` from `days.js`; it loads the shared runtime and the day's `scene.js` |
+| `day-N/` | Day N's page, at `/day-N/`: written by `scripts/day-pages.mjs` from `days.js`; it loads the shared runtime and the day's `scene.js`, and carries the app tags (manifest, iOS) |
 | `scenes/<id>/` | One scene's code: `scene.js` (the description). Its `index.html` is the old address and sends you on to `day-N/`, keeping the query |
 | `scripts/day-pages.mjs` | Writes every built day's page and old address, with the title and share tags, pointing at the day's own share image once it's made (`--check` only checks) |
 | `scripts/stamp-assets.mjs` | Adds `?v=<hash>` to every script and stylesheet link in the pages, one version for the whole bundle, so a cache never mixes old and new files; and to each `og:image` and `twitter:image`, from that image's own hash, so link previews fetch a changed card (`--check` only checks) |
 | `scripts/og-days.mjs` | Makes each built day's share image, `assets/og/day-N.png`: the wordmark, title and reference beside the day's scene at its moment, drawn by the real runtime (layout in `scripts/og-day.html`; needs Playwright and the site served) |
 | `scripts/next-day.mjs` | Prints the next day to build, after writing any built day's page that is missing |
 | `SCENES.md` | The scene recipe: the rules for every scene, a card for each day, and the technical format. Read it before building or editing a scene |
+| `manifest.webmanifest` | The web app manifest: name, icons, colours, standalone; `start_url` and `scope` are `./`, so the app is the advent folder wherever it's served |
+| `sw.js` | The service worker: pages and day data network first (the cached copy offline), stamped scripts and styles cache first, images refreshed in the background; scope is only the advent folder, and an update waits until old tabs close |
+| `pwa.js` | Registers `sw.js` with the bundle's `?v=` once the page has loaded; every page loads it last |
+| `scripts/pwa-icons.mjs` | Makes the manifest's icons (`assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) from the favicon's pixel star |
 | `serve.mjs` | A tiny local static server |
 | `all-scenes/` | Behind the scenes: every open day stacked down one page, each scene playing only while in view (days still to come show only their title and date; `?preview=1` shows all). Linked from the calendar's About dialog |
 | `parts/` | Behind the scenes: everything the scenes draw and reuse (people and poses, props, walls and floors, lights, the calendar's places and lamps), each drawn on its own by the real runtime, with the days that use it |

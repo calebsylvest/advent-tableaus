@@ -70,7 +70,18 @@ const head = d => {
   ].join('\n');
 };
 
-// the day's page; the load order is the one tableau.js expects
+// the installable-app tags (manifest.webmanifest, sw.js via pwa.js), the same on every page of the site; `up` is the
+// way back to the site's folder ('', '../' or '../../'). The calendar, all-scenes/ and parts/ carry the same lines.
+export const appTags = up => [
+  '<link rel="manifest" href="' + up + 'manifest.webmanifest">',
+  '<meta name="theme-color" content="#121726">',
+  '<meta name="mobile-web-app-capable" content="yes">',
+  '<meta name="apple-mobile-web-app-capable" content="yes">',
+  '<meta name="apple-mobile-web-app-title" content="Advent">',
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+].join('\n');
+
+// the day's page; the load order is the one tableau.js expects (pwa.js last: it only registers the service worker)
 export const dayPage = d => `<!doctype html>
 <html lang="en">
 <head>
@@ -80,6 +91,7 @@ ${head(d)}
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+${appTags('../')}
 <link rel="stylesheet" href="../tableau.css">
 </head>
 <body class="scene" data-day="${d.day}">
@@ -92,6 +104,7 @@ ${head(d)}
 <script src="../sound.js"></script>
 <script src="../track.js"></script>
 <script src="../tableau.js"></script>
+<script src="../pwa.js"></script>
 </body>
 </html>
 `;
@@ -103,6 +116,7 @@ export const oldPage = d => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${head(d)}
+${appTags('../../')}
 <script>location.replace('../../day-${d.day}/' + location.search + location.hash);</script>
 <meta http-equiv="refresh" content="0; url=../../day-${d.day}/">
 </head>
